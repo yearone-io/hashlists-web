@@ -14,15 +14,16 @@ import NetworkSwitcher from "./NetworkSwitcher";
 
 const Footer: React.FC = () => {  
   return (
-    <Box as="footer">
+    <Box as="footer" m={'3em'}
+    borderTop="2px solid #053241"
+    >
       <Flex
         alignItems="center"
         justifyContent="space-between"
         py={8}
         px={{ base: 0, md: 7 }}
         mx={8}
-        borderTop="2px"
-        borderColor="#000000"
+        m='1em'
       >
         <Flex alignItems="center">
           <Box minWidth={"170"} mr="20px">
