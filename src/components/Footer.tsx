@@ -23,12 +23,7 @@ const Footer: React.FC = () => {
             <NetworkSwitcher />
           </Box>
           <Flex display={displayMobileDesktop}>
-            <Text
-              fontSize="md"
-              // fontFamily={inter.style.fontFamily}
-              fontWeight={400}
-              letterSpacing={1.5}
-            >
+            <Text fontSize="md" fontWeight={400} letterSpacing={1.5}>
               SC: {'XXxxx'}
             </Text>
             <Link href={'#'} isExternal ml="5px" size="14px" mt="4px">
@@ -46,7 +41,6 @@ const Footer: React.FC = () => {
         </Flex>
         <Text
           fontSize="xs"
-          // fontFamily={inter.style.fontFamily}
           lineHeight="xs"
           fontWeight={500}
           letterSpacing={1.5}
