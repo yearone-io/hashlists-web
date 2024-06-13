@@ -1,27 +1,28 @@
 'use client';
 import React from 'react';
-import { Box, Flex, Text, Link, Select } from '@chakra-ui/react';
+import { Box, Flex, Text, Link, useBreakpointValue } from '@chakra-ui/react';
 import { FaExternalLinkAlt } from 'react-icons/fa';
 import { FaSquareGithub } from 'react-icons/fa6';
 import { formatAddress } from '@/utils/utils';
 import NetworkSwitcher from './NetworkSwitcher';
 
 const Footer: React.FC = () => {
+  const displayMobileDesktop = useBreakpointValue({ base: 'none', md: 'flex' });
+  const marginBorder = useBreakpointValue({ base: '1em', md: '3em' });
   return (
-    <Box as="footer" m={'3em'} borderTop="2px solid #053241">
+    <Box as="footer" m={marginBorder} borderTop="2px solid #053241">
       <Flex
         alignItems="center"
         justifyContent="space-between"
         py={8}
         px={{ base: 0, md: 7 }}
         mx={8}
-        m="1em"
       >
         <Flex alignItems="center">
           <Box minWidth={'170'} mr="20px">
             <NetworkSwitcher />
           </Box>
-          <Flex display={'flex'}>
+          <Flex display={displayMobileDesktop}>
             <Text
               fontSize="md"
               // fontFamily={inter.style.fontFamily}

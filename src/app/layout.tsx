@@ -1,15 +1,9 @@
 import React from 'react';
 import Head from 'next/head';
-
 import { config } from '@/app/config';
 import Footer from '@/components/Footer';
+import { ChakraProvider } from '@chakra-ui/react';
 
-/**
- * Defines the basic layout for the application. It includes the
- * global font styling and a consistent layout for all pages.
- *
- * @param children - The pages to be rendered within the layout and header.
- */
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -22,8 +16,12 @@ export default function RootLayout({
         <meta name="description" content={config.metadata.description} />
         <link rel="icon" href="/images/favicon.ico" sizes="any" />
       </Head>
-      <div>{children}</div>
-      <Footer />
+      <ChakraProvider>
+        <div>
+          {children}
+          <Footer />
+        </div>
+      </ChakraProvider>
     </div>
   );
 }
