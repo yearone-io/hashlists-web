@@ -10,8 +10,7 @@ export default function Home() {
       <div className="my-10">
         <ProfilePreview />
       </div>
-      <div>
-      </div>
+      <div></div>
     </main>
   );
 }

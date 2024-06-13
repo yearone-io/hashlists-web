@@ -10,7 +10,8 @@
     "pages:build": "next-on-pages",
     "pages:deploy": "wrangler pages publish .vercel/output/static",
     "pages:watch": "next-on-pages --watch",
-    "pages:dev": "wrangler pages dev .vercel/output/static"
+    "pages:dev": "wrangler pages dev .vercel/output/static",
+    "format": "prettier --write ."
   },
   "dependencies": {
     "@chakra-ui/react": "^2.8.2",

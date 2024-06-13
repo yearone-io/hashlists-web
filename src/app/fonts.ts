@@ -1,4 +1,4 @@
-import { Inter, PT_Serif } from "next/font/google";
+import { Inter, PT_Serif } from 'next/font/google';
 
 // export const inter = Inter({
 //   subsets: ["latin"],

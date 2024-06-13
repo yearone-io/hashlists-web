@@ -1,34 +1,25 @@
-"use client";
-import React from "react";
-import {
-  Box,
-  Flex,
-  Text,
-  Link,
-  Select,
-} from "@chakra-ui/react";
-import { FaExternalLinkAlt } from "react-icons/fa";
-import { FaSquareGithub } from "react-icons/fa6";
-import { formatAddress } from "@/utils/utils";
-import NetworkSwitcher from "./NetworkSwitcher";
+'use client';
+import React from 'react';
+import { Box, Flex, Text, Link, Select } from '@chakra-ui/react';
+import { FaExternalLinkAlt } from 'react-icons/fa';
+import { FaSquareGithub } from 'react-icons/fa6';
+import { formatAddress } from '@/utils/utils';
+import NetworkSwitcher from './NetworkSwitcher';
 
-const Footer: React.FC = () => {  
+const Footer: React.FC = () => {
   return (
-    <Box as="footer" m={'3em'}
-    borderTop="2px solid #053241"
-    >
+    <Box as="footer" m={'3em'} borderTop="2px solid #053241">
       <Flex
         alignItems="center"
         justifyContent="space-between"
         py={8}
         px={{ base: 0, md: 7 }}
         mx={8}
-        m='1em'
+        m="1em"
       >
         <Flex alignItems="center">
-          <Box minWidth={"170"} mr="20px">
+          <Box minWidth={'170'} mr="20px">
             <NetworkSwitcher />
-
           </Box>
           <Flex display={'flex'}>
             <Text
@@ -37,17 +28,9 @@ const Footer: React.FC = () => {
               fontWeight={400}
               letterSpacing={1.5}
             >
-              SC: {('XXxxx')}
+              SC: {'XXxxx'}
             </Text>
-            <Link
-              href={
-                '#'
-              }
-              isExternal
-              ml="5px"
-              size="14px"
-              mt="4px"
-            >
+            <Link href={'#'} isExternal ml="5px" size="14px" mt="4px">
               <FaExternalLinkAlt />
             </Link>
             <Link
