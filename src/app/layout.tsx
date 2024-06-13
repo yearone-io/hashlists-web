@@ -3,7 +3,7 @@ import Head from 'next/head';
 import { config } from '@/app/config';
 import Footer from '@/components/Footer';
 import { ChakraProvider } from '@chakra-ui/react';
-import theme from './theme.ts';
+import theme from './theme';
 
 export default function RootLayout({
   children,
