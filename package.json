@@ -13,7 +13,10 @@
     "pages:dev": "wrangler pages dev .vercel/output/static"
   },
   "dependencies": {
+    "@chakra-ui/react": "^2.8.2",
     "@cloudflare/next-on-pages": "^1.11.1",
+    "@emotion/react": "^11.11.4",
+    "@emotion/styled": "^11.11.5",
     "@erc725/erc725.js": "^0.26.0",
     "@lukso/lsp-smart-contracts": "^0.15.0",
     "@lukso/web3-onboard-config": "^1.1.2",
@@ -22,9 +25,11 @@
     "@web3modal/ethers": "^4.1.11",
     "ethereum-blockies-base64": "^1.0.2",
     "ethers": "^6.11.1",
+    "framer-motion": "^11.2.10",
     "next": "14.1.0",
     "react": "^18",
     "react-dom": "^18",
+    "react-icons": "^5.2.1",
     "siwe": "^2.1.4"
   },
   "devDependencies": {

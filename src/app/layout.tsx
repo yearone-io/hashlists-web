@@ -2,6 +2,7 @@ import React from 'react';
 import Head from 'next/head';
 
 import { config } from '@/app/config';
+import Footer from '@/components/Footer';
 
 /**
  * Defines the basic layout for the application. It includes the
@@ -22,6 +23,7 @@ export default function RootLayout({
         <link rel="icon" href="/images/favicon.ico" sizes="any" />
       </Head>
       <div>{children}</div>
+      <Footer />
     </div>
   );
 }
