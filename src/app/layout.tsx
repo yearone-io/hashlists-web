@@ -3,6 +3,7 @@ import Head from 'next/head';
 import { config } from '@/app/config';
 import Footer from '@/components/Footer';
 import { ChakraProvider } from '@chakra-ui/react';
+import theme from './theme.ts';
 
 export default function RootLayout({
   children,
@@ -15,8 +16,14 @@ export default function RootLayout({
         <title>{config.metadata.title}</title>
         <meta name="description" content={config.metadata.description} />
         <link rel="icon" href="/images/favicon.ico" sizes="any" />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&family=Tomorrow:wght@400;700&display=swap"
+          rel="stylesheet"
+        />
       </Head>
-      <ChakraProvider>
+      <ChakraProvider theme={theme}>
         <div>
           {children}
           <Footer />
