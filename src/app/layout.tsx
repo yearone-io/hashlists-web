@@ -28,8 +28,15 @@ export default function RootLayout({
         />
       </Head>
       <ChakraProvider theme={theme}>
-        <div>
-          {children}
+        <div
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            minHeight: '100vh',
+          }}
+        >
+          <div style={{ flex: 1 }}>{children}</div>
+
           <Footer />
         </div>
       </ChakraProvider>
