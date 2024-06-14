@@ -14,5 +14,21 @@
     "ipfsGateway": "https://api.universalprofile.cloud/ipfs",
     "explorer": "https://explorer.execution.testnet.lukso.network/",
     "token": "LYXt"
+  },
+  {
+    "name": "Arbitrum One",
+    "chainId": "42161",
+    "rpcUrl": "https://arb1.arbitrum.io/rpc",
+    "ipfsGateway": "https://ipfs.io/ipfs",
+    "explorer": "https://arbiscan.io/",
+    "token": "ETH"
+  },
+  {
+    "name": "Arbitrum Sepolia",
+    "chainId": "421614",
+    "rpcUrl": "https://sepolia-rollup.arbitrum.io/rpc",
+    "ipfsGateway": "https://ipfs.io/ipfs",
+    "explorer": "https://sepolia.arbiscan.io/",
+    "token": "ETH"
   }
 ]
