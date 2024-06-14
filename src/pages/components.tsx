@@ -1,6 +1,5 @@
 import ConnectButton from '@/components/ConnectButton';
 import NetworkSwitcher from '@/components/NetworkSwitcher/NetworkSwitcher';
-import ProfilePreview from '@/components/ProfilePreview';
 import AssetRegistration from '@/components/AssetRegistration';
 import SignInButton from '@/components/SignInButton';
 import ProviderSwitcher from '@/components/ProviderSwitcher';
@@ -38,12 +37,6 @@ export default function Components() {
         </div>
       </div>
       <div>
-        <div className="elementDescription">
-          <div className="opacity-70">ProfilePreview.tsx</div>
-          <div className="elementBox">
-            <ProfilePreview />
-          </div>
-        </div>
         <div className="elementDescription">
           <div className="opacity-70">AssetRegistration.tsx</div>
           <div className="elementBox">

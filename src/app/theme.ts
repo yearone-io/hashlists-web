@@ -7,13 +7,12 @@ const foundations = {
     lukso: {
       pink: '#FE005B',
     },
-    hashlists:{
-     grey: '#053241',
-     orange: '#DB7C3D',
-     yellow: '#FFF8DD',
-     white: '#FFFFFF',
-    }
-
+    hashlists: {
+      grey: '#053241',
+      orange: '#DB7C3D',
+      yellow: '#FFF8DD',
+      white: '#FFFFFF',
+    },
   },
   fontSizes: {
     tiny: '0.625rem',
