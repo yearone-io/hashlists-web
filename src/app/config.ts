@@ -3,10 +3,10 @@
  */
 export const config = {
   metadata: {
-    title: 'LUKSO dApp Boilerplate',
-    description: 'Open Source LUKSO Dev Stack',
-    url: 'https://boilerplate.lukso.tech/',
-    icon: '/lyx_token_symbol.svg',
+    title: 'Hashlists',
+    description: 'Hashlists',
+    url: 'https://hashlists.com/', /// todo 
+    icon: '/logo.svg',
   },
   extension: {
     name: 'Universal Profiles',
