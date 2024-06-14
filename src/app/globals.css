@@ -55,7 +55,7 @@ body {
 
 select:focus {
   border-color: var(--hashlist-grey);
-  outline: 2px solid transparent;
-  outline-offset: 2px;
-  box-shadow: 0 0 0 2px var(--hashlist-grey);
+  outline: 1px solid transparent;
+  outline-offset: 1px;
+  box-shadow: 0 0 0 1px var(--hashlist-grey);
 }

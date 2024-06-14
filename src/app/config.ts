@@ -5,7 +5,7 @@ export const config = {
   metadata: {
     title: 'Hashlists',
     description: 'Hashlists',
-    url: 'https://hashlists.com/', /// todo 
+    url: 'https://hashlists.com/', /// todo
     icon: '/logo.svg',
   },
   extension: {
