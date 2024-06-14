@@ -1,7 +1,8 @@
 import React from 'react';
 import Link from 'next/link';
-
+import LogoIcon from '../../../public/logo.svg'
 import ConnectButton from '../ConnectButton';
+import { Box, Flex, Heading, Image } from "@chakra-ui/react";
 
 /**
  * Provides a top navigation bar including links to all pages.
@@ -9,20 +10,23 @@ import ConnectButton from '../ConnectButton';
 const NavBar: React.FC = () => {
   return (
     <nav className="sticky top-0 z-10">
-      <div className="max-w-6xl mx-auto px-4">
-        <div className="flex justify-between">
-          <div className="flex space-x-4">
-            <div>
+      
+       <Flex justify='space-between' alignItems='center' m='10px 50px'>
+          <Box>
+
               <Link
                 href="/"
-                className="flex items-center py-5 px-2 text-gray-700 hover:text-gray-900"
+                className="flex  py-5 px-2 text-gray-700 hover:text-gray-900"
               >
-                <span className="font-bold ml-2">LUKSO dApp Boilerplate</span>
+               <Image
+              src="/logo.svg"
+              alt="Hashlists logo"
+            />
               </Link>
-            </div>
-          </div>
-          <div className="hidden md:flex items-center space-x-1">
-            <Link
+
+          </Box>
+          <Box >
+            {/* <Link
               href="/components"
               className="py-5 px-3 text-gray-700 hover:text-gray-900"
             >
@@ -39,11 +43,11 @@ const NavBar: React.FC = () => {
               className="py-5 px-3 text-gray-700 hover:text-gray-900"
             >
               Utility
-            </Link>
+            </Link> */}
             <ConnectButton />
-          </div>
-        </div>
-      </div>
+          </Box>
+        </Flex>
+   
     </nav>
   );
 };
