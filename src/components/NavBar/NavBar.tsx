@@ -9,9 +9,9 @@ import { Box, Flex, Heading, Image } from "@chakra-ui/react";
  */
 const NavBar: React.FC = () => {
   return (
-    <nav className="sticky top-0 z-10">
+    <nav className="sticky top-0 z-10" >
       
-       <Flex justify='space-between' alignItems='center' m='10px 50px'>
+       <Flex justify='space-between' alignItems='center' p='0 50px' borderBottom="2px solid #053241" >
           <Box>
 
               <Link
