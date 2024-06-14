@@ -15,7 +15,8 @@ const NavBar: React.FC = () => {
         justify="space-between"
         alignItems="center"
         p="0 50px"
-        borderBottom="2px solid #053241"
+        borderBottom={`2px solid`}
+        borderColor={'hashlists.grey'}
       >
         <Box>
           <Link

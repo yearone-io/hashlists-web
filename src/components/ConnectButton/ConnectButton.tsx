@@ -10,8 +10,8 @@ import { Button } from '@chakra-ui/react';
 
 const ConnectButton: React.FC = () => {
   const { connect, disconnect, account } = useEthereum();
-  const bg = account ? '#DB7C3D' : '#FFF8DD';
-  const color = account ? '#FFFFFF' : '#053241';
+  const bg = account ? 'hashlists.orange' : 'hashlists.yellow';
+  const color = account ? 'hashlists.white' : 'hashlists.grey';
   return (
     <Button
       onClick={account ? disconnect : connect}
