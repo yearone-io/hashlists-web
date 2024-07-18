@@ -1,5 +1,7 @@
 import React from 'react';
 import Head from 'next/head';
+import '@fontsource/tomorrow';
+import '@fontsource/montserrat';
 import { config } from '@/app/config';
 import Footer from '@/components/Footer';
 import { ChakraProvider } from '@chakra-ui/react';

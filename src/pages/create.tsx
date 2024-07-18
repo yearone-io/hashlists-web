@@ -21,22 +21,21 @@ import {
   Image,
   useToast,
   StepIcon,
-  StepNumber, Heading
+  StepNumber, Heading,
+  Flex
 } from "@chakra-ui/react";
 import { AddIcon, ArrowForwardIcon } from '@chakra-ui/icons';
-import {
-  Stepper,
-  Step,
-  StepIndicator,
-  StepStatus,
-  StepTitle,
-  StepDescription,
-  StepSeparator,
-} from '@chakra-ui/react';
+import FormStepper from '../components/FormStepper';
+import { FaCheckCircle } from 'react-icons/fa';
 
 const steps = [
-  { title: 'Set list details', description: '1. Set list details' },
-  { title: 'Add list items', description: '2. Add list items' },
+  { title: 'Set list details',
+    complete: false,
+  },
+  {
+    title: 'Add list items',
+    complete: false,
+  },
 ];
 
 const CreateForm: React.FC = () => {
@@ -91,37 +90,12 @@ const CreateForm: React.FC = () => {
   };
 
   return (
-    <Box display="flex" p={4} marginLeft={10}>
-      <Box>
-        <Heading size={"md"}>Curate a hashlist</Heading>
-        <Stepper
-          marginTop={"4"}
-          index={activeStep}
-          orientation="vertical"
-          height="400px"
-          gap="0"
-        >
-          {steps.map((step, index) => (
-            <Step key={index}>
-              <StepIndicator>
-                <StepStatus
-                  complete={<StepIcon />}
-                  incomplete={<StepNumber />}
-                  active={<StepNumber />}
-                />
-              </StepIndicator>
-
-              <Box flexShrink="0">
-                <StepTitle>{step.title}</StepTitle>
-                <StepDescription>{step.description}</StepDescription>
-              </Box>
-
-              <StepSeparator />
-            </Step>
-          ))}
-        </Stepper>
-      </Box>
-      <Box flex="1" maxWidth="800px">
+    <Box display="flex" w={"100%"} py={6} px={"50px"} flexDirection={"row"} flexWrap={"wrap"}>
+      <Flex flexDir={"column"} w={"100%"} maxWidth="230px" gap={3}>
+        <Heading size={"md"} fontWeight={600} fontFamily={'Tomorrow'} color={"#053241"}>Curate a hashlist</Heading>
+        <FormStepper steps={steps} activeStep={activeStep} />
+      </Flex>
+      <Box flex="1" w={"100%"} maxWidth="800px">
         <form onSubmit={handleSubmit(onSubmit)}>
           <VStack spacing={4} align="stretch">
             <HStack alignItems={"start"}>

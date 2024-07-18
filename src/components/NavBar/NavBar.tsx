@@ -21,7 +21,7 @@ const NavBar: React.FC = () => {
         <Box>
           <Link
             href="/"
-            className="flex  py-5 px-2 text-gray-700 hover:text-gray-900"
+            className="flex py-5 text-gray-700 hover:text-gray-900"
           >
             <Image src="/logo.svg" alt="Hashlists logo" />
           </Link>
