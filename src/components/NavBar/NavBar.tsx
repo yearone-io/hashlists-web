@@ -10,7 +10,7 @@ import NetworkSwitcher from '../NetworkSwitcher';
  */
 const NavBar: React.FC = () => {
   return (
-    <nav className="sticky top-0 z-10">
+    <nav className="">
       <Flex
         justify="space-between"
         alignItems="center"
