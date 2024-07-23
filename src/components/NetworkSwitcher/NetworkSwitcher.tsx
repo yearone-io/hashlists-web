@@ -2,6 +2,7 @@ import React from 'react';
 
 import { useNetwork } from '@/contexts/NetworkContext';
 import supportedNetworks from '@/consts/SupportedNetworks.json';
+import { Select } from '@chakra-ui/react';
 
 /**
  * Allows users to switch between different Ethereum networks.
@@ -9,7 +10,7 @@ import supportedNetworks from '@/consts/SupportedNetworks.json';
  * switchNetwork function.
  */
 const NetworkSwitcher: React.FC = () => {
-  const { network, switchNetwork } = useNetwork();
+  const { switchNetwork, selectedNetwork, setSelectedNetwork } = useNetwork();
 
   // Changes the network if selection is triggered
   const handleNetworkChange = async (
@@ -21,22 +22,23 @@ const NetworkSwitcher: React.FC = () => {
     );
     if (selectedNetwork) {
       await switchNetwork(selectedNetwork.chainId);
+      setSelectedNetwork(selectedNetwork.name);
     }
+    
   };
 
   return (
-    <select
+    <Select
       name="network"
-      value={network ?? ''}
+      value={selectedNetwork}
       onChange={handleNetworkChange}
-      className="m-2 bg-white text-gray-700 border border-gray-300 rounded-md shadow-sm p-2 focus:outline-none"
     >
       {supportedNetworks.map((net) => (
         <option key={net.chainId} value={net.name}>
           {net.name}
         </option> // Renders supported networks defined within SupportedNetworks.json
       ))}
-    </select>
+    </Select>
   );
 };
 
