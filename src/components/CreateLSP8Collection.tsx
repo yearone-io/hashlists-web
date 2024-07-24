@@ -9,101 +9,14 @@ import {
   FormErrorMessage,
   Input,
   Textarea,
-  Tag,
-  TagLabel,
-  TagCloseButton,
   HStack,
   VStack,
-  InputGroup,
-  InputRightElement,
-  IconButton,
-  Select,
   Image,
   useToast,
   Flex,
 } from '@chakra-ui/react';
-import { AddIcon } from '@chakra-ui/icons';
 import { formatAddress } from '@/utils/utils';
-
-interface Url {
-  name: string;
-  value: string;
-}
-
-interface LinksInputProps {
-  urls: Url[];
-  addUrl: (url: Url) => void;
-  removeUrl: (url: Url) => void;
-}
-
-const LinksInput: React.FC<LinksInputProps> = ({ urls, addUrl, removeUrl }) => {
-  const [linkName, setLinkName] = useState<string>('');
-  const [linkValue, setLinkValue] = useState<string>('');
-
-  const handleAddUrl = () => {
-    if (linkName && linkValue) {
-      addUrl({ name: linkName, value: linkValue });
-      setLinkName('');
-      setLinkValue('');
-    }
-  };
-
-  return (
-    <FormControl id="urls" isRequired>
-      <Box display="flex" alignItems="center">
-        <FormLabel
-          mb="0"
-          mr="4"
-          color={'#053241'}
-          fontSize={'lg'}
-          fontWeight={600}
-          fontFamily={'Tomorrow'}
-        >
-          Links
-        </FormLabel>
-        <InputGroup>
-          <Input
-            variant="flushed"
-            placeholder="Link Name"
-            value={linkName}
-            onChange={(e) => setLinkName(e.target.value)}
-          />
-          <Input
-            variant="flushed"
-            type="url"
-            placeholder="Link URL"
-            value={linkValue}
-            onChange={(e) => setLinkValue(e.target.value)}
-          />
-          <InputRightElement>
-            <IconButton
-              aria-label="Add URL"
-              icon={<AddIcon color="#053241" />}
-              onClick={handleAddUrl}
-            />
-          </InputRightElement>
-        </InputGroup>
-      </Box>
-      <HStack mt={2} spacing={2}>
-        {urls.map((url, index) => (
-          <Tag
-            key={index}
-            size="lg"
-            borderRadius="8px"
-            border="1px solid #053241"
-            bg="white"
-          >
-            <TagLabel as={Flex} gap={1} display={'flex'}>
-              <Box color="#E6A377">{`${url.name}:`}</Box>
-              <Box color="#DB7C3D" fontWeight={800}>{`${url.value}`}</Box>
-            </TagLabel>
-            <TagCloseButton onClick={() => removeUrl(url)} />
-          </Tag>
-        ))}
-      </HStack>
-    </FormControl>
-  );
-};
+import LinksInput, { Url } from './LinksInput';
 
 interface CreateLSP8CollectionProps {
   onSubmit: (data: CreateFormData) => void;
@@ -121,10 +34,11 @@ const CreateLSP8Collection: React.FC<CreateLSP8CollectionProps> = ({
     setValue,
   } = useForm<CreateFormData>({ defaultValues: initialData, mode: 'onBlur' });
   const toast = useToast();
-  const [tags, setTags] = useState<string[]>(initialData.tags || []);
-  const [tagInput, setTagInput] = useState<string>('');
   const [urls, setUrls] = useState<Url[]>([]);
+  //const [tags, setTags] = useState<string[]>(initialData.tags || []);
+  //const [tagInput, setTagInput] = useState<string>('');
 
+  /*
   const addTag = () => {
     if (tagInput && !tags.includes(tagInput)) {
       const newTags = [...tags, tagInput];
@@ -139,6 +53,7 @@ const CreateLSP8Collection: React.FC<CreateLSP8CollectionProps> = ({
     setTags(newTags);
     setValue('tags', newTags);
   };
+  */
 
   const addUrl = (url: Url) => {
     setUrls([...urls, url]);
@@ -161,10 +76,10 @@ const CreateLSP8Collection: React.FC<CreateLSP8CollectionProps> = ({
             <Image
               borderRadius="full"
               boxSize="100px"
-              src="https://via.placeholder.com/100"
-              alt="Upload icon"
-              mb={4}
+              bg="#D9D9D9"
               border="1px solid #053241"
+              src={''}
+              mb={4}
             />
             <Button
               size="sm"
@@ -294,7 +209,7 @@ const CreateLSP8Collection: React.FC<CreateLSP8CollectionProps> = ({
 
             <LinksInput urls={urls} addUrl={addUrl} removeUrl={removeUrl} />
 
-            <FormControl id="mainImage">
+            <FormControl id="image">
               <Flex
                 flexDirection="column"
                 alignItems="center"
@@ -309,7 +224,7 @@ const CreateLSP8Collection: React.FC<CreateLSP8CollectionProps> = ({
               >
                 <Input
                   type="file"
-                  {...register('mainImage')}
+                  {...register('image')}
                   style={{ display: 'none' }}
                 />
                 <Box color="#053241">Drag into box</Box>
@@ -328,20 +243,29 @@ const CreateLSP8Collection: React.FC<CreateLSP8CollectionProps> = ({
                 </Box>
               </Flex>
             </FormControl>
-
-            <FormControl id="description">
+            <FormControl isInvalid={!!errors.description} isRequired>
               <FormLabel
+                htmlFor="description"
+                mb="0"
+                mr="4"
                 color={'#053241'}
-                fontSize={'lg'}
+                fontSize={'xl'}
                 fontWeight={600}
                 fontFamily={'Tomorrow'}
               >
                 Description
               </FormLabel>
               <Textarea
-                placeholder="Enter text here"
-                {...register('description')}
+                id="description"
+                placeholder="Enter curated list description"
+                variant="flushed"
+                {...register('description', {
+                  required: 'A description is required',
+                })}
               />
+              <FormErrorMessage>
+                {errors.description && errors.description.message}
+              </FormErrorMessage>
             </FormControl>
 
             <HStack spacing={4}>

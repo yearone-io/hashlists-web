@@ -26,18 +26,16 @@ const steps = [
 const CreateForm: React.FC = () => {
   const { account, provider } = useEthereum();
   const { network } = useNetwork();
-  console.log('account:', account);
-  console.log('network:', network);
   const [activeStep, setActiveStep] = useState(0);
   const [collectionData, setCollectionData] = useState<CreateFormData>({
     title: '',
     ticker: '',
-    type: '',
-    tags: [],
-    urls: [],
+    //type: '',
+    //tags: [],
+    urls: null,
     description: '',
     icon: null,
-    mainImage: null,
+    image: null,
     by: !!account ? account : '',
   });
   const toast = useToast();
@@ -48,30 +46,28 @@ const CreateForm: React.FC = () => {
   }
 
   const handleCreateCollection = async (data: CreateFormData) => {
+    setCollectionData(data);
     const signer = await provider?.getSigner();
+    console.log('Collection data:', data);
     console.log('Creating collection with signer:', signer);
-    // validate collection data
     // submit to ipfs
     // submit to blockchain
     // update creator issued assets
-    /*
     const contractFactory = await new ethers.ContractFactory(
       LSP8Mintable.abi,
       LSP8Mintable.bytecode,
-      signer,
+      signer
     );
     const nftCollection = await contractFactory.deploy(
-      'Hashlist Name', // collection name
-      'HASH', // collection symbol
+      data.title, // collection name
+      data.ticker, // collection symbol
       account, // hashlist creator
       LSP4_TOKEN_TYPES.COLLECTION,
       LSP8_TOKEN_ID_FORMAT.ADDRESS
     );
     const nftCollectionAddress = nftCollection.deploymentTransaction();
     console.log('NFT Collection deployed to:', nftCollectionAddress);
-    */
-    console.log('Collection data:', data);
-    setCollectionData(data);
+
     /*
     if (activeStep < steps.length - 1) {
       setActiveStep((prev) => prev + 1);
