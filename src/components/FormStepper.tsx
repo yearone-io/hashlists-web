@@ -23,24 +23,38 @@ interface FormStepperProps {
 
 const FormStepper: React.FC<FormStepperProps> = ({ steps, activeStep }) => {
   return (
-    <Stepper bgColor={"#FFF8DD"} minWidth={"230px"} padding={4} index={activeStep} orientation="vertical" gap="3" border={"1px solid #053241"} borderRadius={"10px"}>
+    <Stepper
+      bgColor={'#FFF8DD'}
+      minWidth={'230px'}
+      padding={4}
+      index={activeStep}
+      orientation="vertical"
+      gap="3"
+      border={'1px solid #053241'}
+      borderRadius={'10px'}
+    >
       {steps.map((step, index) => (
-        <Step key={index} as={Flex} alignItems={"center"} opacity={step.complete || index === activeStep ? 1 : 0.6}>
+        <Step
+          key={index}
+          as={Flex}
+          alignItems={'center'}
+          opacity={step.complete || index === activeStep ? 1 : 0.6}
+        >
           <StepIndicator
-            border={"1px solid #053241"}
-            color={"#053241"}
+            border={'1px solid #053241'}
+            color={'#053241'}
             fontWeight={600}
             sx={{
               '[data-status=complete] &': {
-                border: "1px solid #053241"
+                border: '1px solid #053241',
               },
               '[data-status=active] &': {
-                border: "1px solid #053241",
-                background: "#053241",
-                color: "white"
+                border: '1px solid #053241',
+                background: '#053241',
+                color: 'white',
               },
               '[data-status=incomplete] &': {
-                border: "1px solid #053241"
+                border: '1px solid #053241',
               },
             }}
           >

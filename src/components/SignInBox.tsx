@@ -1,8 +1,8 @@
-import React from "react";
-import { Text, VStack } from "@chakra-ui/react";
-import ConnectButton from "./ConnectButton";
+import React from 'react';
+import { Text, VStack } from '@chakra-ui/react';
+import ConnectButton from './ConnectButton';
 
-const SignInBox = ({boxText}: {boxText: string}) => {
+const SignInBox = ({ boxText }: { boxText: string }) => {
   return (
     <VStack
       spacing={4}

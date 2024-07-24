@@ -24,7 +24,6 @@ const NetworkSwitcher: React.FC = () => {
       await switchNetwork(selectedNetwork.chainId);
       setSelectedNetwork(selectedNetwork.name);
     }
-    
   };
 
   return (

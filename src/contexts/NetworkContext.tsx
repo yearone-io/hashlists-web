@@ -112,7 +112,7 @@ export function NetworkProvider({
           method: 'wallet_switchEthereumChain',
           params: [{ chainId: '0x' + BigInt(networkId).toString(16) }],
         });
-        console.log("sett8ing new network:", networkDetails.name);
+        console.log('sett8ing new network:', networkDetails.name);
         setNetwork(networkDetails.name);
       } catch (error) {
         if (error instanceof Error && 'code' in error) {
@@ -142,7 +142,9 @@ export function NetworkProvider({
   };
 
   return (
-    <NetworkContext.Provider value={{ network, switchNetwork, selectedNetwork, setSelectedNetwork }}>
+    <NetworkContext.Provider
+      value={{ network, switchNetwork, selectedNetwork, setSelectedNetwork }}
+    >
       {children}
     </NetworkContext.Provider>
   );

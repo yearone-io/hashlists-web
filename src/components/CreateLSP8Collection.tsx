@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { CreateFormData } from "@/types/create";
+import { CreateFormData } from '@/types/create';
 import {
   Box,
   Button,
   FormControl,
   FormLabel,
+  FormErrorMessage,
   Input,
   Textarea,
   Tag,
@@ -19,22 +20,110 @@ import {
   Select,
   Image,
   useToast,
-  Flex
-} from "@chakra-ui/react";
+  Flex,
+} from '@chakra-ui/react';
 import { AddIcon } from '@chakra-ui/icons';
+import { formatAddress } from '@/utils/utils';
+
+interface Url {
+  name: string;
+  value: string;
+}
+
+interface LinksInputProps {
+  urls: Url[];
+  addUrl: (url: Url) => void;
+  removeUrl: (url: Url) => void;
+}
+
+const LinksInput: React.FC<LinksInputProps> = ({ urls, addUrl, removeUrl }) => {
+  const [linkName, setLinkName] = useState<string>('');
+  const [linkValue, setLinkValue] = useState<string>('');
+
+  const handleAddUrl = () => {
+    if (linkName && linkValue) {
+      addUrl({ name: linkName, value: linkValue });
+      setLinkName('');
+      setLinkValue('');
+    }
+  };
+
+  return (
+    <FormControl id="urls" isRequired>
+      <Box display="flex" alignItems="center">
+        <FormLabel
+          mb="0"
+          mr="4"
+          color={'#053241'}
+          fontSize={'lg'}
+          fontWeight={600}
+          fontFamily={'Tomorrow'}
+        >
+          Links
+        </FormLabel>
+        <InputGroup>
+          <Input
+            variant="flushed"
+            placeholder="Link Name"
+            value={linkName}
+            onChange={(e) => setLinkName(e.target.value)}
+          />
+          <Input
+            variant="flushed"
+            type="url"
+            placeholder="Link URL"
+            value={linkValue}
+            onChange={(e) => setLinkValue(e.target.value)}
+          />
+          <InputRightElement>
+            <IconButton
+              aria-label="Add URL"
+              icon={<AddIcon color="#053241" />}
+              onClick={handleAddUrl}
+            />
+          </InputRightElement>
+        </InputGroup>
+      </Box>
+      <HStack mt={2} spacing={2}>
+        {urls.map((url, index) => (
+          <Tag
+            key={index}
+            size="lg"
+            borderRadius="8px"
+            border="1px solid #053241"
+            bg="white"
+          >
+            <TagLabel as={Flex} gap={1} display={'flex'}>
+              <Box color="#E6A377">{`${url.name}:`}</Box>
+              <Box color="#DB7C3D" fontWeight={600}>{`${url.value}`}</Box>
+            </TagLabel>
+            <TagCloseButton onClick={() => removeUrl(url)} />
+          </Tag>
+        ))}
+      </HStack>
+    </FormControl>
+  );
+};
 
 interface CreateLSP8CollectionProps {
   onSubmit: (data: CreateFormData) => void;
   initialData: CreateFormData;
 }
 
-const CreateLSP8Collection: React.FC<CreateLSP8CollectionProps> = ({ onSubmit, initialData }) => {
-  const { register, handleSubmit, setValue } = useForm<CreateFormData>({ defaultValues: initialData });
+const CreateLSP8Collection: React.FC<CreateLSP8CollectionProps> = ({
+  onSubmit,
+  initialData,
+}) => {
+  const {
+    handleSubmit,
+    register,
+    formState: { errors, isSubmitting },
+    setValue,
+  } = useForm<CreateFormData>({ defaultValues: initialData, mode: 'onBlur' });
   const toast = useToast();
   const [tags, setTags] = useState<string[]>(initialData.tags || []);
   const [tagInput, setTagInput] = useState<string>('');
-  const [urls, setUrls] = useState<string[]>(initialData.urls || []);
-  const [urlInput, setUrlInput] = useState<string>('');
+  const [urls, setUrls] = useState<Url[]>([]);
 
   const addTag = () => {
     if (tagInput && !tags.includes(tagInput)) {
@@ -51,56 +140,115 @@ const CreateLSP8Collection: React.FC<CreateLSP8CollectionProps> = ({ onSubmit, i
     setValue('tags', newTags);
   };
 
-  const addUrl = () => {
-    if (urlInput && !urls.includes(urlInput)) {
-      const newUrls = [...urls, urlInput];
-      setUrls(newUrls);
-      setUrlInput('');
-      setValue('urls', newUrls);
-    }
+  const addUrl = (url: Url) => {
+    setUrls([...urls, url]);
   };
 
-  const removeUrl = (url: string) => {
-    const newUrls = urls.filter((u) => u !== url);
-    setUrls(newUrls);
-    setValue('urls', newUrls);
+  const removeUrl = (urlToRemove: Url) => {
+    setUrls(
+      urls.filter(
+        (url) =>
+          url.name !== urlToRemove.name && url.value !== urlToRemove.value
+      )
+    );
   };
-  // <form onSubmit={handleSubmit(onSubmit)}>
+
   return (
+    <form onSubmit={handleSubmit(onSubmit)}>
       <VStack spacing={4} align="stretch">
-        <HStack alignItems={"start"}>
-          <Box textAlign="center" marginLeft={"6"} marginRight={"6"}>
+        <HStack alignItems={'start'}>
+          <Flex margin="0px 6px" flexDirection={'column'} alignItems={'center'}>
             <Image
               borderRadius="full"
               boxSize="100px"
               src="https://via.placeholder.com/100"
               alt="Upload icon"
               mb={4}
+              border="1px solid #053241"
             />
-            <Button colorScheme="blue">Upload icon</Button>
-          </Box>
-          <Box width={"100%"}>
-            <FormControl id="title" >
+            <Button
+              size="sm"
+              bg="#2C5765"
+              border="1px solid #053241"
+              borderRadius="10px"
+              color="white"
+            >
+              Upload icon
+            </Button>
+          </Flex>
+          <Flex width={'100%'} gap={3} flexDirection={'column'}>
+            <FormControl isInvalid={!!errors.title} isRequired>
               <Box display="flex" alignItems="center">
-                <FormLabel mb="0" mr="4">Title</FormLabel>
-                <Input placeholder='Enter curated list title' variant='flushed' type="text" {...register('title')} />
+                <FormLabel
+                  htmlFor="title"
+                  mb="0"
+                  mr="4"
+                  color={'#053241'}
+                  fontSize={'xl'}
+                  fontWeight={600}
+                  fontFamily={'Tomorrow'}
+                >
+                  Title
+                </FormLabel>
+                <Input
+                  id="title"
+                  placeholder="Enter curated list title"
+                  variant="flushed"
+                  type="text"
+                  {...register('title', { required: 'A title is required' })}
+                />
+              </Box>
+              <FormErrorMessage>
+                {errors.title && errors.title.message}
+              </FormErrorMessage>
+            </FormControl>
+
+            <FormControl isInvalid={!!errors.ticker} isRequired>
+              <Box display="flex" alignItems="center">
+                <FormLabel
+                  htmlFor="ticker"
+                  mb="0"
+                  mr="4"
+                  color={'#053241'}
+                  fontSize={'lg'}
+                  fontWeight={600}
+                  fontFamily={'Tomorrow'}
+                >
+                  Ticker
+                </FormLabel>
+                <Input
+                  id="ticker"
+                  placeholder="Enter ticker symbol (ex: CRT)"
+                  variant="flushed"
+                  type="text"
+                  {...register('ticker', {
+                    required: true,
+                    pattern: /^[A-Z]+$/i,
+                  })}
+                />
+              </Box>
+              <FormErrorMessage>
+                {errors.ticker && 'Ticker must be up to 6 letters long'}
+              </FormErrorMessage>
+            </FormControl>
+
+            <FormControl id="by">
+              <Box display="flex" alignItems="center">
+                <FormLabel
+                  mb="0"
+                  mr="4"
+                  color={'#053241'}
+                  fontSize={'lg'}
+                  fontWeight={600}
+                  fontFamily={'Tomorrow'}
+                >
+                  By
+                </FormLabel>
+                <Box>{formatAddress(initialData.by)}</Box>
               </Box>
             </FormControl>
 
-            <FormControl id="ticker" >
-              <Box display="flex" alignItems="center">
-                <FormLabel mb="0" mr="4">Ticker</FormLabel>
-                <Input placeholder='Enter ticker symbol (ex: CRT)' variant='flushed' type="text" {...register('ticker')} />
-              </Box>
-            </FormControl>
-
-            <FormControl id="by" >
-              <Box display="flex" alignItems="center">
-                <FormLabel mb="0" mr="4">By</FormLabel>
-                <Input disabled variant='flushed' type="text" value="0x43...Fe2" isReadOnly {...register('by')} />
-              </Box>
-            </FormControl>
-
+            {/*
             <FormControl id="type" >
               <Box display="flex" alignItems="center">
                 <FormLabel mb="0" mr="4">Type</FormLabel>
@@ -111,8 +259,9 @@ const CreateLSP8Collection: React.FC<CreateLSP8CollectionProps> = ({ onSubmit, i
                 </Select>
               </Box>
             </FormControl>
+            */}
 
-            <HStack>
+            {/*
               <FormControl id="tags">
                 <Box display="flex" alignItems="center">
                   <FormLabel mb="0" mr="4">Tags</FormLabel>
@@ -141,72 +290,65 @@ const CreateLSP8Collection: React.FC<CreateLSP8CollectionProps> = ({ onSubmit, i
                   ))}
                 </HStack>
               </FormControl>
+              */}
 
-              <FormControl id="urls">
-                <Box display="flex" alignItems="center">
-                  <FormLabel mb="0" mr="4">Links</FormLabel>
-                  <InputGroup>
-                    <Input
-                      variant='flushed'
-                      type="url"
-                      value={urlInput}
-                      onChange={(e) => setUrlInput(e.target.value)}
-                    />
-                    <InputRightElement>
-                      <IconButton
-                        aria-label="Add URL"
-                        icon={<AddIcon />}
-                        onClick={addUrl}
-                      />
-                    </InputRightElement>
-                  </InputGroup>
-                </Box>
-                <HStack mt={2} spacing={2}>
-                  {urls.map((url, index) => (
-                    <Tag key={index} size="md" borderRadius="full" variant="solid" colorScheme="green">
-                      <TagLabel>{url}</TagLabel>
-                      <TagCloseButton onClick={() => removeUrl(url)} />
-                    </Tag>
-                  ))}
-                </HStack>
-              </FormControl>
-            </HStack>
+            <LinksInput urls={urls} addUrl={addUrl} removeUrl={removeUrl} />
 
-            <FormControl id="mainImage" >
-              <FormLabel>Main Image</FormLabel>
-              <Box
+            <FormControl id="mainImage">
+              <Flex
+                flexDirection="column"
+                alignItems="center"
                 borderWidth={2}
                 borderStyle="dashed"
                 borderColor="gray.300"
                 p={4}
                 textAlign="center"
                 cursor="pointer"
+                bg="#D9D9D9"
+                border="1px solid #053241"
               >
-                <Input type="file" {...register('mainImage')} style={{ display: 'none' }} />
-                <Box>Drag into box or</Box>
-                <Button mt={2} colorScheme="blue">Upload main image</Button>
-                <Box fontSize="sm" color="gray.500" mt={2}>
+                <Input
+                  type="file"
+                  {...register('mainImage')}
+                  style={{ display: 'none' }}
+                />
+                <Box color="#053241">Drag into box</Box>
+                <Box color="#053241">or</Box>
+                <Button
+                  size="md"
+                  bg="#2C5765"
+                  border="1px solid #053241"
+                  borderRadius="10px"
+                  color="white"
+                >
+                  Upload main image
+                </Button>
+                <Box fontSize="sm" color="#053241" mt={2}>
                   Recommended resolution 1800 x 900
                 </Box>
-              </Box>
+              </Flex>
             </FormControl>
 
-            <FormControl id="description" >
+            <FormControl id="description">
               <FormLabel>Description</FormLabel>
-              <Textarea placeholder="Enter text here" {...register('description')} />
+              <Textarea
+                placeholder="Enter text here"
+                {...register('description')}
+              />
             </FormControl>
 
             <HStack spacing={4}>
-              <Button variant="outline" type="button" onClick={() => onSubmit(initialData)}>
+              <Button variant="outline" type="button">
                 Cancel
               </Button>
-              <Button colorScheme="blue" onClick={() => onSubmit(initialData)}>
+              <Button colorScheme="blue" isLoading={isSubmitting} type="submit">
                 Submit
               </Button>
             </HStack>
-          </Box>
+          </Flex>
         </HStack>
       </VStack>
+    </form>
   );
 };
 
