@@ -5,11 +5,15 @@ import { useEthereum } from './EthereumContext';
 interface NetworkContextType {
   network: string | null;
   switchNetwork: (networkId: string) => Promise<void>;
+  selectedNetwork: string;
+  setSelectedNetwork: (network: string) => void;
 }
 
 const defaultValue: NetworkContextType = {
   network: null,
   switchNetwork: async () => {},
+  selectedNetwork: '',
+  setSelectedNetwork: () => {},
 };
 
 // Set up the empty React context
@@ -38,6 +42,8 @@ export function NetworkProvider({
 
   // State for the Network provider
   const [network, setNetwork] = useState<string | null>(null);
+  // State for user selected network
+  const [selectedNetwork, setSelectedNetwork] = useState<string>(network ?? '');
 
   // Checks if the given chain ID is in the list of supported networks
   const isNetworkSupported = (chainId: bigint) => {
@@ -106,6 +112,7 @@ export function NetworkProvider({
           method: 'wallet_switchEthereumChain',
           params: [{ chainId: '0x' + BigInt(networkId).toString(16) }],
         });
+        console.log('sett8ing new network:', networkDetails.name);
         setNetwork(networkDetails.name);
       } catch (error) {
         if (error instanceof Error && 'code' in error) {
@@ -135,7 +142,9 @@ export function NetworkProvider({
   };
 
   return (
-    <NetworkContext.Provider value={{ network, switchNetwork }}>
+    <NetworkContext.Provider
+      value={{ network, switchNetwork, selectedNetwork, setSelectedNetwork }}
+    >
       {children}
     </NetworkContext.Provider>
   );

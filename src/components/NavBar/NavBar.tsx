@@ -10,7 +10,7 @@ import NetworkSwitcher from '../NetworkSwitcher';
  */
 const NavBar: React.FC = () => {
   return (
-    <nav className="sticky top-0 z-10">
+    <nav className="">
       <Flex
         justify="space-between"
         alignItems="center"
@@ -21,12 +21,12 @@ const NavBar: React.FC = () => {
         <Box>
           <Link
             href="/"
-            className="flex  py-5 px-2 text-gray-700 hover:text-gray-900"
+            className="flex py-5 text-gray-700 hover:text-gray-900"
           >
             <Image src="/logo.svg" alt="Hashlists logo" />
           </Link>
         </Box>
-        <Flex>
+        <Flex gap={3}>
           {/* <Link
               href="/components"
               className="py-5 px-3 text-gray-700 hover:text-gray-900"
