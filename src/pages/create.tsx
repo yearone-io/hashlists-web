@@ -92,13 +92,14 @@ const CreateForm: React.FC = () => {
       <SignInBox boxText={'Sign in to create a new hashlist'} />
     </Flex>
   ) : (
-    <Box
+    <Flex
       display="flex"
       w={'100%'}
       py={6}
       px={'50px'}
       flexDirection={'row'}
       flexWrap={'wrap'}
+      gap={16}
     >
       <Flex flexDir={'column'} w={'100%'} maxWidth="230px" gap={3}>
         <Heading
@@ -126,7 +127,7 @@ const CreateForm: React.FC = () => {
           </Box>
         )}
       </Box>
-    </Box>
+    </Flex>
   );
 };
 

@@ -95,7 +95,7 @@ const LinksInput: React.FC<LinksInputProps> = ({ urls, addUrl, removeUrl }) => {
           >
             <TagLabel as={Flex} gap={1} display={'flex'}>
               <Box color="#E6A377">{`${url.name}:`}</Box>
-              <Box color="#DB7C3D" fontWeight={600}>{`${url.value}`}</Box>
+              <Box color="#DB7C3D" fontWeight={800}>{`${url.value}`}</Box>
             </TagLabel>
             <TagCloseButton onClick={() => removeUrl(url)} />
           </Tag>
@@ -330,7 +330,14 @@ const CreateLSP8Collection: React.FC<CreateLSP8CollectionProps> = ({
             </FormControl>
 
             <FormControl id="description">
-              <FormLabel>Description</FormLabel>
+              <FormLabel
+                color={'#053241'}
+                fontSize={'lg'}
+                fontWeight={600}
+                fontFamily={'Tomorrow'}
+              >
+                Description
+              </FormLabel>
               <Textarea
                 placeholder="Enter text here"
                 {...register('description')}
@@ -338,10 +345,15 @@ const CreateLSP8Collection: React.FC<CreateLSP8CollectionProps> = ({
             </FormControl>
 
             <HStack spacing={4}>
-              <Button variant="outline" type="button">
+              <Button variant="outline" border="1px solid #053241">
                 Cancel
               </Button>
-              <Button colorScheme="blue" isLoading={isSubmitting} type="submit">
+              <Button
+                bg="#2C5765"
+                color="white"
+                isLoading={isSubmitting}
+                type="submit"
+              >
                 Submit
               </Button>
             </HStack>
