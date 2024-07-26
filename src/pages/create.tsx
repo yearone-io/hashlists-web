@@ -6,7 +6,6 @@ import { CreateFormData } from '@/types/create';
 import { Box, useToast, Heading, Flex } from '@chakra-ui/react';
 import FormStepper from '../components/FormStepper';
 import CreateLSP8Collection from '../components/CreateLSP8Collection';
-import { formatAddress } from '@/utils/utils';
 import LSP8Mintable from '@lukso/lsp8-contracts/artifacts/LSP8Mintable.json';
 import {
   LSP4_TOKEN_TYPES,
@@ -14,6 +13,7 @@ import {
 } from '@lukso/lsp-smart-contracts';
 import { useNetwork } from '@/contexts/NetworkContext';
 import SignInBox from '@/components/SignInBox';
+import { pinFileToIPFS } from '@/utils/ipfs';
 
 const steps = [
   { title: 'Set list details', complete: false },
@@ -46,6 +46,10 @@ const CreateForm: React.FC = () => {
   }
 
   const handleCreateCollection = async (data: CreateFormData) => {
+    let iconUrl;
+    if (data.icon) {
+      iconUrl = await pinFileToIPFS(data.title, data.icon);
+    }
     setCollectionData(data);
     const signer = await provider?.getSigner();
     console.log('Collection data:', data);

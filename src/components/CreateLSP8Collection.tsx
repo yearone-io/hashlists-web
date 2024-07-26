@@ -17,6 +17,7 @@ import {
 } from '@chakra-ui/react';
 import { formatAddress } from '@/utils/utils';
 import LinksInput, { Url } from './LinksInput';
+import IconUpload from '@/components/IconUpload';
 
 interface CreateLSP8CollectionProps {
   onSubmit: (data: CreateFormData) => void;
@@ -35,6 +36,8 @@ const CreateLSP8Collection: React.FC<CreateLSP8CollectionProps> = ({
   } = useForm<CreateFormData>({ defaultValues: initialData, mode: 'onBlur' });
   const toast = useToast();
   const [urls, setUrls] = useState<Url[]>([]);
+  // const [iconImage, setIconImage] = useState('');
+
   //const [tags, setTags] = useState<string[]>(initialData.tags || []);
   //const [tagInput, setTagInput] = useState<string>('');
 
@@ -72,25 +75,13 @@ const CreateLSP8Collection: React.FC<CreateLSP8CollectionProps> = ({
     <form onSubmit={handleSubmit(onSubmit)}>
       <VStack spacing={4} align="stretch">
         <HStack alignItems={'start'}>
-          <Flex margin="0px 6px" flexDirection={'column'} alignItems={'center'}>
-            <Image
-              borderRadius="full"
-              boxSize="100px"
-              bg="#D9D9D9"
-              border="1px solid #053241"
-              src={''}
-              mb={4}
+          <FormControl>
+            <IconUpload
+              onFileChanged={(src) => {
+                setValue('icon', src);
+              }}
             />
-            <Button
-              size="sm"
-              bg="#2C5765"
-              border="1px solid #053241"
-              borderRadius="10px"
-              color="white"
-            >
-              Upload icon
-            </Button>
-          </Flex>
+          </FormControl>
           <Flex width={'100%'} gap={3} flexDirection={'column'}>
             <FormControl isInvalid={!!errors.title} isRequired>
               <Box display="flex" alignItems="center">
@@ -267,7 +258,6 @@ const CreateLSP8Collection: React.FC<CreateLSP8CollectionProps> = ({
                 {errors.description && errors.description.message}
               </FormErrorMessage>
             </FormControl>
-
             <HStack spacing={4}>
               <Button variant="outline" border="1px solid #053241">
                 Cancel
