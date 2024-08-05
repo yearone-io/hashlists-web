@@ -49,7 +49,7 @@ export function NetworkProvider({
   // State for the Network provider
   const [network, setNetwork] = useState<string | null>(null);
   // State for user selected network
-  const [dappNetwork, setDappNetwork] = useState<string>(network ?? '');
+  const [dappNetwork, setDappNetwork] = useState<string>('');
 
   const updateDappNetwork = useCallback(
     async (network: string) => {
@@ -68,7 +68,7 @@ export function NetworkProvider({
   useEffect(() => {
     // get dappNetwork from local storage
     const storedDappNetwork = localStorage.getItem('dappNetwork');
-    setDappNetwork(storedDappNetwork ?? '');
+    setDappNetwork(storedDappNetwork ?? supportedNetworks[0].name);
     /*
      * Check if global provider is set up
      * and base window objects can be called
