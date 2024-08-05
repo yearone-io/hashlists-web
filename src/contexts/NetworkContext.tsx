@@ -1,19 +1,25 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, {
+  createContext,
+  useContext,
+  useState,
+  useEffect,
+  useCallback,
+} from 'react';
 
 import supportedNetworks from '@/consts/SupportedNetworks.json';
 import { useEthereum } from './EthereumContext';
 interface NetworkContextType {
   network: string | null;
   switchNetwork: (networkId: string) => Promise<void>;
-  selectedNetwork: string;
-  setSelectedNetwork: (network: string) => void;
+  dappNetwork: string;
+  updateDappNetwork: (network: string) => Promise<void>;
 }
 
 const defaultValue: NetworkContextType = {
   network: null,
   switchNetwork: async () => {},
-  selectedNetwork: '',
-  setSelectedNetwork: () => {},
+  dappNetwork: '',
+  updateDappNetwork: async () => {},
 };
 
 // Set up the empty React context
@@ -43,7 +49,15 @@ export function NetworkProvider({
   // State for the Network provider
   const [network, setNetwork] = useState<string | null>(null);
   // State for user selected network
-  const [selectedNetwork, setSelectedNetwork] = useState<string>(network ?? '');
+  const [dappNetwork, setDappNetwork] = useState<string>(network ?? '');
+
+  const updateDappNetwork = useCallback(
+    async (network: string) => {
+      setDappNetwork(network);
+      localStorage.setItem('dappNetwork', network);
+    },
+    [setDappNetwork]
+  );
 
   // Checks if the given chain ID is in the list of supported networks
   const isNetworkSupported = (chainId: bigint) => {
@@ -52,6 +66,9 @@ export function NetworkProvider({
 
   // Initialize the network state and listen for chain changes
   useEffect(() => {
+    // get dappNetwork from local storage
+    const storedDappNetwork = localStorage.getItem('dappNetwork');
+    setDappNetwork(storedDappNetwork ?? '');
     /*
      * Check if global provider is set up
      * and base window objects can be called
@@ -143,7 +160,7 @@ export function NetworkProvider({
 
   return (
     <NetworkContext.Provider
-      value={{ network, switchNetwork, selectedNetwork, setSelectedNetwork }}
+      value={{ network, switchNetwork, dappNetwork, updateDappNetwork }}
     >
       {children}
     </NetworkContext.Provider>
