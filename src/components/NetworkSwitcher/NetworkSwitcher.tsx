@@ -10,24 +10,28 @@ import { Select } from '@chakra-ui/react';
  * switchNetwork function.
  */
 const NetworkSwitcher: React.FC = () => {
-  const { switchNetwork, dappNetwork, updateDappNetwork } = useNetwork();
+  const { switchNetwork, selectedNetwork, setSelectedNetwork } = useNetwork();
 
   // Changes the network if selection is triggered
   const handleNetworkChange = async (
     event: React.ChangeEvent<HTMLSelectElement>
   ) => {
-    const dappNetworkName = event.target.value;
-    const dappNetwork = supportedNetworks.find(
-      (net) => net.name === dappNetworkName
+    const selectedNetworkName = event.target.value;
+    const selectedNetwork = supportedNetworks.find(
+      (net) => net.name === selectedNetworkName
     );
-    if (dappNetwork) {
-      await switchNetwork(dappNetwork.chainId);
-      updateDappNetwork(dappNetwork.name);
+    if (selectedNetwork) {
+      await switchNetwork(selectedNetwork.chainId);
+      setSelectedNetwork(selectedNetwork.name);
     }
   };
 
   return (
-    <Select name="network" value={dappNetwork} onChange={handleNetworkChange}>
+    <Select
+      name="network"
+      value={selectedNetwork}
+      onChange={handleNetworkChange}
+    >
       {supportedNetworks.map((net) => (
         <option key={net.chainId} value={net.name}>
           {net.name}
