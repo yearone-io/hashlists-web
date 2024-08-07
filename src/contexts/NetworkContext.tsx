@@ -44,7 +44,7 @@ export function NetworkProvider({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   // Gloabl provider object
-  const { provider } = useEthereum();
+  const { provider, accountData } = useEthereum();
 
   // State for the Network provider
   const [network, setNetwork] = useState<string | null>(null);
@@ -86,7 +86,7 @@ export function NetworkProvider({
       });
 
       // Fallback to base provider object for event listening
-      const providerObject = window.lukso || window.ethereum;
+      const providerObject = (accountData.isUPExtension && window.lukso) || window.ethereum;
 
       providerObject.on('chainChanged', (chainId: bigint) => {
         if (isNetworkSupported(chainId)) {
@@ -98,7 +98,7 @@ export function NetworkProvider({
           console.log('Unsupported network');
         }
         // Reload the page when the chain changes
-        window.location.reload();
+        // window.location.reload(); -- why? skipping this atm. 
       });
     }
   }, [provider]);
@@ -121,7 +121,7 @@ export function NetworkProvider({
       }
 
       // Fallback to base provider object for extension requests
-      const providerObject = window.lukso || window.ethereum;
+      const providerObject = (accountData.isUPExtension && window.lukso) || window.ethereum;
 
       // If network is already set up within the extension, switch
       try {
@@ -129,7 +129,6 @@ export function NetworkProvider({
           method: 'wallet_switchEthereumChain',
           params: [{ chainId: '0x' + BigInt(networkId).toString(16) }],
         });
-        console.log('sett8ing new network:', networkDetails.name);
         setNetwork(networkDetails.name);
       } catch (error) {
         if (error instanceof Error && 'code' in error) {
@@ -152,6 +151,9 @@ export function NetworkProvider({
             }
           }
         } else {
+          if (accountData.isUPExtension && !["42", "4201"].includes(networkDetails.chainId)) {
+            alert(`UP Extension only supports Lukso networks. Please log in with a different wallet provider for ${networkDetails.name}.`);
+          }
           console.log('User denied switching network:', error);
         }
       }
