@@ -1,25 +1,19 @@
-import React, {
-  createContext,
-  useContext,
-  useState,
-  useEffect,
-  useCallback,
-} from 'react';
+import React, { createContext, useContext, useState, useEffect } from 'react';
 
 import supportedNetworks from '@/consts/SupportedNetworks.json';
 import { useEthereum } from './EthereumContext';
 interface NetworkContextType {
   network: string | null;
   switchNetwork: (networkId: string) => Promise<void>;
-  dappNetwork: string;
-  updateDappNetwork: (network: string) => Promise<void>;
+  selectedNetwork: string;
+  setSelectedNetwork: (network: string) => void;
 }
 
 const defaultValue: NetworkContextType = {
   network: null,
   switchNetwork: async () => {},
-  dappNetwork: '',
-  updateDappNetwork: async () => {},
+  selectedNetwork: '',
+  setSelectedNetwork: () => {},
 };
 
 // Set up the empty React context
@@ -44,20 +38,12 @@ export function NetworkProvider({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   // Gloabl provider object
-  const { provider, accountData } = useEthereum();
+  const { provider } = useEthereum();
 
   // State for the Network provider
   const [network, setNetwork] = useState<string | null>(null);
   // State for user selected network
-  const [dappNetwork, setDappNetwork] = useState<string>('');
-
-  const updateDappNetwork = useCallback(
-    async (network: string) => {
-      setDappNetwork(network);
-      localStorage.setItem('dappNetwork', network);
-    },
-    [setDappNetwork]
-  );
+  const [selectedNetwork, setSelectedNetwork] = useState<string>(network ?? '');
 
   // Checks if the given chain ID is in the list of supported networks
   const isNetworkSupported = (chainId: bigint) => {
@@ -66,9 +52,6 @@ export function NetworkProvider({
 
   // Initialize the network state and listen for chain changes
   useEffect(() => {
-    // get dappNetwork from local storage
-    const storedDappNetwork = localStorage.getItem('dappNetwork');
-    setDappNetwork(storedDappNetwork ?? supportedNetworks[0].name);
     /*
      * Check if global provider is set up
      * and base window objects can be called
@@ -86,11 +69,9 @@ export function NetworkProvider({
       });
 
       // Fallback to base provider object for event listening
-      const providerObject =
-        (accountData.isUPExtension && window.lukso) || window.ethereum;
+      const providerObject = window.lukso || window.ethereum;
 
       providerObject.on('chainChanged', (chainId: bigint) => {
-        console.log('Chain changed:', chainId);
         if (isNetworkSupported(chainId)) {
           const networkDetails = supportedNetworks.find(
             (network) => BigInt(network.chainId) === chainId
@@ -103,7 +84,7 @@ export function NetworkProvider({
         window.location.reload();
       });
     }
-  }, [provider, accountData.isUPExtension]);
+  }, [provider]);
 
   // Change to a different Ethereum network
   const switchNetwork = async (networkId: string) => {
@@ -123,8 +104,7 @@ export function NetworkProvider({
       }
 
       // Fallback to base provider object for extension requests
-      const providerObject =
-        (accountData.isUPExtension && window.lukso) || window.ethereum;
+      const providerObject = window.lukso || window.ethereum;
 
       // If network is already set up within the extension, switch
       try {
@@ -132,6 +112,7 @@ export function NetworkProvider({
           method: 'wallet_switchEthereumChain',
           params: [{ chainId: '0x' + BigInt(networkId).toString(16) }],
         });
+        console.log('sett8ing new network:', networkDetails.name);
         setNetwork(networkDetails.name);
       } catch (error) {
         if (error instanceof Error && 'code' in error) {
@@ -154,14 +135,6 @@ export function NetworkProvider({
             }
           }
         } else {
-          if (
-            accountData.isUPExtension &&
-            !['42', '4201'].includes(networkDetails.chainId)
-          ) {
-            alert(
-              `UP Extension only supports Lukso networks. Please log in with a different wallet provider for ${networkDetails.name}.`
-            );
-          }
           console.log('User denied switching network:', error);
         }
       }
@@ -170,7 +143,7 @@ export function NetworkProvider({
 
   return (
     <NetworkContext.Provider
-      value={{ network, switchNetwork, dappNetwork, updateDappNetwork }}
+      value={{ network, switchNetwork, selectedNetwork, setSelectedNetwork }}
     >
       {children}
     </NetworkContext.Provider>

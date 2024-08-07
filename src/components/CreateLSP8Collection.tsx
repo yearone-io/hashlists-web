@@ -80,7 +80,6 @@ const CreateLSP8Collection: React.FC<CreateLSP8CollectionProps> = ({
               border="1px solid #053241"
               src={''}
               mb={4}
-              alt={'List icon'}
             />
             <Button
               size="sm"
