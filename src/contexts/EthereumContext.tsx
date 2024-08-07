@@ -8,90 +8,9 @@ import React, {
 } from 'react';
 
 import { ethers } from 'ethers';
-import Onboard, { OnboardAPI } from '@web3-onboard/core';
-import injectedModule from '@web3-onboard/injected-wallets';
-import { ConnectModalOptions } from '@web3-onboard/core/dist/types';
 import { createWeb3Modal, defaultConfig } from '@web3modal/ethers/react';
-import luksoModule from '@lukso/web3-onboard-config';
-
 import supportedNetworks from '@/consts/SupportedNetworks.json';
 import { config } from '@/app/config';
-
-// All supported provider methods
-type WalletToolType = 'PlainProvider' | 'Web3Onboard' | 'WalletConnect';
-
-// Web3-Onboard: LUKSO provider initialization
-const onboardLuksoProvider = luksoModule();
-
-// Web3-Onboard: Set up injected interface
-const injected = injectedModule({
-  /**
-   * Add other wallets here that you want to
-   * inject into Web3-Onboard
-   */
-  custom: [onboardLuksoProvider],
-  sort: (wallets) => {
-    const sorted = wallets.reduce<any[]>((sorted, wallet) => {
-      if (wallet.label === 'Universal Profiles') {
-        sorted.unshift(wallet);
-      } else {
-        sorted.push(wallet);
-      }
-      return sorted;
-    }, []);
-    return sorted;
-  },
-  displayUnavailable: ['Universal Profiles'],
-});
-
-// Web3-Onboard: Set up App description
-const onboardAppMetadata = {
-  name: config.metadata.title,
-  /**
-   * Valid Image URL or SVG as string
-   *
-   * Icon shows behind the extension icon
-   * on the right wallet side
-   */
-  icon: '/lukso_wordmark_black.svg',
-  /**
-   * Logo shows left of the provider
-   * window, indicating the used app
-   */
-  logo: '/lukso_wordmark_fuchsia.svg',
-  description: config.metadata.description,
-  recommendedInjectedWallets: [
-    {
-      name: config.extension.name,
-      url: config.extension.url,
-    },
-  ],
-};
-
-/**
- * Web3-Onboard: Set up the supported networks with strict
- * properties based on the supportedNetworks.json
- */
-const onboardSupportedChains = supportedNetworks.map((network) => ({
-  id: parseInt(network.chainId, 10),
-  token: network.token,
-  label: network.name,
-  rpcUrl: network.rpcUrl,
-}));
-
-// Web3-Onboard: Set up Installation Notice
-const onboardLuksoConnection: ConnectModalOptions = {
-  iDontHaveAWalletLink: config.extension.url,
-  removeWhereIsMyWalletWarning: true,
-};
-
-// Web3-Onboard: Create Onboard Component
-const web3OnboardComponent: OnboardAPI = Onboard({
-  wallets: [injected],
-  chains: onboardSupportedChains,
-  appMetadata: onboardAppMetadata,
-  connect: onboardLuksoConnection,
-});
 
 // Wallet Connect: Metadata Setup
 const walletConnectMetadata = {
@@ -137,11 +56,10 @@ const walletConnectInstance = createWeb3Modal({
 interface EthereumContextType {
   provider: ethers.BrowserProvider | null;
   account: string | null;
+  accountData: AccountData;
   updateVerification: (isVerified: boolean) => void;
   connect: () => Promise<void>;
   disconnect: () => Promise<void>;
-  walletTool: WalletToolType;
-  toggleWalletTool: (walletTool: WalletToolType) => void; // Toggle between providers
   isVerified: boolean; // Check if user is signed in
 }
 
@@ -149,16 +67,22 @@ interface EthereumContextType {
 interface AccountData {
   account: string | null;
   isVerified: boolean;
+  chainId: number | undefined;
+  isUPExtension: boolean;
 }
 
 const defaultValue: EthereumContextType = {
   provider: null,
   account: null,
+  accountData: {
+    account: null,
+    isVerified: false,
+    chainId: undefined,
+    isUPExtension: false,
+  },
   updateVerification: () => {},
   connect: async () => {},
   disconnect: async () => {},
-  walletTool: 'PlainProvider', // Set the initial wallet tool, adjust as necessary
-  toggleWalletTool: () => {},
   isVerified: false,
 };
 
@@ -191,6 +115,8 @@ export function EthereumProvider({
   const [accountData, setAccountData] = useState<AccountData>({
     account: null,
     isVerified: false,
+    chainId: undefined,
+    isUPExtension: false,
   });
 
   const updateAccountInfo = useCallback(
@@ -204,15 +130,19 @@ export function EthereumProvider({
     [setAccountData]
   );
 
-  // Adjust this state value to change the active provider
-  const [walletTool, setWalletTool] = useState<WalletToolType>('WalletConnect');
-
   const connectAccount = useCallback(
-    (provider: ethers.BrowserProvider, account: string) => {
+    (
+      provider: ethers.BrowserProvider,
+      account: string,
+      chainId: number | undefined,
+      isUPExtension: boolean
+    ) => {
       setProvider(provider);
       updateAccountInfo({
         account: account,
         isVerified: false,
+        chainId,
+        isUPExtension,
       });
     },
     [updateAccountInfo]
@@ -227,137 +157,65 @@ export function EthereumProvider({
     setAccountData({
       account: null,
       isVerified: false,
+      chainId: undefined,
+      isUPExtension: false,
     });
 
-    /**
-     * If Web3-Onboard is enabled, also
-     * clear the external wallet state
-     */
-    if (walletTool === 'Web3Onboard') {
-      // Get the current provider state
-      const onboardState = web3OnboardComponent.state.get();
-      const [currentWallet] = onboardState.wallets;
-      if (currentWallet) {
-        await web3OnboardComponent
-          .disconnectWallet({ label: currentWallet.label })
-          .catch((error) => {
-            console.log('Failed to disconnect wallet:', error);
-          });
-      }
-    }
     /**
      * If WalletConnect is enabled, also
      * disconnect the external wallet state
      */
-    if (walletTool === 'WalletConnect') {
-      walletConnectInstance.disconnect();
-    }
-  }, [walletTool]);
+    walletConnectInstance.disconnect();
+  }, []);
 
   // Connect to the Ethereum network in the user's extension
   const connect = useCallback(async () => {
-    // If Web3-Onboard is enabled
-    if (walletTool === 'Web3Onboard') {
-      const previouslySelectedWallets =
-        web3OnboardComponent.state.get().wallets;
-      if (previouslySelectedWallets.length > 0) {
-        // There's a previously connected wallet, restore the connection
-        const onboardProvider = new ethers.BrowserProvider(
-          previouslySelectedWallets[0].provider
-        );
-        connectAccount(
-          onboardProvider,
-          previouslySelectedWallets[0].accounts[0].address
-        );
-      } else {
-        // No previously connected wallet, proceed with connection logic
-        const wallets = await web3OnboardComponent.connectWallet();
-        // If access was granted
-        if (wallets.length > 0) {
-          const onboardProvider = new ethers.BrowserProvider(
-            wallets[0].provider
-          );
-          connectAccount(onboardProvider, wallets[0].accounts[0].address);
-        } else {
-          // Remove locally stored account
-          disconnect();
-        }
-      }
-    }
-    // If Wallet Connect is enabled
-    else if (walletTool === 'WalletConnect') {
-      const isConnected = walletConnectInstance.getIsConnected();
-      if (isConnected) {
-        // There's a previously connected wallet, restore the connection
-        const walletProvider = walletConnectInstance.getWalletProvider();
-        const walletAddress = walletConnectInstance.getAddress();
-        if (!walletProvider || !walletAddress) return;
-        const walletConnectProvider = new ethers.BrowserProvider(
-          walletProvider
-        );
-        connectAccount(walletConnectProvider, walletAddress);
-      } else {
-        // No connection, open wallet connect window
-        await walletConnectInstance.open();
-        // Subscribe to provider events, to track the connection
-        walletConnectInstance.subscribeProvider(
-          ({ provider, address, isConnected, error }) => {
-            if (error) {
-              console.log('Wallet Connect Error:', error);
-              // Remove locally stored account
-              disconnect();
-              return;
-            }
-            // If access was granted
-            if (isConnected && provider && address) {
-              const walletConnectProvider = new ethers.BrowserProvider(
-                provider
-              );
-              connectAccount(walletConnectProvider, address);
-              // Close wallet connect window
-              walletConnectInstance.close();
-            }
+    const isConnected = walletConnectInstance.getIsConnected();
+    if (isConnected) {
+      // There's a previously connected wallet, restore the connection
+      const walletProvider = walletConnectInstance.getWalletProvider();
+      const walletAddress = walletConnectInstance.getAddress();
+      const walletChainId = walletConnectInstance.getChainId();
+      // @ts-ignore
+      const walletIsUPExtension = !!walletProvider.isUniversalProfileExtension;
+      if (!walletProvider || !walletAddress) return;
+      const walletConnectProvider = new ethers.BrowserProvider(walletProvider);
+      connectAccount(
+        walletConnectProvider,
+        walletAddress,
+        walletChainId,
+        walletIsUPExtension
+      );
+    } else {
+      // No connection, open wallet connect window
+      await walletConnectInstance.open();
+      // Subscribe to provider events, to track the connection
+      walletConnectInstance.subscribeProvider(
+        ({ provider, address, chainId, isConnected, error }) => {
+          if (error) {
+            console.log('Wallet Connect Error:', error);
+            // Remove locally stored account
+            disconnect();
+            return;
           }
-        );
-      }
-    }
-    // Regular Connection
-    else {
-      /*
-       * Check if the Universal Profile extension or regular
-       * wallet injected the related window object
-       */
-      const providerObject = window.lukso || window.ethereum;
-
-      // Set global provider
-      if (providerObject) {
-        const plainProvider = new ethers.BrowserProvider(providerObject);
-
-        try {
-          // Check if user has a previous connection
-          const accounts = await plainProvider.send('eth_accounts', []);
-          if (accounts.length > 0) {
-            // Accounts are available
-            connectAccount(plainProvider, accounts[0]);
-          } else {
-            // No connected accounts, request access
-            const requestedAccounts = await plainProvider.send(
-              'eth_requestAccounts',
-              []
+          // If access was granted
+          if (isConnected && provider && address) {
+            // @ts-ignore
+            const walletIsUPExtension = !!provider.isUniversalProfileExtension;
+            const walletConnectProvider = new ethers.BrowserProvider(provider);
+            connectAccount(
+              walletConnectProvider,
+              address,
+              chainId,
+              walletIsUPExtension
             );
-            if (requestedAccounts.length > 0) {
-              connectAccount(plainProvider, requestedAccounts[0]);
-            }
+            // Close wallet connect window
+            walletConnectInstance.close();
           }
-        } catch (error) {
-          console.log('User denied connection request');
         }
-      } else {
-        console.log('Provider is not set');
-        return;
-      }
+      );
     }
-  }, [connectAccount, disconnect, walletTool]);
+  }, [connectAccount, disconnect]);
 
   // Initialize the provider and listen for account/chain changes
   useEffect(() => {
@@ -375,7 +233,8 @@ export function EthereumProvider({
      * Check if the Universal Profile extension or regular
      * wallet injected the related window object
      */
-    const providerObject = window.lukso || window.ethereum;
+    const providerObject =
+      (accountData.isUPExtension && window.lukso) || window.ethereum;
 
     // Set global provider
     if (providerObject) {
@@ -396,12 +255,18 @@ export function EthereumProvider({
          */
         if (
           accountData.account !== null &&
-          accountData.account !== incomingAccount
+          accountData.account !== incomingAccount &&
+          accountData.isUPExtension
         ) {
           disconnect();
         } else {
           // Update account data without disconnecting
-          updateAccountInfo({ account: incomingAccount, isVerified: false });
+          updateAccountInfo({
+            account: incomingAccount,
+            isVerified: false,
+            chainId: accountData.chainId,
+            isUPExtension: accountData.isUPExtension,
+          });
         }
       });
 
@@ -411,56 +276,36 @@ export function EthereumProvider({
        * connection at a time.
        */
       providerObject.on('chainChanged', () => {
-        disconnect();
+        if (accountData.isUPExtension) {
+          disconnect();
+        }
       });
 
-      if (walletTool === 'Web3Onboard') {
-        // Check for Web3-Onboard changes
-        const subscription = web3OnboardComponent.state
-          .select('wallets')
-          .subscribe({
-            next(wallets) {
-              if (wallets.length === 0) {
-                // If all Web3-Onboard wallets have been disconnected
-                disconnect();
-              }
-            },
-          });
-
-        return () => {
-          subscription.unsubscribe();
-        };
-      }
-      if (walletTool === 'WalletConnect') {
-        walletConnectInstance.subscribeProvider(({ isConnected, error }) => {
-          if (error || !isConnected) {
-            // If the Wallet Connect has been disconnected or changed the network
-            disconnect();
-          }
-          // Hide the default popup during page refresh
-          walletConnectInstance.close();
-        });
-      }
+      walletConnectInstance.subscribeProvider(({ isConnected, error }) => {
+        if (error || !isConnected) {
+          // If the Wallet Connect has been disconnected or changed the network
+          disconnect();
+        }
+        // Hide the default popup during page refresh
+        walletConnectInstance.close();
+      });
     } else {
       console.log('No wallet extension found');
     }
-  }, [accountData.account, connect, disconnect, walletTool, updateAccountInfo]);
+  }, [
+    accountData.account,
+    accountData.chainId,
+    accountData.isUPExtension,
+    connect,
+    disconnect,
+    updateAccountInfo,
+  ]);
 
   const updateVerification = useCallback(
     (isVerified: boolean) => {
       updateAccountInfo({ ...accountData, isVerified });
     },
     [accountData, updateAccountInfo]
-  );
-
-  // Switch active provider option
-  const toggleWalletTool = useCallback(
-    (walletTool: WalletToolType) => {
-      // Disconnect and hide UI elements from previous provider
-      disconnect();
-      setWalletTool(walletTool);
-    },
-    [disconnect, setWalletTool]
   );
 
   /*
@@ -471,23 +316,13 @@ export function EthereumProvider({
     () => ({
       provider,
       account: accountData.account,
+      accountData,
       updateVerification,
       connect,
       disconnect,
-      walletTool,
-      toggleWalletTool,
       isVerified: accountData.isVerified,
     }),
-    [
-      provider,
-      accountData.account,
-      updateVerification,
-      connect,
-      disconnect,
-      walletTool,
-      toggleWalletTool,
-      accountData.isVerified,
-    ]
+    [provider, accountData, updateVerification, connect, disconnect]
   );
 
   return (
