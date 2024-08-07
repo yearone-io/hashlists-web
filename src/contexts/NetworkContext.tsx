@@ -101,7 +101,7 @@ export function NetworkProvider({
         // window.location.reload(); -- why? skipping this atm. 
       });
     }
-  }, [provider]);
+  }, [provider, accountData.isUPExtension]);
 
   // Change to a different Ethereum network
   const switchNetwork = async (networkId: string) => {

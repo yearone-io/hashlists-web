@@ -280,7 +280,7 @@ export function EthereumProvider({
     } else {
       console.log('No wallet extension found');
     }
-  }, [accountData.account, connect, disconnect, updateAccountInfo]);
+  }, [accountData.account, accountData.chainId, accountData.isUPExtension, connect, disconnect, updateAccountInfo]);
 
   const updateVerification = useCallback(
     (isVerified: boolean) => {
@@ -305,12 +305,10 @@ export function EthereumProvider({
     }),
     [
       provider,
-      accountData.account,
       accountData,
       updateVerification,
       connect,
       disconnect,
-      accountData.isVerified,
     ]
   );
 
