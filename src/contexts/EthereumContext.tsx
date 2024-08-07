@@ -131,7 +131,12 @@ export function EthereumProvider({
   );
 
   const connectAccount = useCallback(
-    (provider: ethers.BrowserProvider, account: string, chainId: number | undefined, isUPExtension: boolean) => {
+    (
+      provider: ethers.BrowserProvider,
+      account: string,
+      chainId: number | undefined,
+      isUPExtension: boolean
+    ) => {
       setProvider(provider);
       updateAccountInfo({
         account: account,
@@ -174,10 +179,13 @@ export function EthereumProvider({
       // @ts-ignore
       const walletIsUPExtension = !!walletProvider.isUniversalProfileExtension;
       if (!walletProvider || !walletAddress) return;
-      const walletConnectProvider = new ethers.BrowserProvider(
-        walletProvider
+      const walletConnectProvider = new ethers.BrowserProvider(walletProvider);
+      connectAccount(
+        walletConnectProvider,
+        walletAddress,
+        walletChainId,
+        walletIsUPExtension
       );
-      connectAccount(walletConnectProvider, walletAddress, walletChainId, walletIsUPExtension);
     } else {
       // No connection, open wallet connect window
       await walletConnectInstance.open();
@@ -192,12 +200,15 @@ export function EthereumProvider({
           }
           // If access was granted
           if (isConnected && provider && address) {
-             // @ts-ignore
+            // @ts-ignore
             const walletIsUPExtension = !!provider.isUniversalProfileExtension;
-            const walletConnectProvider = new ethers.BrowserProvider(
-              provider
+            const walletConnectProvider = new ethers.BrowserProvider(provider);
+            connectAccount(
+              walletConnectProvider,
+              address,
+              chainId,
+              walletIsUPExtension
             );
-            connectAccount(walletConnectProvider, address, chainId, walletIsUPExtension);
             // Close wallet connect window
             walletConnectInstance.close();
           }
@@ -222,7 +233,8 @@ export function EthereumProvider({
      * Check if the Universal Profile extension or regular
      * wallet injected the related window object
      */
-    const providerObject = (accountData.isUPExtension && window.lukso) || window.ethereum;
+    const providerObject =
+      (accountData.isUPExtension && window.lukso) || window.ethereum;
 
     // Set global provider
     if (providerObject) {
@@ -280,7 +292,14 @@ export function EthereumProvider({
     } else {
       console.log('No wallet extension found');
     }
-  }, [accountData.account, accountData.chainId, accountData.isUPExtension, connect, disconnect, updateAccountInfo]);
+  }, [
+    accountData.account,
+    accountData.chainId,
+    accountData.isUPExtension,
+    connect,
+    disconnect,
+    updateAccountInfo,
+  ]);
 
   const updateVerification = useCallback(
     (isVerified: boolean) => {
@@ -303,13 +322,7 @@ export function EthereumProvider({
       disconnect,
       isVerified: accountData.isVerified,
     }),
-    [
-      provider,
-      accountData,
-      updateVerification,
-      connect,
-      disconnect,
-    ]
+    [provider, accountData, updateVerification, connect, disconnect]
   );
 
   return (

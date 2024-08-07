@@ -86,9 +86,11 @@ export function NetworkProvider({
       });
 
       // Fallback to base provider object for event listening
-      const providerObject = (accountData.isUPExtension && window.lukso) || window.ethereum;
+      const providerObject =
+        (accountData.isUPExtension && window.lukso) || window.ethereum;
 
       providerObject.on('chainChanged', (chainId: bigint) => {
+        console.log('Chain changed:', chainId);
         if (isNetworkSupported(chainId)) {
           const networkDetails = supportedNetworks.find(
             (network) => BigInt(network.chainId) === chainId
@@ -98,7 +100,7 @@ export function NetworkProvider({
           console.log('Unsupported network');
         }
         // Reload the page when the chain changes
-        // window.location.reload(); -- why? skipping this atm. 
+        window.location.reload();
       });
     }
   }, [provider, accountData.isUPExtension]);
@@ -121,7 +123,8 @@ export function NetworkProvider({
       }
 
       // Fallback to base provider object for extension requests
-      const providerObject = (accountData.isUPExtension && window.lukso) || window.ethereum;
+      const providerObject =
+        (accountData.isUPExtension && window.lukso) || window.ethereum;
 
       // If network is already set up within the extension, switch
       try {
@@ -151,8 +154,13 @@ export function NetworkProvider({
             }
           }
         } else {
-          if (accountData.isUPExtension && !["42", "4201"].includes(networkDetails.chainId)) {
-            alert(`UP Extension only supports Lukso networks. Please log in with a different wallet provider for ${networkDetails.name}.`);
+          if (
+            accountData.isUPExtension &&
+            !['42', '4201'].includes(networkDetails.chainId)
+          ) {
+            alert(
+              `UP Extension only supports Lukso networks. Please log in with a different wallet provider for ${networkDetails.name}.`
+            );
           }
           console.log('User denied switching network:', error);
         }
