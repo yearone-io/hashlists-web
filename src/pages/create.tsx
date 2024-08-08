@@ -14,6 +14,7 @@ import {
 } from '@lukso/lsp-smart-contracts';
 import { useNetwork } from '@/contexts/NetworkContext';
 import SignInBox from '@/components/SignInBox';
+import { createNewCuratedList } from '@/services/HashlistProtocolService';
 
 const steps = [
   { title: 'Set list details', complete: false },
@@ -53,20 +54,29 @@ const CreateForm: React.FC = () => {
     // submit to ipfs
     // submit to blockchain
     // update creator issued assets
-    const contractFactory = await new ethers.ContractFactory(
-      LSP8Mintable.abi,
-      LSP8Mintable.bytecode,
-      signer
-    );
-    const nftCollection = await contractFactory.deploy(
-      data.title, // collection name
-      data.ticker, // collection symbol
-      account, // hashlist creator
-      LSP4_TOKEN_TYPES.COLLECTION,
-      LSP8_TOKEN_ID_FORMAT.ADDRESS
-    );
-    const nftCollectionAddress = nftCollection.deploymentTransaction();
-    console.log('NFT Collection deployed to:', nftCollectionAddress);
+    if (provider) {
+      const tx = await createNewCuratedList(
+        provider,
+        data.title,
+        data.ticker
+      )  
+    }
+
+
+    // const contractFactory = await new ethers.ContractFactory(
+    //   LSP8Mintable.abi,
+    //   LSP8Mintable.bytecode,
+    //   signer
+    // );
+    // const nftCollection = await contractFactory.deploy(
+    //   data.title, // collection name
+    //   data.ticker, // collection symbol
+    //   account, // hashlist creator
+    //   LSP4_TOKEN_TYPES.COLLECTION,
+    //   LSP8_TOKEN_ID_FORMAT.ADDRESS
+    // );
+    // const nftCollectionAddress = nftCollection.deploymentTransaction();
+    // console.log('NFT Collection deployed to:', nftCollectionAddress);
 
     /*
     if (activeStep < steps.length - 1) {
