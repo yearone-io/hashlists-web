@@ -80,9 +80,9 @@ const CreateForm: React.FC = () => {
       }
     }
     
-    // if (activeStep < steps.length - 1) {
-    //   setActiveStep((prev) => prev + 1);
-    // } else {
+    if (activeStep < steps.length - 1) {
+      setActiveStep((prev) => prev + 1);
+    }
   };
 
   return !account ? (
