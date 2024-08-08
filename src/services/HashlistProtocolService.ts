@@ -45,7 +45,6 @@ export const createNewCuratedList = async (
   name: string,
   symbol: string
 ) => {
-  // const hashlistContractAddress = '0xA63dBF6Ecf3483043b062e1A6B614aD679cA1A68';
   const signer = await provider?.getSigner();
   const hashlistContract = new ethers.Contract(
     hashlistContractAddress,
