@@ -1,20 +1,14 @@
 // MyForm.tsx
 import React, { useState } from 'react';
-import { ethers } from 'ethers';
 import { useEthereum } from '@/contexts/EthereumContext';
 import { CreateFormData } from '@/types/create';
 import { Box, useToast, Heading, Flex } from '@chakra-ui/react';
 import FormStepper from '../components/FormStepper';
 import CreateLSP8Collection from '../components/CreateLSP8Collection';
-import { formatAddress } from '@/utils/utils';
-import LSP8Mintable from '@lukso/lsp8-contracts/artifacts/LSP8Mintable.json';
-import {
-  LSP4_TOKEN_TYPES,
-  LSP8_TOKEN_ID_FORMAT,
-} from '@lukso/lsp-smart-contracts';
 import { useNetwork } from '@/contexts/NetworkContext';
 import SignInBox from '@/components/SignInBox';
 import { createNewCuratedList } from '@/services/HashlistProtocolService';
+import supportedNetworks from '@/consts/SupportedNetworks.json';
 
 const steps = [
   { title: 'Set list details', complete: false },
@@ -55,12 +49,20 @@ const CreateForm: React.FC = () => {
     // TODO
     // TODO use data from form and ipfs in createMetadata
     // update creator issued assets
-    if (provider) {
+    if (provider && network) {
+      const currentNetwork = supportedNetworks.find(
+        (net) => net.name === network
+      );
+      if (!currentNetwork) {
+        return;
+      }
+
       const curatedList = await createNewCuratedList(
         provider,
+        currentNetwork.hashlistProtocolAddress,
         data.title,
         data.ticker
-      )  
+      );
       if (curatedList) {
         toast({
           title: 'Curated List created',
@@ -79,7 +81,7 @@ const CreateForm: React.FC = () => {
         });
       }
     }
-    
+
     if (activeStep < steps.length - 1) {
       setActiveStep((prev) => prev + 1);
     }

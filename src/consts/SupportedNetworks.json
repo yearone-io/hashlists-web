@@ -5,7 +5,8 @@
     "rpcUrl": "https://42.rpc.thirdweb.com",
     "ipfsGateway": "https://api.universalprofile.cloud/ipfs",
     "explorer": "https://explorer.execution.mainnet.lukso.network/",
-    "token": "LYX"
+    "token": "LYX",
+    "hashlistProtocolAddress": "0x"
   },
   {
     "name": "LUKSO Testnet",
@@ -13,7 +14,8 @@
     "rpcUrl": "https://4201.rpc.thirdweb.com",
     "ipfsGateway": "https://api.universalprofile.cloud/ipfs",
     "explorer": "https://explorer.execution.testnet.lukso.network/",
-    "token": "LYXt"
+    "token": "LYXt",
+    "hashlistProtocolAddress": "0xA63dBF6Ecf3483043b062e1A6B614aD679cA1A68"
   },
   {
     "name": "Arbitrum One",
@@ -21,7 +23,8 @@
     "rpcUrl": "https://arb1.arbitrum.io/rpc",
     "ipfsGateway": "https://ipfs.io/ipfs",
     "explorer": "https://arbiscan.io/",
-    "token": "ETH"
+    "token": "ETH",
+    "hashlistProtocolAddress": "0x"
   },
   {
     "name": "Arbitrum Sepolia",
@@ -29,6 +32,7 @@
     "rpcUrl": "https://sepolia-rollup.arbitrum.io/rpc",
     "ipfsGateway": "https://ipfs.io/ipfs",
     "explorer": "https://sepolia.arbiscan.io/",
-    "token": "ETH"
+    "token": "ETH",
+    "hashlistProtocolAddress": "0x"
   }
 ]
