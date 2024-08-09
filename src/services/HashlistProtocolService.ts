@@ -73,10 +73,10 @@ export const createNewCuratedList = async (
   const receipt = await tx.wait();
 
   const iface = new ethers.Interface(HashlistProtocolCollection);
-  const curatedListCreatedEvent = receipt.logs.find((log) => {
+  const curatedListCreatedEvent = receipt.logs.find((log: any) => {
     try {
       const parsedLog = iface.parseLog(log);
-      return parsedLog.name === 'CuratedListCreated';
+      return parsedLog?.name === 'CuratedListCreated';
     } catch (error) {
       return false;
     }

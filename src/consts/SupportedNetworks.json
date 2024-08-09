@@ -33,6 +33,6 @@
     "ipfsGateway": "https://ipfs.io/ipfs",
     "explorer": "https://sepolia.arbiscan.io/",
     "token": "ETH",
-    "hashlistProtocolAddress": "0x"
+    "hashlistProtocolAddress": "0x6744Bd61c613c7db09DA42f89Ccb514033873c49"
   }
 ]
