@@ -1,0 +1,73 @@
+import React from 'react';
+import { VStack, Text, Button, Flex, Image } from '@chakra-ui/react';
+import Link from 'next/link';
+
+const LandingBox = () => {
+  return (
+    <Flex
+      height="calc(100vh - 200px)" // Adjust height to fit between navbar and footer
+      justifyContent="center"
+      alignItems="center"
+    >
+      <VStack textAlign="center" spacing={0}>
+        <Text
+          as="h1"
+          fontFamily={'Tomorrow'}
+          fontSize="5xl"
+          fontWeight="500"
+          color="hashlists.grey"
+        >
+          <Flex align="center" justify="center">
+            <Text as="span" mr={2}>
+              <Image
+                src="/logo.svg"
+                alt="Hashlists logo"
+                height={'100px'}
+                width={'120px'}
+              />
+            </Text>
+            <Text as="span">hashlists v1</Text>
+          </Flex>
+        </Text>
+        <Text
+          lineHeight="34px"
+          fontSize="xl"
+          color="hashlists.grey"
+          fontFamily="Montserrat"
+          fontWeight={500}
+          align="center"
+        >
+          Illuminate the chain
+          <br />
+          through curation
+        </Text>
+        <Flex gap={6} mt="30px">
+          <Link href={`/create`}>
+            <Button
+              backgroundColor={'hashlists.yellow'}
+              color={'hashlists.grey'}
+              borderRadius="10px"
+              border="1px solid var(--chakra-colors-hashlists-grey)"
+              fontFamily={'Montserrat'}
+              fontWeight={500}
+            >
+              Create Curation
+            </Button>
+          </Link>
+          <Button
+            backgroundColor={'#2C5765'}
+            color={'white'}
+            borderRadius="10px"
+            border="1px solid var(--chakra-colors-hashlists-grey)"
+            fontFamily={'Montserrat'}
+            fontWeight={500}
+          >
+            Discover Lists
+          </Button>
+        </Flex>
+      </VStack>
+    </Flex>
+  );
+};
+
+export default LandingBox;
