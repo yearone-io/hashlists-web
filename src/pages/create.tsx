@@ -54,6 +54,7 @@ const CreateForm: React.FC = () => {
         (net) => net.name === network
       );
       if (!currentNetwork) {
+        console.error('Network not supported: ', network);
         return;
       }
 
