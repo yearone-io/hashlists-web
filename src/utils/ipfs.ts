@@ -23,7 +23,7 @@ export const pinFileToIPFS = async (fileName: string, file: File) => {
         },
       }
     );
-    console.log(res.data);
+    return res.data.ipfsHash;
   } catch (error) {
     console.log(error);
   }

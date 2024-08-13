@@ -47,9 +47,10 @@ const CreateForm: React.FC = () => {
   }
 
   const handleCreateCollection = async (data: CreateFormData) => {
-    let iconUrl;
+    let iconIpfsHash;
     if (data.icon) {
-      iconUrl = await pinFileToIPFS(data.title, data.icon);
+      iconIpfsHash = await pinFileToIPFS(data.title, data.icon);
+      console.log('Icon ipfs hash:', iconIpfsHash);
     }
     setCollectionData(data);
     const signer = await provider?.getSigner();

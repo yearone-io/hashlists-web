@@ -36,8 +36,6 @@ const CreateLSP8Collection: React.FC<CreateLSP8CollectionProps> = ({
   } = useForm<CreateFormData>({ defaultValues: initialData, mode: 'onBlur' });
   const toast = useToast();
   const [urls, setUrls] = useState<Url[]>([]);
-  // const [iconImage, setIconImage] = useState('');
-
   //const [tags, setTags] = useState<string[]>(initialData.tags || []);
   //const [tagInput, setTagInput] = useState<string>('');
 
