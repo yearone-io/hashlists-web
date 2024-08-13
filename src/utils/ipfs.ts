@@ -19,11 +19,11 @@ export const pinFileToIPFS = async (fileName: string, file: File) => {
           "Content-Type": `multipart/form-data; boundary=${data._boundary}`,
           "pinata_api_key": PINATA_API_KEY,
           "pinata_secret_api_key": PINATA_API_SECRET,
-          "path": file.name
+          "path": fileName
         },
       }
     );
-    return res.data.ipfsHash;
+    return res.data.IpfsHash;
   } catch (error) {
     console.log(error);
   }
