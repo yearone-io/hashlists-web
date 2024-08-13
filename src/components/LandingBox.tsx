@@ -42,7 +42,7 @@ const LandingBox = () => {
           through curation
         </Text>
         <Flex gap={6} mt="30px">
-          <Link href={`/create`}>
+          <Link href={`/curated-list/4201/create`}>
             <Button
               backgroundColor={'hashlists.yellow'}
               color={'hashlists.grey'}
