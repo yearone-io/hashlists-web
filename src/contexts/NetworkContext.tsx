@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 
 import supportedNetworks from '@/consts/SupportedNetworks.json';
-import { useEthereum } from './EthereumContext';
+//import { useEthereum } from './web3modal';
 interface NetworkContextType {
   network: string | null;
   switchNetwork: (networkId: string) => Promise<void>;
@@ -38,7 +38,7 @@ export function NetworkProvider({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   // Gloabl provider object
-  const { provider } = useEthereum();
+  const provider = null;
 
   // State for the Network provider
   const [network, setNetwork] = useState<string | null>(null);
@@ -57,6 +57,7 @@ export function NetworkProvider({
      * and base window objects can be called
      */
     if (provider) {
+      /*
       provider.getNetwork().then((net) => {
         if (isNetworkSupported(net.chainId)) {
           const networkDetails = supportedNetworks.find(
@@ -67,6 +68,7 @@ export function NetworkProvider({
           }
         }
       });
+      */
 
       // Fallback to base provider object for event listening
       const providerObject = window.lukso || window.ethereum;

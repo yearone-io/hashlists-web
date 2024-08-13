@@ -1,7 +1,7 @@
 // MyForm.tsx
 import React, { useState } from 'react';
 import { ethers } from 'ethers';
-import { useEthereum } from '@/contexts/EthereumContext';
+//import { useEthereum } from '@/contexts/EthereumContext';
 import { CreateFormData } from '@/types/create';
 import { Box, useToast, Heading, Flex } from '@chakra-ui/react';
 import FormStepper from '../components/FormStepper';
@@ -24,7 +24,8 @@ const steps = [
 ];
 
 const CreateForm: React.FC = () => {
-  const { account, provider } = useEthereum();
+  //const { account, provider } = useEthereum();
+  const account = '';
   const { network } = useNetwork();
   const [activeStep, setActiveStep] = useState(0);
   const [collectionData, setCollectionData] = useState<CreateFormData>({
@@ -47,16 +48,15 @@ const CreateForm: React.FC = () => {
 
   const handleCreateCollection = async (data: CreateFormData) => {
     setCollectionData(data);
-    const signer = await provider?.getSigner();
+    //const signer = await provider?.getSigner();
     console.log('Collection data:', data);
-    console.log('Creating collection with signer:', signer);
     // submit to ipfs
     // submit to blockchain
     // update creator issued assets
     const contractFactory = await new ethers.ContractFactory(
       LSP8Mintable.abi,
       LSP8Mintable.bytecode,
-      signer
+      null,//signer
     );
     const nftCollection = await contractFactory.deploy(
       data.title, // collection name

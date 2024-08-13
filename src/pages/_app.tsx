@@ -3,7 +3,6 @@ import { AppProps } from 'next/app';
 
 import '@/app/globals.css';
 import RootLayout from '@/app/layout';
-import { EthereumProvider } from '@/contexts/EthereumContext';
 import { NetworkProvider } from '@/contexts/NetworkContext';
 import { ProfileProvider } from '@/contexts/ProfileContext';
 import NavBar from '@/components/NavBar';
@@ -16,7 +15,6 @@ import NavBar from '@/components/NavBar';
  */
 function LUKSOdAppBoilerplate({ Component, pageProps }: AppProps) {
   return (
-    <EthereumProvider>
       <NetworkProvider>
         <ProfileProvider>
           <RootLayout>
@@ -25,7 +23,6 @@ function LUKSOdAppBoilerplate({ Component, pageProps }: AppProps) {
           </RootLayout>
         </ProfileProvider>
       </NetworkProvider>
-    </EthereumProvider>
   );
 }
 

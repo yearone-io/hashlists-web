@@ -4,6 +4,7 @@ import '@fontsource/tomorrow';
 import '@fontsource/montserrat';
 import { config } from '@/app/config';
 import Footer from '@/components/Footer';
+import { AppKit } from '@/contexts/web3modal';
 import { ChakraProvider } from '@chakra-ui/react';
 import theme from './theme';
 
@@ -29,19 +30,20 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </Head>
-      <ChakraProvider theme={theme}>
-        <div
-          style={{
-            display: 'flex',
-            flexDirection: 'column',
-            minHeight: '100vh',
-          }}
-        >
-          <div style={{ flex: 1 }}>{children}</div>
-
-          <Footer />
-        </div>
-      </ChakraProvider>
+      <AppKit>
+        <ChakraProvider theme={theme}>
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              minHeight: '100vh',
+            }}
+          >
+            <div style={{ flex: 1 }}>{children}</div>
+            <Footer />
+          </div>
+        </ChakraProvider>
+      </AppKit>
     </div>
   );
 }

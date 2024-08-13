@@ -10,7 +10,7 @@ import lsp3ProfileSchema from '@erc725/erc725.js/schemas/LSP3ProfileMetadata.jso
 import { ERC725, ERC725JSONSchema } from '@erc725/erc725.js';
 
 import supportedNetworks from '@/consts/SupportedNetworks.json';
-import { useEthereum } from './EthereumContext';
+//import { useEthereum } from './web3modal';
 import { useNetwork } from './NetworkContext';
 
 interface Profile {
@@ -71,7 +71,8 @@ export function ProfileProvider({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   // State for the Profile provider
-  const { account } = useEthereum();
+  //const { account } = useEthereum();
+  const account = '';
   const { network } = useNetwork();
   const [profile, setProfile] = useState<Profile | null>(null);
   const [issuedAssets, setIssuedAssets] = useState<string[]>([]);
