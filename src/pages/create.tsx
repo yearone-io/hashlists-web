@@ -1,6 +1,5 @@
 // MyForm.tsx
 import React, { useState } from 'react';
-import { ethers } from 'ethers';
 import { useEthereum } from '@/contexts/EthereumContext';
 import { CreateFormData } from '@/types/create';
 import { Box, useToast, Heading, Flex } from '@chakra-ui/react';
@@ -13,6 +12,8 @@ import {
 } from '@lukso/lsp-smart-contracts';
 import { useNetwork } from '@/contexts/NetworkContext';
 import SignInBox from '@/components/SignInBox';
+import { createNewCuratedList } from '@/services/HashlistProtocolService';
+import supportedNetworks from '@/consts/SupportedNetworks.json';
 import { pinFileToIPFS } from '@/utils/ipfs';
 
 const steps = [
@@ -55,36 +56,46 @@ const CreateForm: React.FC = () => {
     console.log('Collection data:', data);
     console.log('Creating collection with signer:', signer);
     // submit to ipfs
-    // submit to blockchain
+    // TODO
+    // TODO use data from form and ipfs in createMetadata
     // update creator issued assets
-    const contractFactory = await new ethers.ContractFactory(
-      LSP8Mintable.abi,
-      LSP8Mintable.bytecode,
-      signer
-    );
-    const nftCollection = await contractFactory.deploy(
-      data.title, // collection name
-      data.ticker, // collection symbol
-      account, // hashlist creator
-      LSP4_TOKEN_TYPES.COLLECTION,
-      LSP8_TOKEN_ID_FORMAT.ADDRESS
-    );
-    const nftCollectionAddress = nftCollection.deploymentTransaction();
-    console.log('NFT Collection deployed to:', nftCollectionAddress);
+    if (provider && network) {
+      const currentNetwork = supportedNetworks.find(
+        (net) => net.name === network
+      );
+      if (!currentNetwork) {
+        console.error('Network not supported: ', network);
+        return;
+      }
 
-    /*
+      const curatedList = await createNewCuratedList(
+        provider,
+        currentNetwork.hashlistProtocolAddress,
+        data.title,
+        data.ticker
+      );
+      if (curatedList) {
+        toast({
+          title: 'Curated List created',
+          description: '💪💪💪💪💪💪💪💪💪💪💪💪',
+          status: 'success',
+          duration: 5000,
+          isClosable: true,
+        });
+      } else {
+        toast({
+          title: 'Error',
+          description: 'Something went wrong. Please try again.',
+          status: 'error',
+          duration: 5000,
+          isClosable: true,
+        });
+      }
+    }
+
     if (activeStep < steps.length - 1) {
       setActiveStep((prev) => prev + 1);
-    } else {
-      toast({
-        title: 'Form submitted',
-        description: 'Your form has been submitted successfully.',
-        status: 'success',
-        duration: 5000,
-        isClosable: true,
-      });
     }
-      */
   };
 
   return !account ? (
