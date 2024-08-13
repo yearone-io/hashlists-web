@@ -1,5 +1,6 @@
 // MyForm.tsx
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useRouter } from 'next/router';
 import { useEthereum } from '@/contexts/EthereumContext';
 import { CreateFormData } from '@/types/create';
 import { Box, useToast, Heading, Flex } from '@chakra-ui/react';
@@ -9,6 +10,9 @@ import { useNetwork } from '@/contexts/NetworkContext';
 import SignInBox from '@/components/SignInBox';
 import { createNewCuratedList } from '@/services/HashlistProtocolService';
 import supportedNetworks from '@/consts/SupportedNetworks.json';
+
+// List of valid curated list IDs
+const validNetworkIds = [4201, 42, 42161, 421614]; // TODO move
 
 const steps = [
   { title: 'Set list details', complete: false },
@@ -25,8 +29,6 @@ const CreateForm: React.FC = () => {
   const [collectionData, setCollectionData] = useState<CreateFormData>({
     title: '',
     ticker: '',
-    //type: '',
-    //tags: [],
     urls: null,
     description: '',
     icon: null,
@@ -34,6 +36,22 @@ const CreateForm: React.FC = () => {
     by: !!account ? account : '',
   });
   const toast = useToast();
+  const router = useRouter();
+  const { chainId } = router.query;
+
+  useEffect(() => {
+    const curatedListId = parseInt(chainId as string);
+    if (chainId && !validNetworkIds.includes(curatedListId)) {
+      toast({
+        title: 'Invalid Network ID',
+        description: 'The network ID provided is invalid: ' + curatedListId,
+        status: 'error',
+        duration: 5000,
+        isClosable: true,
+      });
+      // router.push('/error'); // TODO? Redirect to an error page or home
+    }
+  }, [chainId, router, toast]);
 
   // set the account in collection data once its available
   if (account && !collectionData.by) {
@@ -45,10 +63,7 @@ const CreateForm: React.FC = () => {
     const signer = await provider?.getSigner();
     console.log('Collection data:', data);
     console.log('Creating collection with signer:', signer);
-    // submit to ipfs
-    // TODO
-    // TODO use data from form and ipfs in createMetadata
-    // update creator issued assets
+
     if (provider && network) {
       const currentNetwork = supportedNetworks.find(
         (net) => net.name === network
@@ -67,7 +82,7 @@ const CreateForm: React.FC = () => {
       if (curatedList) {
         toast({
           title: 'Curated List created',
-          description: '💪💪💪💪💪💪💪💪💪💪💪💪',
+          description: '💪 Curated list successfully created!',
           status: 'success',
           duration: 5000,
           isClosable: true,
@@ -126,7 +141,6 @@ const CreateForm: React.FC = () => {
             initialData={collectionData}
           />
         )}
-        {/* Placeholder for step 1 */}
         {activeStep === 1 && (
           <Box>
             <Heading size="md">Step 1: Add list items</Heading>

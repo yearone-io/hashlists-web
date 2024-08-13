@@ -6,7 +6,9 @@ const EditEntriesPage = () => {
 
   return (
     <div>
-      <h1>Edit Entries for {address} on {network}</h1>
+      <h1>
+        Edit Entries for {address} on {network}
+      </h1>
       {/* Add your component logic here */}
     </div>
   );
