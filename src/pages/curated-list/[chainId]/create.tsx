@@ -25,7 +25,6 @@ const steps = [
 const CreateForm: React.FC = () => {
   const { account, provider } = useEthereum();
   const { network } = useNetwork();
-  const [activeStep, setActiveStep] = useState(0);
   const [collectionData, setCollectionData] = useState<CreateFormData>({
     title: '',
     ticker: '',
@@ -51,6 +50,11 @@ const CreateForm: React.FC = () => {
       });
       // router.push('/error'); // TODO? Redirect to an error page or home
     }
+    // TODO validate that network matches chainId from url.
+    // DO when onboard is done
+    // if (chainId && network && network !== chainId) {
+    //   alert('Network ID does not match the network, change network');
+    // }
   }, [chainId, router, toast]);
 
   // set the account in collection data once its available
@@ -87,6 +91,8 @@ const CreateForm: React.FC = () => {
           duration: 5000,
           isClosable: true,
         });
+
+        router.push(`/curated-list/${chainId}/${curatedList}/edit-entries`);
       } else {
         toast({
           title: 'Error',
@@ -96,10 +102,6 @@ const CreateForm: React.FC = () => {
           isClosable: true,
         });
       }
-    }
-
-    if (activeStep < steps.length - 1) {
-      setActiveStep((prev) => prev + 1);
     }
   };
 
@@ -132,21 +134,13 @@ const CreateForm: React.FC = () => {
         >
           Curate a hashlist
         </Heading>
-        <FormStepper steps={steps} activeStep={activeStep} />
+        <FormStepper steps={steps} activeStep={0} />
       </Flex>
       <Box flex="1" w={'100%'} maxWidth="800px">
-        {activeStep === 0 && (
-          <CreateLSP8Collection
-            onSubmit={handleCreateCollection}
-            initialData={collectionData}
-          />
-        )}
-        {activeStep === 1 && (
-          <Box>
-            <Heading size="md">Step 1: Add list items</Heading>
-            {/* Implement Step 1 component here */}
-          </Box>
-        )}
+        <CreateLSP8Collection
+          onSubmit={handleCreateCollection}
+          initialData={collectionData}
+        />
       </Box>
     </Flex>
   );
