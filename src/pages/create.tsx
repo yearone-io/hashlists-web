@@ -7,15 +7,12 @@ import {
   useWeb3ModalProvider,
 } from '@web3modal/ethers/react';
 import { CreateFormData } from '@/types/create';
-import { Box, Heading, Flex } from '@chakra-ui/react';
+import { Box, Heading, Flex, useToast } from '@chakra-ui/react';
 import FormStepper from '../components/FormStepper';
 import CreateLSP8Collection from '../components/CreateLSP8Collection';
-import LSP8Mintable from '@lukso/lsp8-contracts/artifacts/LSP8Mintable.json';
-import {
-  LSP4_TOKEN_TYPES,
-  LSP8_TOKEN_ID_FORMAT,
-} from '@lukso/lsp-smart-contracts';
 import SignInBox from '@/components/SignInBox';
+import { createNewCuratedList } from '@/services/HashlistProtocolService';
+import supportedNetworks from '@/consts/SupportedNetworks.json';
 
 const steps = [
   { title: 'Set list details', complete: false },
@@ -26,6 +23,8 @@ const steps = [
 ];
 
 const CreateForm: React.FC = () => {
+  // initiate toast
+  const toast = useToast();
   const { address, chainId, isConnected } = useWeb3ModalAccount();
   const { walletInfo } = useWalletInfo();
   const { walletProvider } = useWeb3ModalProvider();
@@ -47,23 +46,45 @@ const CreateForm: React.FC = () => {
     console.log('walletProvider', walletProvider);
     if (!isConnected) throw Error('User disconnected');
     setCollectionData(data);
+    const provider = new BrowserProvider(walletProvider as Eip1193Provider);
 
-    const ethersProvider = new BrowserProvider(
-      walletProvider as Eip1193Provider
-    );
-    const signer = await ethersProvider.getSigner();
-    const contractFactory = await new ethers.ContractFactory(
-      LSP8Mintable.abi,
-      LSP8Mintable.bytecode,
-      signer
-    );
-    const nftCollection = await contractFactory.deploy(
-      data.title, // collection name
-      data.ticker, // collection symbol
-      address, // hashlist creator
-      LSP4_TOKEN_TYPES.COLLECTION,
-      LSP8_TOKEN_ID_FORMAT.ADDRESS
-    );
+    if (provider && chainId) {
+      const currentNetwork = supportedNetworks.find(
+        (net) => Number(net.chainId) === chainId
+      );
+      if (!currentNetwork) {
+        console.error('Network not supported: ', chainId);
+        return;
+      }
+
+      const curatedList = await createNewCuratedList(
+        provider,
+        currentNetwork.hashlistProtocolAddress,
+        data.title,
+        data.ticker
+      );
+      if (curatedList) {
+        toast({
+          title: 'Curated List created',
+          description: '💪💪💪💪💪💪💪💪💪💪💪💪',
+          status: 'success',
+          duration: 5000,
+          isClosable: true,
+        });
+      } else {
+        toast({
+          title: 'Error',
+          description: 'Something went wrong. Please try again.',
+          status: 'error',
+          duration: 5000,
+          isClosable: true,
+        });
+      }
+    }
+
+    if (activeStep < steps.length - 1) {
+      setActiveStep((prev) => prev + 1);
+    }
   };
 
   return !address ? (
