@@ -4,7 +4,7 @@ import { Button, Flex, Image } from '@chakra-ui/react';
 const IconUpload = ({
   onFileChanged,
 }: {
-    onFileChanged: (src: File) => void;
+  onFileChanged: (src: File) => void;
 }) => {
   const [imageSrc, setImageSrc] = useState('');
   const fileInputRef = useRef<HTMLInputElement | null>(null);
