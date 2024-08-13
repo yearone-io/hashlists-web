@@ -36,6 +36,7 @@ const CreateForm: React.FC = () => {
     urls: null,
     description: '',
     icon: null,
+    iconIpfsHash: null,
     image: null,
     by: !!account ? account : '',
   });
