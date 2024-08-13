@@ -1,6 +1,5 @@
 import React from 'react';
 import { Text, useColorModeValue, VStack, Flex } from '@chakra-ui/react';
-import SignInButton from '@/components/SignInButton';
 
 interface SignInBoxProps {
   boxText: string;
