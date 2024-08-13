@@ -33,14 +33,14 @@ const IconUpload = ({
         borderRadius="full"
         boxSize="100px"
         bg="#D9D9D9"
-        border="1px solid #053241"
+        border="1px solid"
         src={imageSrc}
         mb={4}
       />
       <Button
         size="sm"
         bg="#2C5765"
-        border="1px solid #053241"
+        border="1px solid"
         borderRadius="10px"
         color="white"
         onClick={handleButtonClick}

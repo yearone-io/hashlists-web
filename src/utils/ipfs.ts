@@ -14,7 +14,7 @@ export const pinFileToIPFS = async (fileName: string, file: File) => {
       'https://api.pinata.cloud/pinning/pinFileToIPFS',
       data,
       {
-        maxContentLength: -1,
+        maxContentLength: "Infinity",
         headers: {
           'Content-Type': `multipart/form-data; boundary=${data._boundary}`,
           pinata_api_key: PINATA_API_KEY,
