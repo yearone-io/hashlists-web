@@ -8,9 +8,8 @@ import NetworkSwitcher from './NetworkSwitcher';
 
 const Footer: React.FC = () => {
   const displayMobileDesktop = useBreakpointValue({ base: 'none', md: 'flex' });
-  const marginBorder = useBreakpointValue({ base: '1em', md: '3em' });
   return (
-    <Box as="footer" m={marginBorder} borderTop="2px solid #053241">
+    <Box as="footer" borderTop="2px solid #053241">
       <Flex
         alignItems="center"
         justifyContent="space-between"
