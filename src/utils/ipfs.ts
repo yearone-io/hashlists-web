@@ -1,31 +1,25 @@
 const axios = require('axios');
 const FormData = require('form-data');
 const PINATA_API_KEY = process.env.NEXT_PUBLIC_PINATA_API_KEY;
+const PINATA_API_SECRET = process.env.NEXT_PUBLIC_PINATA_API_SECRET;
+const Readable = require('stream').Readable
 
-export const pinFileToIPFS = async (fileName: string, blob: string) => {
-  const formData = new FormData();
-
-  formData.append('file', blob);
-
-  const pinataMetadata = JSON.stringify({
-    name: fileName,
-  });
-  formData.append('pinataMetadata', pinataMetadata);
-
-  const pinataOptions = JSON.stringify({
-    cidVersion: 0,
-  });
-  formData.append('pinataOptions', pinataOptions);
+export const pinFileToIPFS = async (fileName: string, file: File) => {
+  const data = new FormData();
+  data.append("title", file.name);
+  data.append("file", file);
 
   try {
     const res = await axios.post(
       'https://api.pinata.cloud/pinning/pinFileToIPFS',
-      formData,
+      data,
       {
-        maxBodyLength: 'Infinity',
+        maxContentLength: -1,
         headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${PINATA_API_KEY}`,
+          "Content-Type": `multipart/form-data; boundary=${data._boundary}`,
+          "pinata_api_key": PINATA_API_KEY,
+          "pinata_secret_api_key": PINATA_API_SECRET,
+          "path": file.name
         },
       }
     );

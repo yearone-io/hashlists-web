@@ -4,7 +4,7 @@ import { Button, Flex, Image } from '@chakra-ui/react';
 const IconUpload = ({
   onFileChanged,
 }: {
-  onFileChanged: (src: string) => void;
+    onFileChanged: (src: File) => void;
 }) => {
   const [imageSrc, setImageSrc] = useState('');
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -21,7 +21,7 @@ const IconUpload = ({
       const reader = new FileReader();
       reader.onloadend = () => {
         setImageSrc(reader.result as string);
-        onFileChanged(reader.result as string);
+        onFileChanged(file);
       };
       reader.readAsDataURL(file);
     }
