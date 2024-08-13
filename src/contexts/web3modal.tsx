@@ -1,5 +1,3 @@
-'use client';
-
 import { createWeb3Modal, defaultConfig } from '@web3modal/ethers/react';
 import supportedNetworks from '@/consts/SupportedNetworks.json';
 import { config } from '@/app/config';
@@ -38,7 +36,6 @@ createWeb3Modal({
   chains,
   projectId: config.walletTools.walletConnectProjectID || '1',
   chainImages: walletConnectChainImages,
-  // Hide featured wallets and only show the ones that are installed
   featuredWalletIds: ['NONE'],
   themeMode: 'light',
 });

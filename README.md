@@ -10,8 +10,6 @@ More information is available on our 👉 [technical documentation](https://docs
 
 ## Features
 
-
-
 ## Development
 
 Clone the repository:

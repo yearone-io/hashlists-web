@@ -3,8 +3,6 @@ import { AppProps } from 'next/app';
 
 import '@/app/globals.css';
 import RootLayout from '@/app/layout';
-import { NetworkProvider } from '@/contexts/NetworkContext';
-import { ProfileProvider } from '@/contexts/ProfileContext';
 import NavBar from '@/components/NavBar';
 
 /**
@@ -15,14 +13,10 @@ import NavBar from '@/components/NavBar';
  */
 function LUKSOdAppBoilerplate({ Component, pageProps }: AppProps) {
   return (
-      <NetworkProvider>
-        <ProfileProvider>
-          <RootLayout>
-            <NavBar />
-            <Component {...pageProps} />
-          </RootLayout>
-        </ProfileProvider>
-      </NetworkProvider>
+    <RootLayout>
+      <NavBar />
+      <Component {...pageProps} />
+    </RootLayout>
   );
 }
 

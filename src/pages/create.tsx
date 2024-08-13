@@ -1,18 +1,20 @@
 // MyForm.tsx
 import React, { useState } from 'react';
-import { ethers } from 'ethers';
-//import { useEthereum } from '@/contexts/EthereumContext';
+import { BrowserProvider, Eip1193Provider, ethers } from 'ethers';
+import {
+  useWalletInfo,
+  useWeb3ModalAccount,
+  useWeb3ModalProvider,
+} from '@web3modal/ethers/react';
 import { CreateFormData } from '@/types/create';
-import { Box, useToast, Heading, Flex } from '@chakra-ui/react';
+import { Box, Heading, Flex } from '@chakra-ui/react';
 import FormStepper from '../components/FormStepper';
 import CreateLSP8Collection from '../components/CreateLSP8Collection';
-import { formatAddress } from '@/utils/utils';
 import LSP8Mintable from '@lukso/lsp8-contracts/artifacts/LSP8Mintable.json';
 import {
   LSP4_TOKEN_TYPES,
   LSP8_TOKEN_ID_FORMAT,
 } from '@lukso/lsp-smart-contracts';
-import { useNetwork } from '@/contexts/NetworkContext';
 import SignInBox from '@/components/SignInBox';
 
 const steps = [
@@ -24,9 +26,9 @@ const steps = [
 ];
 
 const CreateForm: React.FC = () => {
-  //const { account, provider } = useEthereum();
-  const account = '';
-  const { network } = useNetwork();
+  const { address, chainId, isConnected } = useWeb3ModalAccount();
+  const { walletInfo } = useWalletInfo();
+  const { walletProvider } = useWeb3ModalProvider();
   const [activeStep, setActiveStep] = useState(0);
   const [collectionData, setCollectionData] = useState<CreateFormData>({
     title: '',
@@ -37,53 +39,34 @@ const CreateForm: React.FC = () => {
     description: '',
     icon: null,
     image: null,
-    by: !!account ? account : '',
+    by: !!address ? address : '',
   });
-  const toast = useToast();
-
-  // set the account in collection data once its available
-  if (account && !collectionData.by) {
-    setCollectionData((prev) => ({ ...prev, by: account }));
-  }
 
   const handleCreateCollection = async (data: CreateFormData) => {
+    console.log('walletInfo', walletInfo);
+    console.log('walletProvider', walletProvider);
+    if (!isConnected) throw Error('User disconnected');
     setCollectionData(data);
-    //const signer = await provider?.getSigner();
-    console.log('Collection data:', data);
-    // submit to ipfs
-    // submit to blockchain
-    // update creator issued assets
+
+    const ethersProvider = new BrowserProvider(
+      walletProvider as Eip1193Provider
+    );
+    const signer = await ethersProvider.getSigner();
     const contractFactory = await new ethers.ContractFactory(
       LSP8Mintable.abi,
       LSP8Mintable.bytecode,
-      null,//signer
+      signer
     );
     const nftCollection = await contractFactory.deploy(
       data.title, // collection name
       data.ticker, // collection symbol
-      account, // hashlist creator
+      address, // hashlist creator
       LSP4_TOKEN_TYPES.COLLECTION,
       LSP8_TOKEN_ID_FORMAT.ADDRESS
     );
-    const nftCollectionAddress = nftCollection.deploymentTransaction();
-    console.log('NFT Collection deployed to:', nftCollectionAddress);
-
-    /*
-    if (activeStep < steps.length - 1) {
-      setActiveStep((prev) => prev + 1);
-    } else {
-      toast({
-        title: 'Form submitted',
-        description: 'Your form has been submitted successfully.',
-        status: 'success',
-        duration: 5000,
-        isClosable: true,
-      });
-    }
-      */
   };
 
-  return !account ? (
+  return !address ? (
     <Flex height="100%" w="100%" alignContent="center" justifyContent="center">
       <SignInBox boxText={'Sign in to create a new hashlist'} />
     </Flex>

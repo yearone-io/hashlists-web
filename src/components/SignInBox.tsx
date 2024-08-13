@@ -1,6 +1,5 @@
 import React from 'react';
 import { Text, VStack } from '@chakra-ui/react';
-import ConnectButton from './ConnectButton';
 
 const SignInBox = ({ boxText }: { boxText: string }) => {
   return (
@@ -24,7 +23,7 @@ const SignInBox = ({ boxText }: { boxText: string }) => {
       >
         {boxText}
       </Text>
-      <ConnectButton />
+      <w3m-button />
     </VStack>
   );
 };
