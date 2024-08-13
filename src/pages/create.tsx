@@ -88,7 +88,13 @@ const CreateForm: React.FC = () => {
   };
 
   return !address ? (
-    <Flex height="100%" w="100%" alignContent="center" justifyContent="center">
+    <Flex
+      height="100%"
+      w="100%"
+      alignContent="center"
+      justifyContent="center"
+      pt={4}
+    >
       <SignInBox boxText={'Sign in to create a new hashlist'} />
     </Flex>
   ) : (
