@@ -1,5 +1,5 @@
 // MyForm.tsx
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useRouter } from 'next/router';
 import { useEthereum } from '@/contexts/EthereumContext';
 import { CreateFormData } from '@/types/create';
@@ -10,9 +10,8 @@ import { useNetwork } from '@/contexts/NetworkContext';
 import SignInBox from '@/components/SignInBox';
 import { createNewCuratedList } from '@/services/HashlistProtocolService';
 import supportedNetworks from '@/consts/SupportedNetworks.json';
-
-// List of valid curated list IDs
-const validNetworkIds = [4201, 42, 42161, 421614]; // TODO move
+import { validNetworkIds } from '@/pages/utils';
+import Error from 'next/error';
 
 const steps = [
   { title: 'Set list details', complete: false },
@@ -37,25 +36,16 @@ const CreateForm: React.FC = () => {
   const toast = useToast();
   const router = useRouter();
   const { chainId } = router.query;
+  const curatedListId = parseInt(chainId as string);
 
-  useEffect(() => {
-    const curatedListId = parseInt(chainId as string);
-    if (chainId && !validNetworkIds.includes(curatedListId)) {
-      toast({
-        title: 'Invalid Network ID',
-        description: 'The network ID provided is invalid: ' + curatedListId,
-        status: 'error',
-        duration: 5000,
-        isClosable: true,
-      });
-      // router.push('/error'); // TODO? Redirect to an error page or home
-    }
-    // TODO validate that network matches chainId from url.
-    // DO when onboard is done
-    // if (chainId && network && network !== chainId) {
-    //   alert('Network ID does not match the network, change network');
-    // }
-  }, [chainId, router, toast]);
+  // useEffect(() => {
+  //   const curatedListId = parseInt(chainId as string);
+  //   // TODO validate that network matches chainId from url.
+  //   // DO when onboard is done
+  //   // if (chainId && network && network !== chainId) {
+  //   //   alert('Network ID does not match the network, change network');
+  //   // }
+  // }, [chainId, router, toast]);
 
   // set the account in collection data once its available
   if (account && !collectionData.by) {
@@ -104,6 +94,10 @@ const CreateForm: React.FC = () => {
       }
     }
   };
+
+  if (chainId && !validNetworkIds.includes(curatedListId)) {
+    return <Error statusCode={404} />;
+  }
 
   return !account ? (
     <Flex
