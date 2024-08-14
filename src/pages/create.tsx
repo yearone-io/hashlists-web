@@ -13,6 +13,7 @@ import CreateLSP8Collection from '../components/CreateLSP8Collection';
 import SignInBox from '@/components/SignInBox';
 import { createNewCuratedList } from '@/services/HashlistProtocolService';
 import supportedNetworks from '@/consts/SupportedNetworks.json';
+import { pinFileToIPFS } from '@/utils/ipfs';
 
 const steps = [
   { title: 'Set list details', complete: false },
@@ -37,6 +38,7 @@ const CreateForm: React.FC = () => {
     urls: null,
     description: '',
     icon: null,
+    iconIpfsHash: null,
     image: null,
     by: !!address ? address : '',
   });
@@ -45,6 +47,11 @@ const CreateForm: React.FC = () => {
     console.log('walletInfo', walletInfo);
     console.log('walletProvider', walletProvider);
     if (!isConnected) throw Error('User disconnected');
+    let iconIpfsHash;
+    if (data.icon) {
+      iconIpfsHash = await pinFileToIPFS(data.title, data.icon);
+      data.iconIpfsHash = iconIpfsHash;
+    }
     setCollectionData(data);
     const provider = new BrowserProvider(walletProvider as Eip1193Provider);
 
