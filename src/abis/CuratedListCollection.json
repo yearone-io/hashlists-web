@@ -3,22 +3,22 @@
     "inputs": [
       {
         "internalType": "string",
-        "name": "name_",
+        "name": "_name",
         "type": "string"
       },
       {
         "internalType": "string",
-        "name": "symbol_",
+        "name": "_symbol",
         "type": "string"
       },
       {
         "internalType": "address",
-        "name": "newOwner_",
+        "name": "_creator",
         "type": "address"
       },
       {
         "internalType": "bytes",
-        "name": "lsp4MetadataURI_",
+        "name": "_lsp4MetadataURI",
         "type": "bytes"
       }
     ],
@@ -642,6 +642,34 @@
         "internalType": "bytes32",
         "name": "addressOfEntry",
         "type": "bytes32"
+      }
+    ],
+    "name": "mint",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "address",
+        "name": "to",
+        "type": "address"
+      },
+      {
+        "internalType": "bytes32",
+        "name": "tokenId",
+        "type": "bytes32"
+      },
+      {
+        "internalType": "bool",
+        "name": "force",
+        "type": "bool"
+      },
+      {
+        "internalType": "bytes",
+        "name": "data",
+        "type": "bytes"
       }
     ],
     "name": "mint",
