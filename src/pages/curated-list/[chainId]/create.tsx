@@ -36,7 +36,7 @@ const CreateForm: React.FC = () => {
   const toast = useToast();
   const router = useRouter();
   const { chainId } = router.query;
-  const curatedListId = parseInt(chainId as string);
+  const networkId = parseInt(chainId as string);
 
   // useEffect(() => {
   //   const curatedListId = parseInt(chainId as string);
@@ -95,7 +95,7 @@ const CreateForm: React.FC = () => {
     }
   };
 
-  if (chainId && !validNetworkIds.includes(curatedListId)) {
+  if (chainId && !validNetworkIds.includes(networkId)) {
     return <Error statusCode={404} />;
   }
 
