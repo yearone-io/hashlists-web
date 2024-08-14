@@ -1,17 +1,21 @@
 // MyForm.tsx
 import React, { useState } from 'react';
 import { useRouter } from 'next/router';
-import { useEthereum } from '@/contexts/EthereumContext';
 import { CreateFormData } from '@/types/create';
-import { Box, useToast, Heading, Flex } from '@chakra-ui/react';
-import FormStepper from '../../../components/FormStepper';
+import { Box, Heading, Flex, useToast } from '@chakra-ui/react';
 import CreateLSP8Collection from '../../../components/CreateLSP8Collection';
-import { useNetwork } from '@/contexts/NetworkContext';
+import {
+  useWalletInfo,
+  useWeb3ModalAccount,
+  useWeb3ModalProvider,
+} from '@web3modal/ethers/react';
+import FormStepper from '@/components/FormStepper';
 import SignInBox from '@/components/SignInBox';
 import { createNewCuratedList } from '@/services/HashlistProtocolService';
 import supportedNetworks from '@/consts/SupportedNetworks.json';
 import { validNetworkIds } from '@/pages/utils';
 import Error from 'next/error';
+import { BrowserProvider, Eip1193Provider } from 'ethers';
 
 const steps = [
   { title: 'Set list details', complete: false },
@@ -22,8 +26,11 @@ const steps = [
 ];
 
 const CreateForm: React.FC = () => {
-  const { account, provider } = useEthereum();
-  const { network } = useNetwork();
+  // initiate toast
+  const toast = useToast();
+  const { address, chainId, isConnected } = useWeb3ModalAccount();
+  const { walletInfo } = useWalletInfo();
+  const { walletProvider } = useWeb3ModalProvider();
   const [collectionData, setCollectionData] = useState<CreateFormData>({
     title: '',
     ticker: '',
@@ -31,39 +38,26 @@ const CreateForm: React.FC = () => {
     description: '',
     icon: null,
     image: null,
-    by: !!account ? account : '',
+    by: !!address ? address : '',
   });
-  const toast = useToast();
+
   const router = useRouter();
-  const { chainId } = router.query;
-  const networkId = parseInt(chainId as string);
-
-  // useEffect(() => {
-  //   const curatedListId = parseInt(chainId as string);
-  //   // TODO validate that network matches chainId from url.
-  //   // DO when onboard is done
-  //   // if (chainId && network && network !== chainId) {
-  //   //   alert('Network ID does not match the network, change network');
-  //   // }
-  // }, [chainId, router, toast]);
-
-  // set the account in collection data once its available
-  if (account && !collectionData.by) {
-    setCollectionData((prev) => ({ ...prev, by: account }));
-  }
+  const { networkId } = router.query;
+  const urlNetworkId = parseInt(networkId as string);
 
   const handleCreateCollection = async (data: CreateFormData) => {
+    console.log('walletInfo', walletInfo);
+    console.log('walletProvider', walletProvider);
+    if (!isConnected) alert('User disconnected');
     setCollectionData(data);
-    const signer = await provider?.getSigner();
-    console.log('Collection data:', data);
-    console.log('Creating collection with signer:', signer);
+    const provider = new BrowserProvider(walletProvider as Eip1193Provider);
 
-    if (provider && network) {
+    if (provider && chainId) {
       const currentNetwork = supportedNetworks.find(
-        (net) => net.name === network
+        (net) => Number(net.chainId) === chainId
       );
       if (!currentNetwork) {
-        console.error('Network not supported: ', network);
+        console.error('Network not supported: ', chainId);
         return;
       }
 
@@ -95,11 +89,11 @@ const CreateForm: React.FC = () => {
     }
   };
 
-  if (chainId && !validNetworkIds.includes(networkId)) {
+  if (urlNetworkId && !validNetworkIds.includes(urlNetworkId)) {
     return <Error statusCode={404} />;
   }
 
-  return !account ? (
+  return !address ? (
     <Flex
       height="100%"
       w="100%"
