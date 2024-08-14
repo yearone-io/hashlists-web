@@ -26,8 +26,9 @@ const chains = supportedNetworks.map((network) => ({
 
 // Wallet Connect: Chain Images
 const walletConnectChainImages = {
-  42: '/lyx_token_symbol.svg',
-  4201: '/lyx_token_symbol.svg',
+  42: '/lyx_icon_mainnet.svg',
+  4201: '/lyx_icon_testnet.svg',
+  421614: '/arbitrum_icon_testnet.svg',
 };
 
 // WalletConnect: Web3 Modal Instance
