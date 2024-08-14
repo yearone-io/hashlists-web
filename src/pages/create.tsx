@@ -10,12 +10,6 @@ import { CreateFormData } from '@/types/create';
 import { Box, Heading, Flex, useToast } from '@chakra-ui/react';
 import FormStepper from '../components/FormStepper';
 import CreateLSP8Collection from '../components/CreateLSP8Collection';
-import LSP8Mintable from '@lukso/lsp8-contracts/artifacts/LSP8Mintable.json';
-import {
-  LSP4_TOKEN_TYPES,
-  LSP8_TOKEN_ID_FORMAT,
-} from '@lukso/lsp-smart-contracts';
-import { useNetwork } from '@/contexts/NetworkContext';
 import SignInBox from '@/components/SignInBox';
 import { createNewCuratedList } from '@/services/HashlistProtocolService';
 import supportedNetworks from '@/consts/SupportedNetworks.json';
