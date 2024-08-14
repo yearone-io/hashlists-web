@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useWeb3ModalAccount } from '@web3modal/ethers/react';
 import { useForm } from 'react-hook-form';
 import { CreateFormData } from '@/types/create';
 import {
@@ -34,6 +35,7 @@ const CreateLSP8Collection: React.FC<CreateLSP8CollectionProps> = ({
     formState: { errors, isSubmitting },
     setValue,
   } = useForm<CreateFormData>({ defaultValues: initialData, mode: 'onBlur' });
+  const { address } = useWeb3ModalAccount();
   const toast = useToast();
   const [urls, setUrls] = useState<Url[]>([]);
   //const [tags, setTags] = useState<string[]>(initialData.tags || []);
@@ -148,7 +150,7 @@ const CreateLSP8Collection: React.FC<CreateLSP8CollectionProps> = ({
                 >
                   By
                 </FormLabel>
-                <Box>{formatAddress(initialData.by)}</Box>
+                <Box>{formatAddress(address as string)}</Box>
               </Box>
             </FormControl>
 

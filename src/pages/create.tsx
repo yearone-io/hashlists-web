@@ -1,8 +1,13 @@
 // MyForm.tsx
 import React, { useState } from 'react';
-import { useEthereum } from '@/contexts/EthereumContext';
+import { BrowserProvider, Eip1193Provider, ethers } from 'ethers';
+import {
+  useWalletInfo,
+  useWeb3ModalAccount,
+  useWeb3ModalProvider,
+} from '@web3modal/ethers/react';
 import { CreateFormData } from '@/types/create';
-import { Box, useToast, Heading, Flex } from '@chakra-ui/react';
+import { Box, Heading, Flex, useToast } from '@chakra-ui/react';
 import FormStepper from '../components/FormStepper';
 import CreateLSP8Collection from '../components/CreateLSP8Collection';
 import LSP8Mintable from '@lukso/lsp8-contracts/artifacts/LSP8Mintable.json';
@@ -25,8 +30,11 @@ const steps = [
 ];
 
 const CreateForm: React.FC = () => {
-  const { account, provider } = useEthereum();
-  const { network } = useNetwork();
+  // initiate toast
+  const toast = useToast();
+  const { address, chainId, isConnected } = useWeb3ModalAccount();
+  const { walletInfo } = useWalletInfo();
+  const { walletProvider } = useWeb3ModalProvider();
   const [activeStep, setActiveStep] = useState(0);
   const [collectionData, setCollectionData] = useState<CreateFormData>({
     title: '',
@@ -38,35 +46,27 @@ const CreateForm: React.FC = () => {
     icon: null,
     iconIpfsHash: null,
     image: null,
-    by: !!account ? account : '',
+    by: !!address ? address : '',
   });
-  const toast = useToast();
-
-  // set the account in collection data once its available
-  if (account && !collectionData.by) {
-    setCollectionData((prev) => ({ ...prev, by: account }));
-  }
 
   const handleCreateCollection = async (data: CreateFormData) => {
+    console.log('walletInfo', walletInfo);
+    console.log('walletProvider', walletProvider);
+    if (!isConnected) throw Error('User disconnected');
     let iconIpfsHash;
     if (data.icon) {
       iconIpfsHash = await pinFileToIPFS(data.title, data.icon);
       data.iconIpfsHash = iconIpfsHash;
     }
     setCollectionData(data);
-    const signer = await provider?.getSigner();
-    console.log('Collection data:', data);
-    console.log('Creating collection with signer:', signer);
-    // submit to ipfs
-    // TODO
-    // TODO use data from form and ipfs in createMetadata
-    // update creator issued assets
-    if (provider && network) {
+    const provider = new BrowserProvider(walletProvider as Eip1193Provider);
+
+    if (provider && chainId) {
       const currentNetwork = supportedNetworks.find(
-        (net) => net.name === network
+        (net) => Number(net.chainId) === chainId
       );
       if (!currentNetwork) {
-        console.error('Network not supported: ', network);
+        console.error('Network not supported: ', chainId);
         return;
       }
 
@@ -100,8 +100,14 @@ const CreateForm: React.FC = () => {
     }
   };
 
-  return !account ? (
-    <Flex height="100%" w="100%" alignContent="center" justifyContent="center">
+  return !address ? (
+    <Flex
+      height="100%"
+      w="100%"
+      alignContent="center"
+      justifyContent="center"
+      pt={4}
+    >
       <SignInBox boxText={'Sign in to create a new hashlist'} />
     </Flex>
   ) : (

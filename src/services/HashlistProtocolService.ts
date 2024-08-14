@@ -1,4 +1,3 @@
-import { useEthereum } from '@/contexts/EthereumContext';
 import { ERC725 } from '@erc725/erc725.js';
 import LSP4DigitalAsset from '@erc725/erc725.js/schemas/LSP4DigitalAsset.json';
 import { ethers } from 'ethers';

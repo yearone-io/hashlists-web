@@ -1,31 +1,36 @@
 import React from 'react';
-import { Text, VStack } from '@chakra-ui/react';
-import ConnectButton from './ConnectButton';
+import { Text, useColorModeValue, VStack, Flex } from '@chakra-ui/react';
 
-const SignInBox = ({ boxText }: { boxText: string }) => {
+interface SignInBoxProps {
+  boxText: string;
+}
+const SignInBox = ({ boxText }: SignInBoxProps) => {
+  const bgColor = useColorModeValue('light.green.brand', 'dark.purple.200'); // Adjusts color based on the theme
+
   return (
-    <VStack
-      spacing={4}
-      p={5}
-      boxShadow="md"
-      borderRadius="lg"
-      width="100%"
-      mx="auto"
-      my={8}
-      textAlign="center"
-      padding="20px"
-    >
-      <Text
-        fontSize="lg"
-        fontWeight="700"
-        size="16px"
-        lineHeight="19px"
-        fontFamily={'Tomorrow'}
+    <Flex justifyContent="center" alignItems="center" height="100%" mt="15vh">
+      <VStack
+        p={5}
+        backgroundColor={bgColor}
+        border="1px solid"
+        borderRadius="lg"
+        width="350px"
+        textAlign="center"
+        padding="20px"
       >
-        {boxText}
-      </Text>
-      <ConnectButton />
-    </VStack>
+        <Text
+          fontSize="lg"
+          fontWeight="bold"
+          fontFamily="Montserrat"
+          size="18px"
+          lineHeight="24px"
+          color="dark.purple.500"
+        >
+          {boxText}
+        </Text>
+        <w3m-button balance="hide" size="md" />
+      </VStack>
+    </Flex>
   );
 };
 

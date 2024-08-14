@@ -1,6 +1,5 @@
 import React from 'react';
 import {
-  Box,
   Flex,
   Stepper,
   Step,
@@ -10,11 +9,6 @@ import {
   StepSeparator,
   StepNumber,
 } from '@chakra-ui/react';
-import '@fontsource/montserrat/500.css';
-import '@fontsource/montserrat/600.css';
-import '@fontsource/montserrat/700.css';
-import '@fontsource/montserrat/800.css';
-import { FaCheckCircle } from 'react-icons/fa';
 
 interface FormStepperProps {
   steps: { title: string; complete: boolean }[];
