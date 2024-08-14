@@ -3,8 +3,6 @@ import React from 'react';
 import { Box, Flex, Text, Link, useBreakpointValue } from '@chakra-ui/react';
 import { FaExternalLinkAlt } from 'react-icons/fa';
 import { FaSquareGithub } from 'react-icons/fa6';
-import { formatAddress } from '@/utils/utils';
-import NetworkSwitcher from './NetworkSwitcher';
 
 const Footer: React.FC = () => {
   const displayMobileDesktop = useBreakpointValue({ base: 'none', md: 'flex' });
@@ -18,9 +16,6 @@ const Footer: React.FC = () => {
         mx={8}
       >
         <Flex alignItems="center">
-          <Box minWidth={'170'} mr="20px">
-            <NetworkSwitcher />
-          </Box>
           <Flex display={displayMobileDesktop}>
             <Text fontSize="md" fontWeight={400} letterSpacing={1.5}>
               SC: {'XXxxx'}

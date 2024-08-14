@@ -1,9 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
-import LogoIcon from '../../../public/logo.svg';
-import ConnectButton from '../ConnectButton';
-import { Box, Flex, Heading, Image } from '@chakra-ui/react';
-import NetworkSwitcher from '../NetworkSwitcher';
+import { Box, Flex, Image } from '@chakra-ui/react';
 
 /**
  * Provides a top navigation bar including links to all pages.
@@ -27,29 +24,11 @@ const NavBar: React.FC = () => {
           </Link>
         </Box>
         <Flex gap={3}>
-          {/* <Link
-              href="/components"
-              className="py-5 px-3 text-gray-700 hover:text-gray-900"
-            >
-              Components
-            </Link>
-            <Link
-              href="/contexts"
-              className="py-5 px-3 text-gray-700 hover:text-gray-900"
-            >
-              Contexts
-            </Link>
-            <Link
-              href="/utils"
-              className="py-5 px-3 text-gray-700 hover:text-gray-900"
-            >
-              Utility
-            </Link> */}
           <Flex>
-            <NetworkSwitcher />
+            <w3m-network-button />
           </Flex>
           <Flex alignItems="center">
-            <ConnectButton />
+            <w3m-button balance="hide" size="md" />
           </Flex>
         </Flex>
       </Flex>
