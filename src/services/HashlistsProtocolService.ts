@@ -110,6 +110,8 @@ export const getAssetBasicInfo = async (
   // fetch metadata details
   try {
     let LSP4TokenType: number, name: string, symbol: string, metadata: any; // todo any
+    console.log('assetAddress', assetAddress);
+    console.log('provider', provider);
     const lspAsset = new ERC725(
       lsp4Schema as ERC725JSONSchema[],
       assetAddress,
@@ -119,12 +121,14 @@ export const getAssetBasicInfo = async (
         gas: 20_000_000,
       }
     );
+    console.log('fetching metadata');
     const assetFetchedData = await lspAsset.fetchData([
       'LSP4TokenType',
       'LSP4TokenName',
       'LSP4TokenSymbol',
       'LSP4Metadata',
     ]);
+    console.log('assetFetchedData', assetFetchedData);
     LSP4TokenType = Number(assetFetchedData[0].value);
     name = String(assetFetchedData[1].value);
     symbol = String(assetFetchedData[2].value);
