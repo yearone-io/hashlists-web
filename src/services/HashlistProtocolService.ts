@@ -1,7 +1,8 @@
-import { ERC725 } from '@erc725/erc725.js';
+import { ERC725, ERC725JSONSchema } from '@erc725/erc725.js';
 import LSP4DigitalAsset from '@erc725/erc725.js/schemas/LSP4DigitalAsset.json';
-import { ethers } from 'ethers';
 import HashlistProtocolCollection from '../abis/HashlistProtocolCollection.json';
+import {  BigNumberish, ethers } from 'ethers';
+import lsp4Schema from '@erc725/erc725.js/schemas/LSP4DigitalAsset.json';
 
 const tempLsp8CollectionMetadataCID =
   'ipfs://QmcwYFhGP7KBo1a4EvbBxuvDf3jQ2bw1dfMEovATRJZetX';
@@ -91,4 +92,52 @@ export const createNewCuratedList = async (
     return curatedListAddress;
   }
   return null;
+};
+
+
+export type CuratedListData = {
+  readonly address: string;
+  readonly name?: string;
+  readonly symbol?: string;
+  readonly tokenId?: string;
+  metadata?: Record<string, any>;
+  image?: string;
+};
+
+export const getAssetBasicInfo = async (
+  provider:  ethers.BrowserProvider,
+  assetAddress: string): Promise<any> => { // todo any
+  
+
+  let LSP4TokenType: number, name: string, symbol: string, metadata: any;
+  // fetch metadata details
+  try {
+    const lspAsset = new ERC725(
+      lsp4Schema as ERC725JSONSchema[],
+      assetAddress,
+      provider,
+      {
+        ipfsGateway: 'https://api.universalprofile.cloud/ipfs',
+        gas: 20_000_000,
+      }
+    );
+    const assetFetchedData = await lspAsset.fetchData([
+      'LSP4TokenType',
+      'LSP4TokenName',
+      'LSP4TokenSymbol',
+      'LSP4Metadata',
+    ]);
+    LSP4TokenType = Number(assetFetchedData[0].value);
+    name = String(assetFetchedData[1].value);
+    symbol = String(assetFetchedData[2].value);
+    metadata = assetFetchedData[3].value;
+    return {
+      name: name,
+      symbol: symbol,
+      address: assetAddress,
+      metadata,
+    };
+  } catch (error) {
+    console.error('error getting metadata', error);
+  }
 };

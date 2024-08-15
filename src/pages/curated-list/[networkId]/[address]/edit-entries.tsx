@@ -5,6 +5,7 @@ import { validNetworkIds } from '@/pages/utils';
 import Error from 'next/error';
 import { BrowserProvider, Eip1193Provider } from 'ethers';
 import { useWeb3ModalProvider } from '@web3modal/ethers/react';
+import { getAssetBasicInfo } from '@/services/HashlistProtocolService';
 
 const EditCuratedList: React.FC = () => {
   const { walletProvider } = useWeb3ModalProvider();
@@ -14,9 +15,20 @@ const EditCuratedList: React.FC = () => {
   const urlNetworkId = parseInt(networkId as string);
   const toast = useToast();
 
+  // todo:
+  // validate url network id is supported
+  // validate url network id is the same as the connected wallet
+  // validate the connected wallet is the owner for the curated list
+  
+
   useEffect(() => {
     const fetchCuratedList = async () => {
       if (provider && urlNetworkId && curatedList) {
+        const curatedListData = await getAssetBasicInfo(
+          provider,
+          curatedList as string
+        );
+        console.log('curatedListData', curatedListData);
       }
     };
 
