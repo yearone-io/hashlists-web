@@ -44,10 +44,9 @@ const CreateForm: React.FC = () => {
   });
 
   const handleCreateCollection = async (data: CreateFormData) => {
-    console.log('walletInfo', walletInfo);
-    console.log('walletProvider', walletProvider);
+    let curatedListAddress = null;
     if (!isConnected) throw Error('User disconnected');
-    let iconIpfsHash;
+    let  iconIpfsHash;
     if (data.icon) {
       iconIpfsHash = await pinFileToIPFS(data.title, data.icon);
       data.iconIpfsHash = iconIpfsHash;
@@ -64,32 +63,45 @@ const CreateForm: React.FC = () => {
         return;
       }
 
-      const curatedList = await createNewCuratedList(
+      // attempt list creation; if successful register resulting address to user
+      curatedListAddress = await createNewCuratedList(
         provider,
         currentNetwork.hashlistsProtocolAddress,
         data.title,
         data.ticker
-      );
-      if (curatedList) {
-        toast({
-          title: 'Curated List created',
-          description: '💪💪💪💪💪💪💪💪💪💪💪💪',
-          status: 'success',
-          duration: 5000,
-          isClosable: true,
-        });
-      } else {
+      ).then((curatedListAddress) => {
+        if (curatedListAddress) {
+          toast({
+            title: 'Creation successful',
+            description: 'Your curated list has been created.',
+            status: 'success',
+            duration: 5000,
+            isClosable: true,
+          });
+          return curatedListAddress;
+        } else {
+          throw Error('Error creating curated list');
+        }
+      }).then((curatedListAddress) => {
+        // register curated list address to user
+        if (walletProvider) {
+          console.log("walletProvider", walletProvider)
+        }
+        return curatedListAddress;
+      }).catch((error) => {
+        console.error('Error: ', error);
         toast({
           title: 'Error',
-          description: 'Something went wrong. Please try again.',
+          description: `Error:  ${error}`,
           status: 'error',
           duration: 5000,
           isClosable: true,
         });
-      }
+        return null;
+      });
     }
 
-    if (activeStep < steps.length - 1) {
+    if (curatedListAddress && activeStep < steps.length - 1) {
       setActiveStep((prev) => prev + 1);
     }
   };

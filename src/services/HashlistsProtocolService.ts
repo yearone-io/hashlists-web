@@ -43,7 +43,7 @@ export const createNewCuratedList = async (
   hashlistsContractAddress: string,
   name: string,
   symbol: string
-) => {
+): Promise<string | null> => {
   const signer = await provider?.getSigner();
   const hashlistsContract = new ethers.Contract(
     hashlistsContractAddress,
@@ -52,7 +52,6 @@ export const createNewCuratedList = async (
   );
   const lsp8CollectionMetadataCID = tempLsp8CollectionMetadataCID;
   const erc725 = new ERC725(LSP4DigitalAsset, '', '', {});
-  console.log('✨ Minting new NFT...');
   const curatedListEncodeMetadata = erc725.encodeData([
     {
       keyName: 'LSP4Metadata',
@@ -62,7 +61,7 @@ export const createNewCuratedList = async (
       },
     },
   ]);
-
+  console.log('✨ Minting new NFT...');
   const tx = await hashlistsContract.mint(
     name,
     symbol,
@@ -85,7 +84,6 @@ export const createNewCuratedList = async (
     console.log(
       '🎉 CuratedListCreated event found in the transaction receipt.'
     );
-
     const curatedListAddress = curatedListCreatedEvent.args[0];
     console.log('🪙 Curated List Collection deployed to:', curatedListAddress);
     return curatedListAddress;

@@ -12,7 +12,6 @@ import {
   Textarea,
   HStack,
   VStack,
-  Image,
   useToast,
   Flex,
 } from '@chakra-ui/react';
