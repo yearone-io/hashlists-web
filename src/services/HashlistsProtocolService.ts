@@ -107,11 +107,9 @@ export const getAssetBasicInfo = async (
   provider: ethers.BrowserProvider,
   assetAddress: string
 ): Promise<any> => {
-  // todo any
-
-  let LSP4TokenType: number, name: string, symbol: string, metadata: any;
   // fetch metadata details
   try {
+    let LSP4TokenType: number, name: string, symbol: string, metadata: any; // todo any
     const lspAsset = new ERC725(
       lsp4Schema as ERC725JSONSchema[],
       assetAddress,
