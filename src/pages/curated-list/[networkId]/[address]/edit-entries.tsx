@@ -19,7 +19,6 @@ const EditCuratedList: React.FC = () => {
   // validate url network id is supported
   // validate url network id is the same as the connected wallet
   // validate the connected wallet is the owner for the curated list
-  
 
   useEffect(() => {
     const fetchCuratedList = async () => {

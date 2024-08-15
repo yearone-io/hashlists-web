@@ -673,7 +673,7 @@
       },
       {
         "internalType": "bytes",
-        "name": "lsp4MetadataURIOfLSP8_",
+        "name": "lsp4MetadataURIOfLSP8",
         "type": "bytes"
       }
     ],

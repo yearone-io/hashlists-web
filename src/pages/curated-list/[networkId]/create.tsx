@@ -11,7 +11,7 @@ import {
 } from '@web3modal/ethers/react';
 import FormStepper from '@/components/FormStepper';
 import SignInBox from '@/components/SignInBox';
-import { createNewCuratedList } from '@/services/HashlistProtocolService';
+import { createNewCuratedList } from '@/services/HashlistsProtocolService';
 import supportedNetworks from '@/consts/SupportedNetworks.json';
 import { validNetworkIds } from '@/pages/utils';
 import Error from 'next/error';
@@ -70,7 +70,7 @@ const CreateForm: React.FC = () => {
 
       const curatedList = await createNewCuratedList(
         provider,
-        currentNetwork.hashlistProtocolAddress,
+        currentNetwork.hashlistsProtocolAddress,
         data.title,
         data.ticker
       );

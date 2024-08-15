@@ -1,8 +1,8 @@
 import { ERC725, ERC725JSONSchema } from '@erc725/erc725.js';
 import LSP4DigitalAsset from '@erc725/erc725.js/schemas/LSP4DigitalAsset.json';
-import HashlistProtocolCollection from '../abis/HashlistProtocolCollection.json';
-import {  BigNumberish, ethers } from 'ethers';
 import lsp4Schema from '@erc725/erc725.js/schemas/LSP4DigitalAsset.json';
+import { ethers } from 'ethers';
+import HashlistsProtocolCollection from '../abis/HashlistsProtocolCollection.json';
 
 const tempLsp8CollectionMetadataCID =
   'ipfs://QmcwYFhGP7KBo1a4EvbBxuvDf3jQ2bw1dfMEovATRJZetX';
@@ -41,14 +41,14 @@ function createMetadata(name: string) {
  */
 export const createNewCuratedList = async (
   provider: ethers.BrowserProvider,
-  hashlistContractAddress: string,
+  hashlistsContractAddress: string,
   name: string,
   symbol: string
 ) => {
   const signer = await provider?.getSigner();
-  const hashlistContract = new ethers.Contract(
-    hashlistContractAddress,
-    HashlistProtocolCollection,
+  const hashlistsContract = new ethers.Contract(
+    hashlistsContractAddress,
+    HashlistsProtocolCollection,
     signer
   );
   const lsp8CollectionMetadataCID = tempLsp8CollectionMetadataCID;
@@ -64,7 +64,7 @@ export const createNewCuratedList = async (
     },
   ]);
 
-  const tx = await hashlistContract.mint(
+  const tx = await hashlistsContract.mint(
     name,
     symbol,
     signer,
@@ -72,7 +72,7 @@ export const createNewCuratedList = async (
   );
   const receipt = await tx.wait();
 
-  const iface = new ethers.Interface(HashlistProtocolCollection);
+  const iface = new ethers.Interface(HashlistsProtocolCollection);
   const curatedListCreatedEvent = receipt.logs.find((log: any) => {
     try {
       const parsedLog = iface.parseLog(log);
@@ -94,7 +94,6 @@ export const createNewCuratedList = async (
   return null;
 };
 
-
 export type CuratedListData = {
   readonly address: string;
   readonly name?: string;
@@ -105,9 +104,10 @@ export type CuratedListData = {
 };
 
 export const getAssetBasicInfo = async (
-  provider:  ethers.BrowserProvider,
-  assetAddress: string): Promise<any> => { // todo any
-  
+  provider: ethers.BrowserProvider,
+  assetAddress: string
+): Promise<any> => {
+  // todo any
 
   let LSP4TokenType: number, name: string, symbol: string, metadata: any;
   // fetch metadata details

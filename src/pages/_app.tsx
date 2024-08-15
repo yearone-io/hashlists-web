@@ -11,7 +11,7 @@ import NavBar from '@/components/NavBar';
  *
  * @param { Component, pageProps } - Current page and its properties.
  */
-function HashlistApp({ Component, pageProps }: AppProps) {
+function HashlistsApp({ Component, pageProps }: AppProps) {
   return (
     <RootLayout>
       <NavBar />
@@ -20,4 +20,4 @@ function HashlistApp({ Component, pageProps }: AppProps) {
   );
 }
 
-export default HashlistApp;
+export default HashlistsApp;
