@@ -6,7 +6,7 @@
   --foreground-rgb: 0, 0, 0;
   --background-start-rgb: 214, 219, 220;
   --background-end-rgb: 255, 255, 255;
-  --hashlist-grey: #053241;
+  --hashlists-grey: #053241;
 }
 
 html,
@@ -46,16 +46,16 @@ body {
 }
 
 .bg-lukso-pink {
-  background-color: var(--hashlist-grey);
+  background-color: var(--hashlists-grey);
 }
 
 .bg-lukso-pink:hover {
-  background-color: var(--hashlist-grey);
+  background-color: var(--hashlists-grey);
 }
 
 select:focus {
-  border-color: var(--hashlist-grey);
+  border-color: var(--hashlists-grey);
   outline: 1px solid transparent;
   outline-offset: 1px;
-  box-shadow: 0 0 0 1px var(--hashlist-grey);
+  box-shadow: 0 0 0 1px var(--hashlists-grey);
 }
