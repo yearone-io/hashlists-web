@@ -6,6 +6,7 @@ export interface CreateFormData {
   urls: string[] | null;
   description: string;
   icon: File | null;
+  iconIpfsHash: string | null;
   image: File | null;
   by: string; // Creator address
 }
