@@ -38,6 +38,8 @@ const CreateForm: React.FC = () => {
     urls: null,
     description: '',
     icon: null,
+    iconWidth: null,
+    iconHeight: null,
     iconIpfsHash: null,
     image: null,
     by: !!address ? address : '',
@@ -67,8 +69,7 @@ const CreateForm: React.FC = () => {
       const curatedList = await createNewCuratedList(
         provider,
         currentNetwork.hashlistProtocolAddress,
-        data.title,
-        data.ticker
+        data
       );
       if (curatedList) {
         toast({
