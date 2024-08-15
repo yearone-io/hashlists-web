@@ -16,6 +16,7 @@ import supportedNetworks from '@/consts/SupportedNetworks.json';
 import { validNetworkIds } from '@/pages/utils';
 import Error from 'next/error';
 import { BrowserProvider, Eip1193Provider } from 'ethers';
+import { pinFileToIPFS } from '@/utils/ipfs';
 
 const steps = [
   { title: 'Set list details', complete: false },
@@ -37,6 +38,7 @@ const CreateForm: React.FC = () => {
     urls: null,
     description: '',
     icon: null,
+    iconIpfsHash: null,
     image: null,
     by: !!address ? address : '',
   });
@@ -49,6 +51,11 @@ const CreateForm: React.FC = () => {
     console.log('walletInfo', walletInfo);
     console.log('walletProvider', walletProvider);
     if (!isConnected) alert('User disconnected');
+    let iconIpfsHash;
+    if (data.icon) {
+      iconIpfsHash = await pinFileToIPFS(data.title, data.icon);
+      data.iconIpfsHash = iconIpfsHash;
+    }
     setCollectionData(data);
     const provider = new BrowserProvider(walletProvider as Eip1193Provider);
 
