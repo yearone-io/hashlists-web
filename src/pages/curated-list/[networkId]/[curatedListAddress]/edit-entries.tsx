@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
-import { Box, Flex, useToast } from '@chakra-ui/react';
-import { validNetworkIds } from '@/pages/utils';
+import { Box, Flex, Heading, useToast } from '@chakra-ui/react';
+import { creationSteps, validNetworkIds } from '@/pages/utils';
 import Error from 'next/error';
 import { BrowserProvider, Eip1193Provider } from 'ethers';
 import { useWeb3ModalProvider } from '@web3modal/ethers/react';
@@ -9,6 +9,10 @@ import {
   getAssetBasicInfo,
   ILSP8Asset,
 } from '@/services/HashlistsProtocolService';
+import FormStepper from '@/components/FormStepper';
+import CuratedListCard from '@/components/CuratedListCard';
+
+// todo validate creator
 
 const EditCuratedList: React.FC = () => {
   const router = useRouter();
@@ -24,7 +28,6 @@ const EditCuratedList: React.FC = () => {
       setIsLoadingCuratedList(true);
       if (urlNetworkId && curatedListAddress) {
         try {
-          console.log('fetchCuratedList 2');
           const curatedListData = await getAssetBasicInfo(
             urlNetworkId,
             curatedListAddress as string
@@ -53,14 +56,7 @@ const EditCuratedList: React.FC = () => {
     if (isLoadingCuratedList) {
       return <Box>Loading...</Box>;
     } else if (asset) {
-      return (
-        <Box>
-          {asset.name}
-          {asset.symbol}
-          {asset.address}
-          {asset.metadata.description}
-        </Box>
-      );
+      return <CuratedListCard asset={asset} />;
     } else {
       return <Box>Curated list not found</Box>;
     }
@@ -80,6 +76,17 @@ const EditCuratedList: React.FC = () => {
       flexWrap={'wrap'}
       gap={16}
     >
+      <Flex flexDir={'column'} w={'100%'} maxWidth="230px" gap={3}>
+        <Heading
+          size={'md'}
+          fontWeight={600}
+          fontFamily={'Tomorrow'}
+          color={'#053241'}
+        >
+          Curate a hashlist
+        </Heading>
+        <FormStepper steps={creationSteps} activeStep={1} />
+      </Flex>
       {renderCuratedList()}
     </Flex>
   );

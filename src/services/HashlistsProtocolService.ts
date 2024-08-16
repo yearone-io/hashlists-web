@@ -5,7 +5,8 @@ import { ethers } from 'ethers';
 import HashlistsProtocolCollection from '../abis/HashlistsProtocolCollection.json';
 import { CreateFormData } from '@/types/create';
 import { pintJsonToIpfs } from '@/utils/ipfs';
-import supportedNetworks from '@/consts/SupportedNetworks.json';
+import { getNetwork } from '@/pages/utils';
+import { ILSP8Asset, ILSP8Metadata } from '@/types/lsp8Data';
 
 async function createMetadata(erc725: ERC725, data: CreateFormData) {
   const icons = [];
@@ -113,41 +114,13 @@ export type CuratedListData = {
   image?: string;
 };
 
-export interface ILSP8Metadata {
-  name: string;
-  description: string;
-  links: { title: string; url: string }[];
-  icons: { width: number; height: number; url: string }[];
-  images: {
-    width: number;
-    height: number;
-    url: string;
-    verification: { method: string; data: string };
-  }[];
-  assets: any[];
-  attributes: any[];
-}
-
-export interface ILSP8Asset {
-  name: string;
-  symbol: string;
-  address: string;
-  metadata: ILSP8Metadata;
-}
 // todo do we need to check if interface is supported?
 export const getAssetBasicInfo = async (
   chainId: number,
   assetAddress: string
 ): Promise<any> => {
-  // fetch metadata details
   try {
-    // find rpcUrl from supportedNetworks with chainId
-    const network = supportedNetworks.find(
-      (network) => network.chainId === chainId.toString()
-    );
-    if (!network) {
-      throw new Error('Network not supported');
-    }
+    const network = getNetwork(chainId);
     const rpcUrl = network.rpcUrl;
     const ipfsUrl = network.ipfsGateway;
     let LSP4TokenType: number, name: string, symbol: string, metadata: any; // todo any
@@ -172,7 +145,7 @@ export const getAssetBasicInfo = async (
       name: name,
       symbol: symbol,
       address: assetAddress,
-      metadata,
+      metadata: metadata.LSP4Metadata,
     } as ILSP8Asset;
   } catch (error) {
     console.error('error getting metadata', error);

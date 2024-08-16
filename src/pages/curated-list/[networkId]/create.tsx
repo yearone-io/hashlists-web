@@ -13,18 +13,10 @@ import FormStepper from '@/components/FormStepper';
 import SignInBox from '@/components/SignInBox';
 import { createNewCuratedList } from '@/services/HashlistsProtocolService';
 import supportedNetworks from '@/consts/SupportedNetworks.json';
-import { validNetworkIds } from '@/pages/utils';
+import { creationSteps, validNetworkIds } from '@/pages/utils';
 import Error from 'next/error';
 import { BrowserProvider, Eip1193Provider } from 'ethers';
 import { pinFileToIPFS } from '@/utils/ipfs';
-
-const steps = [
-  { title: 'Set list details', complete: false },
-  {
-    title: 'Add list items',
-    complete: false,
-  },
-];
 
 const CreateForm: React.FC = () => {
   // initiate toast
@@ -130,7 +122,7 @@ const CreateForm: React.FC = () => {
         >
           Curate a hashlist
         </Heading>
-        <FormStepper steps={steps} activeStep={0} />
+        <FormStepper steps={creationSteps} activeStep={0} />
       </Flex>
       <Box flex="1" w={'100%'} maxWidth="800px">
         <CreateLSP8Collection
