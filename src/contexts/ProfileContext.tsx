@@ -109,7 +109,11 @@ export function ProfileProvider({
   useEffect(() => {
     const fetchProfileData = async () => {
       console.log('Fetching profile data...');
-      if (!address || !chainId || !walletProvider.isUniversalProfileExtension) {
+      if (
+        !address ||
+        !chainId ||
+        (walletProvider && !walletProvider.isUniversalProfileExtension)
+      ) {
         setProfile(null);
         return;
       }
