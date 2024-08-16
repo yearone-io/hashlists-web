@@ -49,7 +49,7 @@ export const createNewCuratedList = async (
   provider: ethers.BrowserProvider,
   hashlistsContractAddress: string,
   data: CreateFormData
-) => {
+): Promise<string | null> => {
   const signer = await provider?.getSigner();
   const hashlistsContract = new ethers.Contract(
     hashlistsContractAddress,
@@ -71,7 +71,6 @@ export const createNewCuratedList = async (
       },
     },
   ]);
-
   const tx = await hashlistsContract.mint(
     data.title,
     data.ticker,
@@ -94,7 +93,6 @@ export const createNewCuratedList = async (
     console.log(
       '🎉 CuratedListCreated event found in the transaction receipt.'
     );
-
     const curatedListAddress = curatedListCreatedEvent.args[0];
     console.log('🪙 Curated List Collection deployed to:', curatedListAddress);
     return curatedListAddress;

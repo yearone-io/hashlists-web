@@ -5,6 +5,7 @@ import Footer from '@/components/Footer';
 import { AppKit } from '@/contexts/web3modal';
 import { ChakraProvider } from '@chakra-ui/react';
 import theme from './theme';
+import { ProfileProvider } from '@/contexts/ProfileContext';
 
 export default function RootLayout({
   children,
@@ -20,16 +21,18 @@ export default function RootLayout({
       </Head>
       <AppKit>
         <ChakraProvider theme={theme}>
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'column',
-              minHeight: '100vh',
-            }}
-          >
-            <div style={{ flex: 1 }}>{children}</div>
-            <Footer />
-          </div>
+          <ProfileProvider>
+            <div
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                minHeight: '100vh',
+              }}
+            >
+              <div style={{ flex: 1 }}>{children}</div>
+              <Footer />
+            </div>
+          </ProfileProvider>
         </ChakraProvider>
       </AppKit>
     </div>

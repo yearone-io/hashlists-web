@@ -2,7 +2,6 @@
 import React, { useState } from 'react';
 import { BrowserProvider, Eip1193Provider, ethers } from 'ethers';
 import {
-  useWalletInfo,
   useWeb3ModalAccount,
   useWeb3ModalProvider,
 } from '@web3modal/ethers/react';
@@ -14,6 +13,8 @@ import SignInBox from '@/components/SignInBox';
 import { createNewCuratedList } from '@/services/HashlistsProtocolService';
 import supportedNetworks from '@/consts/SupportedNetworks.json';
 import { pinFileToIPFS } from '@/utils/ipfs';
+import { useProfile } from '@/contexts/ProfileContext';
+import { registerAssets } from '@/services/AssetRegistrationService';
 
 const steps = [
   { title: 'Set list details', complete: false },
@@ -25,10 +26,10 @@ const steps = [
 
 const CreateForm: React.FC = () => {
   // initiate toast
-  const toast = useToast();
+  const toast = useToast({ position: 'bottom-left' });
   const { address, chainId, isConnected } = useWeb3ModalAccount();
-  const { walletInfo } = useWalletInfo();
   const { walletProvider } = useWeb3ModalProvider();
+  const { issuedAssets, setIssuedAssets } = useProfile();
   const [activeStep, setActiveStep] = useState(0);
   const [collectionData, setCollectionData] = useState<CreateFormData>({
     title: '',
@@ -46,8 +47,7 @@ const CreateForm: React.FC = () => {
   });
 
   const handleCreateCollection = async (data: CreateFormData) => {
-    console.log('walletInfo', walletInfo);
-    console.log('walletProvider', walletProvider);
+    let curatedListAddress = null;
     if (!isConnected) throw Error('User disconnected');
     let iconIpfsHash;
     if (data.icon) {
@@ -66,31 +66,66 @@ const CreateForm: React.FC = () => {
         return;
       }
 
-      const curatedList = await createNewCuratedList(
+      // attempt list creation; if successful register resulting address to user
+      const creatorAddress = address;
+      curatedListAddress = await createNewCuratedList(
         provider,
         currentNetwork.hashlistsProtocolAddress,
         data
-      );
-      if (curatedList) {
-        toast({
-          title: 'Curated List created',
-          description: '💪💪💪💪💪💪💪💪💪💪💪💪',
-          status: 'success',
-          duration: 5000,
-          isClosable: true,
+      )
+        .then((curatedListAddress) => {
+          if (curatedListAddress) {
+            toast({
+              title: 'Success',
+              description: 'List created!',
+              status: 'success',
+              duration: 5000,
+              isClosable: true,
+            });
+            return curatedListAddress;
+          } else {
+            throw Error('Error creating curated list');
+          }
+        })
+        .then(async (curatedListAddress) => {
+          console.log('Registering assets...', curatedListAddress);
+          if (
+            walletProvider &&
+            // @ts-ignore
+            walletProvider.isUniversalProfileExtension &&
+            creatorAddress === address
+          ) {
+            const currentNetwork = supportedNetworks.find(
+              (net) => Number(net.chainId) === chainId
+            );
+            await registerAssets(provider, currentNetwork, issuedAssets, [
+              curatedListAddress,
+            ]);
+            toast({
+              title: 'Success',
+              description: `Verified your UP as the curator!`,
+              status: 'success',
+              duration: 5000,
+              isClosable: true,
+            });
+            setIssuedAssets([...issuedAssets, curatedListAddress]);
+          }
+          return curatedListAddress;
+        })
+        .catch((error) => {
+          console.error('Error: ', error);
+          toast({
+            title: 'Error',
+            description: `Error:  ${error}`,
+            status: 'error',
+            duration: 5000,
+            isClosable: true,
+          });
+          return null;
         });
-      } else {
-        toast({
-          title: 'Error',
-          description: 'Something went wrong. Please try again.',
-          status: 'error',
-          duration: 5000,
-          isClosable: true,
-        });
-      }
     }
 
-    if (activeStep < steps.length - 1) {
+    if (curatedListAddress && activeStep < steps.length - 1) {
       setActiveStep((prev) => prev + 1);
     }
   };

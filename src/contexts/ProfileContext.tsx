@@ -5,7 +5,10 @@ import React, {
   useEffect,
   useMemo,
 } from 'react';
-
+import {
+  useWeb3ModalAccount,
+  useWeb3ModalProvider,
+} from '@web3modal/ethers/react';
 import lsp3ProfileSchema from '@erc725/erc725.js/schemas/LSP3ProfileMetadata.json' assert { type: 'json' };
 import { ERC725, ERC725JSONSchema } from '@erc725/erc725.js';
 
@@ -36,12 +39,14 @@ interface Image {
 interface ProfileContextType {
   profile: Profile | null;
   setProfile: React.Dispatch<React.SetStateAction<Profile | null>>;
+  setIssuedAssets: React.Dispatch<React.SetStateAction<string[]>>;
   issuedAssets: string[];
 }
 
 const initialProfileContextValue: ProfileContextType = {
   profile: null,
   setProfile: () => {},
+  setIssuedAssets: () => {},
   issuedAssets: [],
 };
 
@@ -69,8 +74,8 @@ export function ProfileProvider({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   // State for the Profile provider
-  //const { account } = useEthereum();
-  const account = '';
+  const { address, chainId } = useWeb3ModalAccount();
+  const { walletProvider } = useWeb3ModalProvider();
   const [profile, setProfile] = useState<Profile | null>(null);
   const [issuedAssets, setIssuedAssets] = useState<string[]>([]);
 
@@ -82,47 +87,54 @@ export function ProfileProvider({
     };
 
     const storedProfile = loadProfileFromLocalStorage();
-    if (storedProfile && storedProfile.account === account) {
+    if (storedProfile && storedProfile.account === address) {
       setProfile(storedProfile.data);
     } else {
       // Reset profile if account has changed
       setProfile(null);
     }
-  }, [account]);
+  }, [address]);
 
   // Save profile to local storage whenever it changes
   useEffect(() => {
     if (profile) {
       localStorage.setItem(
         'profileData',
-        JSON.stringify({ account, data: profile })
+        JSON.stringify({ address, data: profile })
       );
     }
-  }, [profile, account]);
+  }, [profile, address]);
 
   // Fetch and update profile data from blockchain
-  /*
   useEffect(() => {
     const fetchProfileData = async () => {
-      if (!account || !network) {
+      console.log('Fetching profile data...');
+      if (
+        !address ||
+        !chainId ||
+        // @ts-ignore
+        (walletProvider && !walletProvider.isUniversalProfileExtension)
+      ) {
         setProfile(null);
         return;
       }
 
       // Get the current network properties from the list of supported networks
       const currentNetwork = supportedNetworks.find(
-        (net) => net.name === network
+        (net) => Number(net.chainId) === chainId
       );
 
-      if (!currentNetwork) {
+      if (!currentNetwork || currentNetwork.hasUPSupport === false) {
         setProfile(null);
         return;
       }
 
+      console.log('Fetching profile data...');
+
       // Instanciate the LSP3-based smart contract
       const erc725js = new ERC725(
         lsp3ProfileSchema as ERC725JSONSchema[],
-        account,
+        address,
         currentNetwork.rpcUrl,
         { ipfsGateway: currentNetwork.ipfsGateway }
       );
@@ -153,9 +165,7 @@ export function ProfileProvider({
     };
 
     fetchProfileData();
-    
-  }, [account, network]);
-  */
+  }, [address, chainId, walletProvider]);
 
   /*
    * Accessible context properties
@@ -165,9 +175,10 @@ export function ProfileProvider({
     () => ({
       profile,
       setProfile,
+      setIssuedAssets,
       issuedAssets,
     }),
-    [profile, setProfile, issuedAssets]
+    [profile, setProfile, setIssuedAssets, issuedAssets]
   );
 
   return (
