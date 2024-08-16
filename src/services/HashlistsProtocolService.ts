@@ -5,6 +5,7 @@ import { ethers } from 'ethers';
 import HashlistsProtocolCollection from '../abis/HashlistsProtocolCollection.json';
 import { CreateFormData } from '@/types/create';
 import { pintJsonToIpfs } from '@/utils/ipfs';
+import supportedNetworks from '@/consts/SupportedNetworks.json';
 
 async function createMetadata(erc725: ERC725, data: CreateFormData) {
   const icons = [];
@@ -114,31 +115,28 @@ export type CuratedListData = {
 
 // todo do we need to check if interface is supported?
 export const getAssetBasicInfo = async (
-  provider: ethers.BrowserProvider,
+  chainId: number,
   assetAddress: string
 ): Promise<any> => {
   // fetch metadata details
   try {
+    // find rpcUrl from supportedNetworks with chainId
+    const network = supportedNetworks.find(
+      (network) => network.chainId === chainId.toString()
+    )
+    if (!network) {
+      throw new Error('Network not supported');
+    }
+    const rpcUrl = network.rpcUrl;
+    const ipfsUrl = network.ipfsGateway;
     let LSP4TokenType: number, name: string, symbol: string, metadata: any; // todo any
-
-    console.log('assetAddress', assetAddress);
-    console.log('provider', provider);
-
-    // const erc725js = new ERC725(
-    //   lsp4Schema,
-    //   assetAddress, // address of the digital asset contract
-    //   'https://4201.rpc.thirdweb.com',
-    //   {
-    //     ipfsGateway: 'https://api.universalprofile.cloud/ipfs',
-    //   },
-    // );
 
     const lspAsset = new ERC725(
       lsp4Schema,
       assetAddress,
-      'https://4201.rpc.thirdweb.com',
+      rpcUrl,
       {
-        ipfsGateway: 'https://api.universalprofile.cloud/ipfs',
+        ipfsGateway: ipfsUrl,
         gas: 20_000_000,
       }
     );

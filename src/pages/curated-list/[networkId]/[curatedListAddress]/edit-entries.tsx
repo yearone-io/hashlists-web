@@ -8,40 +8,19 @@ import { useWeb3ModalProvider } from '@web3modal/ethers/react';
 import { getAssetBasicInfo } from '@/services/HashlistsProtocolService';
 
 const EditCuratedList: React.FC = () => {
-  const { walletProvider } = useWeb3ModalProvider();
-  const [provider, setProvider] = useState<BrowserProvider | null>(null);
   const router = useRouter();
   const { networkId, curatedListAddress } = router.query;
   const urlNetworkId = parseInt(networkId as string);
   const toast = useToast();
 
-  useEffect(() => {
-    if (walletProvider) {
-      try {
-        const newProvider = new BrowserProvider(
-          walletProvider as Eip1193Provider
-        );
-        setProvider(newProvider);
-      } catch (error) {
-        console.error('Error creating provider', error);
-        toast({
-          title: 'Error creating provider',
-          description: error.message,
-          status: 'error',
-          duration: 9000,
-          isClosable: true,
-        });
-      }
-    }
-  }, [walletProvider, toast]);
 
   useEffect(() => {
     const fetchCuratedList = async () => {
-      if (provider && urlNetworkId && curatedListAddress) {
+      if ( urlNetworkId && curatedListAddress) {
         try {
           console.log('fetchCuratedList 2');
           const curatedListData = await getAssetBasicInfo(
-            provider,
+            urlNetworkId,  
             curatedListAddress as string
           );
           console.log('curatedListData', curatedListData);
@@ -59,7 +38,7 @@ const EditCuratedList: React.FC = () => {
     };
 
     fetchCuratedList();
-  }, [provider, urlNetworkId, curatedListAddress, toast]);
+  }, [ urlNetworkId, curatedListAddress, toast]);
 
   if (urlNetworkId && !validNetworkIds.includes(urlNetworkId)) {
     return <Error statusCode={404} />;
