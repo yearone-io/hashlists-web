@@ -4,7 +4,6 @@ import { CreateFormData } from '@/types/create';
 import { Box, Heading, Flex, useToast } from '@chakra-ui/react';
 import CreateLSP8Collection from '../../../components/CreateLSP8Collection';
 import {
-  useWalletInfo,
   useWeb3ModalAccount,
   useWeb3ModalProvider,
 } from '@web3modal/ethers/react';
@@ -15,14 +14,16 @@ import supportedNetworks from '@/consts/SupportedNetworks.json';
 import Error from 'next/error';
 import { BrowserProvider, Eip1193Provider } from 'ethers';
 import { pinFileToIPFS } from '@/utils/ipfs';
-import { creationSteps, validNetworkIds } from '@/utils/utils';
+import { creationSteps, getNetwork, validNetworkIds } from '@/utils/utils';
+import { useProfile } from '@/contexts/ProfileContext';
+import { registerAssets } from '@/services/AssetRegistrationService';
 
 const CreateForm: React.FC = () => {
   // initiate toast
-  const toast = useToast();
+  const toast = useToast({ position: 'bottom-left' });
   const { address, chainId, isConnected } = useWeb3ModalAccount();
-  const { walletInfo } = useWalletInfo();
   const { walletProvider } = useWeb3ModalProvider();
+  const { issuedAssets, setIssuedAssets } = useProfile();
   const [collectionData, setCollectionData] = useState<CreateFormData>({
     title: '',
     ticker: '',
@@ -41,8 +42,7 @@ const CreateForm: React.FC = () => {
   const urlNetworkId = parseInt(networkId as string);
 
   const handleCreateCollection = async (data: CreateFormData) => {
-    console.log('walletInfo', walletInfo);
-    console.log('walletProvider', walletProvider);
+    let curatedListAddress = null;
     if (!isConnected) alert('User disconnected');
     let iconIpfsHash;
     if (data.icon) {
@@ -61,30 +61,60 @@ const CreateForm: React.FC = () => {
         return;
       }
 
-      const curatedList = await createNewCuratedList(
+      // attempt list creation; if successful register resulting address to user
+      const creatorAddress = address;
+      curatedListAddress = await createNewCuratedList(
         provider,
         currentNetwork.hashlistsProtocolAddress,
         data
-      );
-      if (curatedList) {
-        toast({
-          title: 'Curated List created',
-          description: '💪 Curated list successfully created!',
-          status: 'success',
-          duration: 5000,
-          isClosable: true,
+      )
+        .then((curatedListAddress) => {
+          if (curatedListAddress) {
+            toast({
+              title: 'Success',
+              description: 'List created!',
+              status: 'success',
+              duration: 5000,
+              isClosable: true,
+            });
+          } else {
+            throw Error('Error creating curated list');
+          }
+        })
+        .then(async (curatedListAddress) => {
+          console.log('Registering assets...', curatedListAddress);
+          if (
+            walletProvider &&
+            // @ts-ignore
+            walletProvider.isUniversalProfileExtension &&
+            creatorAddress === address
+          ) {
+            const currentNetwork = getNetwork(chainId);
+            await registerAssets(provider, currentNetwork, issuedAssets, [
+              curatedListAddress,
+            ]);
+            toast({
+              title: 'Success',
+              description: `Verified your UP as the curator!`,
+              status: 'success',
+              duration: 5000,
+              isClosable: true,
+            });
+            setIssuedAssets([...issuedAssets, curatedListAddress]);
+          }
+          router.push(`/curated-list/${chainId}/${curatedListAddress}/edit-entries`);
+        })
+        .catch((error) => {
+          console.error('Error: ', error);
+          toast({
+            title: 'Error',
+            description: `Error:  ${error}`,
+            status: 'error',
+            duration: 5000,
+            isClosable: true,
+          });
+          return null;
         });
-
-        router.push(`/curated-list/${chainId}/${curatedList}/edit-entries`);
-      } else {
-        toast({
-          title: 'Error',
-          description: 'Something went wrong. Please try again.',
-          status: 'error',
-          duration: 5000,
-          isClosable: true,
-        });
-      }
     }
   };
 
