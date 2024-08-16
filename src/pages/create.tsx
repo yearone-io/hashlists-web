@@ -91,6 +91,7 @@ const CreateForm: React.FC = () => {
           console.log('Registering assets...', curatedListAddress);
           if (
             walletProvider &&
+            // @ts-ignore
             walletProvider.isUniversalProfileExtension &&
             creatorAddress === address
           ) {

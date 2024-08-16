@@ -40,7 +40,7 @@ interface ProfileContextType {
   profile: Profile | null;
   setProfile: React.Dispatch<React.SetStateAction<Profile | null>>;
   setIssuedAssets: React.Dispatch<React.SetStateAction<string[]>>;
-  issuedAssets: string[] | null;
+  issuedAssets: string[];
 }
 
 const initialProfileContextValue: ProfileContextType = {
