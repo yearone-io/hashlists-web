@@ -113,6 +113,27 @@ export type CuratedListData = {
   image?: string;
 };
 
+export interface ILSP8Metadata {
+  name: string;
+  description: string;
+  links: { title: string; url: string }[];
+  icons: { width: number; height: number; url: string }[];
+  images: {
+    width: number;
+    height: number;
+    url: string;
+    verification: { method: string; data: string };
+  }[];
+  assets: any[];
+  attributes: any[];
+}
+
+export interface ILSP8Asset {
+  name: string;
+  symbol: string;
+  address: string;
+  metadata: ILSP8Metadata;
+}
 // todo do we need to check if interface is supported?
 export const getAssetBasicInfo = async (
   chainId: number,
@@ -123,7 +144,7 @@ export const getAssetBasicInfo = async (
     // find rpcUrl from supportedNetworks with chainId
     const network = supportedNetworks.find(
       (network) => network.chainId === chainId.toString()
-    )
+    );
     if (!network) {
       throw new Error('Network not supported');
     }
@@ -131,15 +152,10 @@ export const getAssetBasicInfo = async (
     const ipfsUrl = network.ipfsGateway;
     let LSP4TokenType: number, name: string, symbol: string, metadata: any; // todo any
 
-    const lspAsset = new ERC725(
-      lsp4Schema,
-      assetAddress,
-      rpcUrl,
-      {
-        ipfsGateway: ipfsUrl,
-        gas: 20_000_000,
-      }
-    );
+    const lspAsset = new ERC725(lsp4Schema, assetAddress, rpcUrl, {
+      ipfsGateway: ipfsUrl,
+      gas: 20_000_000,
+    });
     console.log('fetching metadata');
     const assetFetchedData = await lspAsset.fetchData([
       'LSP4TokenType',
@@ -151,13 +167,13 @@ export const getAssetBasicInfo = async (
     LSP4TokenType = Number(assetFetchedData[0].value);
     name = String(assetFetchedData[1].value);
     symbol = String(assetFetchedData[2].value);
-    metadata = assetFetchedData[3].value;
+    metadata = assetFetchedData[3].value as ILSP8Metadata;
     return {
       name: name,
       symbol: symbol,
       address: assetAddress,
       metadata,
-    };
+    } as ILSP8Asset;
   } catch (error) {
     console.error('error getting metadata', error);
   }

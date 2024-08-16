@@ -1,31 +1,40 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
-import { Flex, useToast } from '@chakra-ui/react';
+import { Box, Flex, useToast } from '@chakra-ui/react';
 import { validNetworkIds } from '@/pages/utils';
 import Error from 'next/error';
 import { BrowserProvider, Eip1193Provider } from 'ethers';
 import { useWeb3ModalProvider } from '@web3modal/ethers/react';
-import { getAssetBasicInfo } from '@/services/HashlistsProtocolService';
+import {
+  getAssetBasicInfo,
+  ILSP8Asset,
+} from '@/services/HashlistsProtocolService';
 
 const EditCuratedList: React.FC = () => {
   const router = useRouter();
   const { networkId, curatedListAddress } = router.query;
+  const [isLoadingCuratedList, setIsLoadingCuratedList] =
+    useState<boolean>(true);
+  const [asset, setAsset] = useState<ILSP8Asset | null>(null);
   const urlNetworkId = parseInt(networkId as string);
   const toast = useToast();
 
-
   useEffect(() => {
     const fetchCuratedList = async () => {
-      if ( urlNetworkId && curatedListAddress) {
+      setIsLoadingCuratedList(true);
+      if (urlNetworkId && curatedListAddress) {
         try {
           console.log('fetchCuratedList 2');
           const curatedListData = await getAssetBasicInfo(
-            urlNetworkId,  
+            urlNetworkId,
             curatedListAddress as string
           );
+          setAsset(curatedListData);
           console.log('curatedListData', curatedListData);
+          setIsLoadingCuratedList(false);
         } catch (error) {
           console.error('Error fetching curated list', error);
+          setIsLoadingCuratedList(false);
           toast({
             title: 'Error fetching curated list',
             description: error.message,
@@ -38,7 +47,24 @@ const EditCuratedList: React.FC = () => {
     };
 
     fetchCuratedList();
-  }, [ urlNetworkId, curatedListAddress, toast]);
+  }, [urlNetworkId, curatedListAddress, toast]);
+
+  const renderCuratedList = () => {
+    if (isLoadingCuratedList) {
+      return <Box>Loading...</Box>;
+    } else if (asset) {
+      return (
+        <Box>
+          {asset.name}
+          {asset.symbol}
+          {asset.address}
+          {asset.metadata.description}
+        </Box>
+      );
+    } else {
+      return <Box>Curated list not found</Box>;
+    }
+  };
 
   if (urlNetworkId && !validNetworkIds.includes(urlNetworkId)) {
     return <Error statusCode={404} />;
@@ -54,7 +80,7 @@ const EditCuratedList: React.FC = () => {
       flexWrap={'wrap'}
       gap={16}
     >
-      bla
+      {renderCuratedList()}
     </Flex>
   );
 };
