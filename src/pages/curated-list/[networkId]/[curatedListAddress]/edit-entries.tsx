@@ -7,6 +7,7 @@ import FormStepper from '@/components/FormStepper';
 import CuratedListCard from '@/components/CuratedListCard';
 import { ILSP8Asset } from '@/types/lsp8Data';
 import { creationSteps, validNetworkIds } from '@/utils/utils';
+import MetaTable from '@/components/MetaTable';
 
 // todo validate creator
 
@@ -86,6 +87,7 @@ const EditCuratedList: React.FC = () => {
         </Flex>
         {renderCuratedList()}
       </Flex>
+      <MetaTable />
     </Flex>
   );
 };
