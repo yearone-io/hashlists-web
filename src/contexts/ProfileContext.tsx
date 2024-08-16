@@ -39,8 +39,8 @@ interface Image {
 interface ProfileContextType {
   profile: Profile | null;
   setProfile: React.Dispatch<React.SetStateAction<Profile | null>>;
-  setIssuedAssets: React.Dispatch<React.SetStateAction<string[] | null>>;
-  issuedAssets: string[];
+  setIssuedAssets: React.Dispatch<React.SetStateAction<string[]>>;
+  issuedAssets: string[] | null;
 }
 
 const initialProfileContextValue: ProfileContextType = {
