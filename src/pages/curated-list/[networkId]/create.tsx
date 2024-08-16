@@ -10,13 +10,12 @@ import {
 import FormStepper from '@/components/FormStepper';
 import SignInBox from '@/components/SignInBox';
 import { createNewCuratedList } from '@/services/HashlistsProtocolService';
-import supportedNetworks from '@/consts/SupportedNetworks.json';
-import Error from 'next/error';
 import { BrowserProvider, Eip1193Provider } from 'ethers';
 import { pinFileToIPFS } from '@/utils/ipfs';
 import { creationSteps, getNetwork, validNetworkIds } from '@/utils/utils';
 import { useProfile } from '@/contexts/ProfileContext';
 import { registerAssets } from '@/services/AssetRegistrationService';
+import Error from 'next/error';
 
 const CreateForm: React.FC = () => {
   // initiate toast
@@ -41,80 +40,118 @@ const CreateForm: React.FC = () => {
   const { networkId } = router.query;
   const urlNetworkId = parseInt(networkId as string);
 
-  const handleCreateCollection = async (data: CreateFormData) => {
-    let curatedListAddress = null;
-    if (!isConnected) alert('User disconnected');
-    let iconIpfsHash;
-    if (data.icon) {
-      iconIpfsHash = await pinFileToIPFS(data.title, data.icon);
-      data.iconIpfsHash = iconIpfsHash;
-    }
-    setCollectionData(data);
-    const provider = new BrowserProvider(walletProvider as Eip1193Provider);
-
-    if (provider && chainId) {
-      const currentNetwork = supportedNetworks.find(
-        (net) => Number(net.chainId) === chainId
-      );
-      if (!currentNetwork) {
-        console.error('Network not supported: ', chainId);
-        return;
+  const setIpfsData = async (data: CreateFormData) => {
+    try {
+      let iconIpfsHash;
+      if (data.icon) {
+        iconIpfsHash = await pinFileToIPFS(data.title, data.icon);
+        data.iconIpfsHash = iconIpfsHash;
       }
+      setCollectionData(data);
+    } catch (error: any) {
+      console.error('Error pinning to IPFS', error);
+      toast({
+        title: 'Error',
+        description: `Error creating curated list`,
+        status: 'error',
+        duration: 5000,
+        isClosable: true,
+      });
+    }
+  };
 
-      // attempt list creation; if successful register resulting address to user
-      const creatorAddress = address;
-      curatedListAddress = await createNewCuratedList(
+  const createList = async (
+    provider: BrowserProvider,
+    chainId: number,
+    data: CreateFormData
+  ) => {
+    try {
+      const currentNetwork = getNetwork(chainId);
+      const curatedListAddress = await createNewCuratedList(
         provider,
         currentNetwork.hashlistsProtocolAddress,
         data
-      )
-        .then((curatedListAddress) => {
-          if (curatedListAddress) {
-            toast({
-              title: 'Success',
-              description: 'List created!',
-              status: 'success',
-              duration: 5000,
-              isClosable: true,
-            });
-          } else {
-            throw Error('Error creating curated list');
-          }
-        })
-        .then(async (curatedListAddress) => {
-          console.log('Registering assets...', curatedListAddress);
-          if (
-            walletProvider &&
-            // @ts-ignore
-            walletProvider.isUniversalProfileExtension &&
-            creatorAddress === address
-          ) {
-            const currentNetwork = getNetwork(chainId);
-            await registerAssets(provider, currentNetwork, issuedAssets, [
-              curatedListAddress,
-            ]);
-            toast({
-              title: 'Success',
-              description: `Verified your UP as the curator!`,
-              status: 'success',
-              duration: 5000,
-              isClosable: true,
-            });
-            setIssuedAssets([...issuedAssets, curatedListAddress]);
-          }
-          router.push(`/curated-list/${chainId}/${curatedListAddress}/edit-entries`);
-        })
-        .catch((error) => {
-          console.error('Error: ', error);
-          toast({
-            title: 'Error',
-            description: `Error:  ${error}`,
-            status: 'error',
-            duration: 5000,
-            isClosable: true,
-          });
-          return null;
+      );
+      toast({
+        title: 'Success',
+        description: `Curated List created, now registering assets...`,
+        status: 'success',
+        duration: 5000,
+        isClosable: true,
+      });
+      return curatedListAddress;
+    } catch (error: any) {
+      console.error('Error creating curated list', error);
+      toast({
+        title: 'Error',
+        description: `Error creating curated list`,
+        status: 'error',
+        duration: 5000,
+        isClosable: true,
+      });
+      return null;
+    }
+  };
+
+  const registerCuratedListAssets = async (
+    provider: BrowserProvider,
+    chainId: number,
+    curatedListAddress: string | null,
+    issuedAssets: string[],
+    creatorAddress: string
+  ) => {
+    try {
+      if (
+        curatedListAddress &&
+        walletProvider &&
+        // @ts-ignore
+        walletProvider.isUniversalProfileExtension &&
+        creatorAddress === address
+      ) {
+        const currentNetwork = getNetwork(chainId);
+        await registerAssets(provider, currentNetwork, issuedAssets, [
+          curatedListAddress,
+        ]);
+        toast({
+          title: 'Success',
+          description: `Verified your UP as the curator!`,
+          status: 'success',
+          duration: 5000,
+          isClosable: true,
         });
+        setIssuedAssets([...issuedAssets, curatedListAddress]);
+      }
+      router.push(
+        `/curated-list/${chainId}/${curatedListAddress}/edit-entries`
+      );
+    } catch (error: any) {
+      console.error('Error registering assets', error);
+      toast({
+        title: 'Error',
+        description: `Error registering assets`,
+        status: 'error',
+        duration: 5000,
+        isClosable: true,
+      });
+      return null;
+    }
+  };
+
+  const handleCreateCollection = async (data: CreateFormData) => {
+    if (!isConnected) alert('User disconnected');
+    const provider = new BrowserProvider(walletProvider as Eip1193Provider);
+    await setIpfsData(data);
+    if (provider && chainId) {
+      const curatedListAddress = await createList(provider, chainId, data);
+      const creatorAddress = address;
+      console.log('Registering assets...', curatedListAddress);
+      await registerCuratedListAssets(
+        provider,
+        chainId,
+        curatedListAddress,
+        issuedAssets,
+        creatorAddress as string
+      );
     }
   };
 
