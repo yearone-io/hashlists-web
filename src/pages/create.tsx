@@ -26,7 +26,7 @@ const steps = [
 
 const CreateForm: React.FC = () => {
   // initiate toast
-  const toast = useToast({ position: 'bottom-right' });
+  const toast = useToast({ position: 'bottom-left' });
   const { address, chainId, isConnected } = useWeb3ModalAccount();
   const { walletProvider } = useWeb3ModalProvider();
   const { issuedAssets, setIssuedAssets } = useProfile();
@@ -39,6 +39,8 @@ const CreateForm: React.FC = () => {
     urls: null,
     description: '',
     icon: null,
+    iconWidth: null,
+    iconHeight: null,
     iconIpfsHash: null,
     image: null,
     by: !!address ? address : '',
@@ -69,8 +71,7 @@ const CreateForm: React.FC = () => {
       curatedListAddress = await createNewCuratedList(
         provider,
         currentNetwork.hashlistsProtocolAddress,
-        data.title,
-        data.ticker
+        data
       )
         .then((curatedListAddress) => {
           if (curatedListAddress) {

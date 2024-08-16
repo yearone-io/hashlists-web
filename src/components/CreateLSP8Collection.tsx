@@ -76,8 +76,10 @@ const CreateLSP8Collection: React.FC<CreateLSP8CollectionProps> = ({
         <HStack alignItems={'start'}>
           <FormControl>
             <IconUpload
-              onFileChanged={(src) => {
-                setValue('icon', src);
+              onFileChanged={({ file, width, height }) => {
+                setValue('icon', file);
+                setValue('iconWidth', width);
+                setValue('iconHeight', height);
               }}
             />
           </FormControl>
