@@ -28,3 +28,22 @@ export const pinFileToIPFS = async (fileName: string, file: File) => {
     console.log(error);
   }
 };
+
+export const pintJsonToIpfs = async (data: string) => {
+  try {
+    const res = await axios.post(
+      'https://api.pinata.cloud/pinning/pinJSONToIPFS',
+      data,
+      {
+        headers: {
+          'Content-Type': 'application/json',
+          pinata_api_key: PINATA_API_KEY,
+          pinata_secret_api_key: PINATA_API_SECRET,
+        },
+      }
+    );
+    return res.data.IpfsHash;
+  } catch (error) {
+    console.log(error);
+  }
+};
