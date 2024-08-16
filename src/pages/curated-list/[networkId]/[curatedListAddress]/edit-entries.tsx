@@ -31,7 +31,7 @@ const EditCuratedList: React.FC = () => {
           setAsset(curatedListData);
           console.log('curatedListData', curatedListData);
           setIsLoadingCuratedList(false);
-        } catch (error) {
+        } catch (error: any) {
           console.error('Error fetching curated list', error);
           setIsLoadingCuratedList(false);
           toast({

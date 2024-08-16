@@ -1,16 +1,5 @@
 import React from 'react';
-import {
-  Box,
-  Flex,
-  Image,
-  Text,
-  Link,
-  Badge,
-  HStack,
-  Stack,
-  Icon,
-} from '@chakra-ui/react';
-import { ExternalLinkIcon } from '@chakra-ui/icons';
+import { Box, Image, Text, Link, Badge, HStack, Stack } from '@chakra-ui/react';
 import { getNetwork } from '@/pages/utils';
 import { ILSP8Asset } from '@/types/lsp8Data';
 import { formatAddress } from '@/utils/utils';
@@ -27,7 +16,7 @@ const CuratedListCard: React.FC<AssetCardProps> = ({ asset, chainId }) => {
   return (
     <Box
       border="1px"
-      borderColor="#053241"
+      borderColor="hashlists.grey"
       borderRadius="md"
       p={4}
       display="flex"
@@ -41,24 +30,18 @@ const CuratedListCard: React.FC<AssetCardProps> = ({ asset, chainId }) => {
         borderRadius="full"
         boxSize="60px"
         objectFit="cover"
-        border="1px solid #053241"
+        border="1px solid var(--chakra-colors-hashlists-grey)"
         mr={4}
       />
       <Stack spacing={2} flex={1}>
         <Text fontWeight="bold" fontSize="lg">
           {name}, ${asset.symbol}
         </Text>
-        <Text fontSize="sm" color="gray.600">
-          By: {formatAddress(asset.creators[0])}
-        </Text>
+        <Text fontSize="sm">By: {formatAddress(asset.creators[0])}</Text>
         <HStack spacing={2}>
           {links.map((link) => (
             <Link key={link.url} href={link.url} isExternal>
-              {link.title === 'X' ? (
-                <Icon as={ExternalLinkIcon} w={4} h={4} />
-              ) : (
-                link.title
-              )}
+              link.title
             </Link>
           ))}
         </HStack>

@@ -1,4 +1,3 @@
-// todo add creators?
 export interface ILSP8Metadata {
   name: string;
   description: string;

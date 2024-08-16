@@ -1,11 +1,26 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { VStack, Text, Button, Flex, Image } from '@chakra-ui/react';
 import Link from 'next/link';
+import { useRouter } from 'next/router';
+import { useWeb3ModalAccount } from '@web3modal/ethers/react';
 
 const LandingBox = () => {
+  const router = useRouter();
+  const [isCreationDisabled, setIsCreationDisabled] = useState(false);
+  const { chainId } = useWeb3ModalAccount();
+
+  useEffect(() => {
+    setIsCreationDisabled(chainId ? false : true);
+  }, [chainId]);
+
+  const handleClick = () => {
+    if (isCreationDisabled) return;
+    router.push(`/curated-list/${chainId}/create`);
+  };
+
   return (
     <Flex
-      height="calc(100vh - 200px)" // Adjust height to fit between navbar and footer
+      height="calc(100vh - 200px)"
       justifyContent="center"
       alignItems="center"
     >
@@ -42,18 +57,17 @@ const LandingBox = () => {
           through curation
         </Text>
         <Flex gap={6} mt="30px">
-          <Link href={`/curated-list/4201/create`}>
-            <Button
-              backgroundColor={'hashlists.yellow'}
-              color={'hashlists.grey'}
-              borderRadius="10px"
-              border="1px solid var(--chakra-colors-hashlists-grey)"
-              fontFamily={'Montserrat'}
-              fontWeight={500}
-            >
-              Create Curation
-            </Button>
-          </Link>
+          <Button
+            backgroundColor={'hashlists.yellow'}
+            color={'hashlists.grey'}
+            borderRadius="10px"
+            border="1px solid var(--chakra-colors-hashlists-grey)"
+            fontFamily={'Montserrat'}
+            fontWeight={500}
+            onClick={handleClick}
+          >
+            Create Curation
+          </Button>
           <Button
             backgroundColor={'#2C5765'}
             color={'white'}
