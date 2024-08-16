@@ -3,14 +3,12 @@ import { useRouter } from 'next/router';
 import { Box, Flex, Heading, useToast } from '@chakra-ui/react';
 import { creationSteps, validNetworkIds } from '@/pages/utils';
 import Error from 'next/error';
-import { BrowserProvider, Eip1193Provider } from 'ethers';
-import { useWeb3ModalProvider } from '@web3modal/ethers/react';
 import {
   getAssetBasicInfo,
-  ILSP8Asset,
 } from '@/services/HashlistsProtocolService';
 import FormStepper from '@/components/FormStepper';
 import CuratedListCard from '@/components/CuratedListCard';
+import { ILSP8Asset } from '@/types/lsp8Data';
 
 // todo validate creator
 
@@ -56,7 +54,7 @@ const EditCuratedList: React.FC = () => {
     if (isLoadingCuratedList) {
       return <Box>Loading...</Box>;
     } else if (asset) {
-      return <CuratedListCard asset={asset} />;
+      return <CuratedListCard asset={asset} chainId={urlNetworkId} />;
     } else {
       return <Box>Curated list not found</Box>;
     }

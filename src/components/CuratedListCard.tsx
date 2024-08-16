@@ -35,7 +35,7 @@ const CuratedListCard: React.FC<AssetCardProps> = ({ asset, chainId }) => {
       boxShadow="sm"
     >
       <Image
-        src={images[0].url.replace('ipfs://', urlNetwork.ipfsGateway)}
+        src={images[0].url.replace('ipfs://', urlNetwork.ipfsGateway + '/')}
         alt={name}
         borderRadius="full"
         boxSize="60px"
