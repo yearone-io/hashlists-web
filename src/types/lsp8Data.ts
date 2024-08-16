@@ -19,4 +19,5 @@ export interface ILSP8Asset {
   symbol: string;
   address: string;
   metadata: ILSP8Metadata;
+  creators: string[];
 }

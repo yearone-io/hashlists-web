@@ -47,6 +47,9 @@ const CuratedListCard: React.FC<AssetCardProps> = ({ asset, chainId }) => {
           {name}, ${asset.symbol}
         </Text>
         <Text fontSize="sm" color="gray.600">
+          By: {asset.creators[0]}
+        </Text>
+        <Text fontSize="sm" color="gray.600">
           {description}
         </Text>
         <HStack spacing={2}>
