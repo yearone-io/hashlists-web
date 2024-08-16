@@ -11,7 +11,7 @@ import { Box, Heading, Flex, useToast } from '@chakra-ui/react';
 import FormStepper from '../components/FormStepper';
 import CreateLSP8Collection from '../components/CreateLSP8Collection';
 import SignInBox from '@/components/SignInBox';
-import { createNewCuratedList } from '@/services/HashlistProtocolService';
+import { createNewCuratedList } from '@/services/HashlistsProtocolService';
 import supportedNetworks from '@/consts/SupportedNetworks.json';
 import { pinFileToIPFS } from '@/utils/ipfs';
 
@@ -68,7 +68,7 @@ const CreateForm: React.FC = () => {
 
       const curatedList = await createNewCuratedList(
         provider,
-        currentNetwork.hashlistProtocolAddress,
+        currentNetwork.hashlistsProtocolAddress,
         data
       );
       if (curatedList) {

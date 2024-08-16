@@ -1,7 +1,7 @@
 import { ERC725 } from '@erc725/erc725.js';
 import LSP4DigitalAsset from '@erc725/erc725.js/schemas/LSP4DigitalAsset.json';
 import { ethers } from 'ethers';
-import HashlistProtocolCollection from '../abis/HashlistProtocolCollection.json';
+import HashlistsProtocolCollection from '../abis/HashlistsProtocolCollection.json';
 import { CreateFormData } from '@/types/create';
 import { pintJsonToIpfs } from '@/utils/ipfs';
 
@@ -47,13 +47,13 @@ async function createMetadata(erc725: ERC725, data: CreateFormData) {
  */
 export const createNewCuratedList = async (
   provider: ethers.BrowserProvider,
-  hashlistContractAddress: string,
+  hashlistsContractAddress: string,
   data: CreateFormData
 ) => {
   const signer = await provider?.getSigner();
-  const hashlistContract = new ethers.Contract(
-    hashlistContractAddress,
-    HashlistProtocolCollection,
+  const hashlistsContract = new ethers.Contract(
+    hashlistsContractAddress,
+    HashlistsProtocolCollection,
     signer
   );
   const erc725 = new ERC725(LSP4DigitalAsset, '', '', {});
@@ -72,7 +72,7 @@ export const createNewCuratedList = async (
     },
   ]);
 
-  const tx = await hashlistContract.mint(
+  const tx = await hashlistsContract.mint(
     data.title,
     data.ticker,
     signer,
@@ -80,7 +80,7 @@ export const createNewCuratedList = async (
   );
   const receipt = await tx.wait();
 
-  const iface = new ethers.Interface(HashlistProtocolCollection);
+  const iface = new ethers.Interface(HashlistsProtocolCollection);
   const curatedListCreatedEvent = receipt.logs.find((log: any) => {
     try {
       const parsedLog = iface.parseLog(log);
