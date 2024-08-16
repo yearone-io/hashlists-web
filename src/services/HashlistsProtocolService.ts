@@ -61,7 +61,6 @@ export const createNewCuratedList = async (
       },
     },
   ]);
-  console.log('✨ Minting new NFT...');
   const tx = await hashlistsContract.mint(
     name,
     symbol,
