@@ -1,12 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import { Box, Flex, Heading, useToast } from '@chakra-ui/react';
-import { creationSteps, validNetworkIds } from '@/pages/utils';
 import Error from 'next/error';
 import { getAssetBasicInfo } from '@/services/HashlistsProtocolService';
 import FormStepper from '@/components/FormStepper';
 import CuratedListCard from '@/components/CuratedListCard';
 import { ILSP8Asset } from '@/types/lsp8Data';
+import { creationSteps, validNetworkIds } from '@/utils/utils';
 
 // todo validate creator
 

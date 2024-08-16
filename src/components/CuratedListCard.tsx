@@ -1,8 +1,7 @@
 import React from 'react';
 import { Box, Image, Text, Link, Badge, HStack, Stack } from '@chakra-ui/react';
-import { getNetwork } from '@/pages/utils';
 import { ILSP8Asset } from '@/types/lsp8Data';
-import { formatAddress } from '@/utils/utils';
+import { formatAddress, getNetwork } from '@/utils/utils';
 
 interface AssetCardProps {
   asset: ILSP8Asset;
@@ -41,7 +40,7 @@ const CuratedListCard: React.FC<AssetCardProps> = ({ asset, chainId }) => {
         <HStack spacing={2}>
           {links.map((link) => (
             <Link key={link.url} href={link.url} isExternal>
-              link.title
+              {link.title}
             </Link>
           ))}
         </HStack>

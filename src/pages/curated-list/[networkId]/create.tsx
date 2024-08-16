@@ -1,4 +1,3 @@
-// MyForm.tsx
 import React, { useState } from 'react';
 import { useRouter } from 'next/router';
 import { CreateFormData } from '@/types/create';
@@ -13,10 +12,10 @@ import FormStepper from '@/components/FormStepper';
 import SignInBox from '@/components/SignInBox';
 import { createNewCuratedList } from '@/services/HashlistsProtocolService';
 import supportedNetworks from '@/consts/SupportedNetworks.json';
-import { creationSteps, validNetworkIds } from '@/pages/utils';
 import Error from 'next/error';
 import { BrowserProvider, Eip1193Provider } from 'ethers';
 import { pinFileToIPFS } from '@/utils/ipfs';
+import { creationSteps, validNetworkIds } from '@/utils/utils';
 
 const CreateForm: React.FC = () => {
   // initiate toast

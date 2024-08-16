@@ -1,12 +1,12 @@
-import { ERC725, ERC725JSONSchema } from '@erc725/erc725.js';
+import { ERC725 } from '@erc725/erc725.js';
 import LSP4DigitalAsset from '@erc725/erc725.js/schemas/LSP4DigitalAsset.json';
 import lsp4Schema from '@erc725/erc725.js/schemas/LSP4DigitalAsset.json';
 import { ethers } from 'ethers';
 import HashlistsProtocolCollection from '../abis/HashlistsProtocolCollection.json';
 import { CreateFormData } from '@/types/create';
 import { pintJsonToIpfs } from '@/utils/ipfs';
-import { getNetwork } from '@/pages/utils';
-import { ILSP8Asset, ILSP8Metadata } from '@/types/lsp8Data';
+import { ILSP8Asset } from '@/types/lsp8Data';
+import { getNetwork } from '@/utils/utils';
 
 async function createMetadata(erc725: ERC725, data: CreateFormData) {
   const icons = [];
