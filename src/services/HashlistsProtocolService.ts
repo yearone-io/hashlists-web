@@ -3,22 +3,29 @@ import LSP4DigitalAsset from '@erc725/erc725.js/schemas/LSP4DigitalAsset.json';
 import lsp4Schema from '@erc725/erc725.js/schemas/LSP4DigitalAsset.json';
 import { ethers } from 'ethers';
 import HashlistsProtocolCollection from '../abis/HashlistsProtocolCollection.json';
+import { CreateFormData } from '@/types/create';
+import { pintJsonToIpfs } from '@/utils/ipfs';
 
-const tempLsp8CollectionMetadataCID =
-  'ipfs://QmcwYFhGP7KBo1a4EvbBxuvDf3jQ2bw1dfMEovATRJZetX';
-
-function createMetadata(name: string) {
+async function createMetadata(erc725: ERC725, data: CreateFormData) {
+  const icons = [];
+  if (data.icon && data.iconIpfsHash) {
+    icons.push({
+      width: data.iconWidth,
+      height: data.iconHeight,
+      url: `ipfs://${data.iconIpfsHash}`,
+    });
+  }
   return {
     LSP4Metadata: {
-      name: name,
-      description: 'Curated list test description 2',
+      name: data.title,
+      description: data.description,
       links: [
         {
           title: 'Website',
           url: 'https://yearone.io/portfolio/',
         },
       ],
-      icons: [],
+      icons: icons,
       images: [
         {
           width: 1024,
@@ -42,8 +49,7 @@ function createMetadata(name: string) {
 export const createNewCuratedList = async (
   provider: ethers.BrowserProvider,
   hashlistsContractAddress: string,
-  name: string,
-  symbol: string
+  data: CreateFormData
 ) => {
   const signer = await provider?.getSigner();
   const hashlistsContract = new ethers.Contract(
@@ -51,22 +57,25 @@ export const createNewCuratedList = async (
     HashlistsProtocolCollection,
     signer
   );
-  const lsp8CollectionMetadataCID = tempLsp8CollectionMetadataCID;
   const erc725 = new ERC725(LSP4DigitalAsset, '', '', {});
-  console.log('✨ Minting new NFT...');
+  const metadata = await createMetadata(erc725, data);
+  const lsp8CollectionMetadataIpfsHash = await pintJsonToIpfs(
+    JSON.stringify(metadata)
+  );
+  console.log('✨ Minting new NFT...', lsp8CollectionMetadataIpfsHash);
   const curatedListEncodeMetadata = erc725.encodeData([
     {
       keyName: 'LSP4Metadata',
       value: {
-        json: createMetadata(name),
-        url: lsp8CollectionMetadataCID,
+        json: metadata,
+        url: `ipfs://${lsp8CollectionMetadataIpfsHash}`,
       },
     },
   ]);
 
   const tx = await hashlistsContract.mint(
-    name,
-    symbol,
+    data.title,
+    data.ticker,
     signer,
     curatedListEncodeMetadata.values[0]
   );
