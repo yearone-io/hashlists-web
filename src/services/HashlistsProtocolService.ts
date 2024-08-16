@@ -123,7 +123,11 @@ export const getAssetBasicInfo = async (
     const network = getNetwork(chainId);
     const rpcUrl = network.rpcUrl;
     const ipfsUrl = network.ipfsGateway;
-    let LSP4TokenType: number, name: string, symbol: string, metadata: any, creators: any;
+    let LSP4TokenType: number,
+      name: string,
+      symbol: string,
+      metadata: any,
+      creators: any;
 
     const lspAsset = new ERC725(lsp4Schema, assetAddress, rpcUrl, {
       ipfsGateway: ipfsUrl,
@@ -142,14 +146,13 @@ export const getAssetBasicInfo = async (
     name = String(assetFetchedData[1].value);
     symbol = String(assetFetchedData[2].value);
     metadata = assetFetchedData[3].value;
-    creators = assetFetchedData[4];
-    console.log('creators', creators);
+    creators = assetFetchedData[4].value;
     return {
       name: name,
       symbol: symbol,
       address: assetAddress,
       metadata: metadata.LSP4Metadata,
-      creators
+      creators,
     } as ILSP8Asset;
   } catch (error) {
     console.error('error getting metadata', error);

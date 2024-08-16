@@ -13,6 +13,7 @@ import {
 import { ExternalLinkIcon } from '@chakra-ui/icons';
 import { getNetwork } from '@/pages/utils';
 import { ILSP8Asset } from '@/types/lsp8Data';
+import { formatAddress } from '@/utils/utils';
 
 interface AssetCardProps {
   asset: ILSP8Asset;
@@ -26,7 +27,7 @@ const CuratedListCard: React.FC<AssetCardProps> = ({ asset, chainId }) => {
   return (
     <Box
       border="1px"
-      borderColor="gray.200"
+      borderColor="#053241"
       borderRadius="md"
       p={4}
       display="flex"
@@ -40,6 +41,7 @@ const CuratedListCard: React.FC<AssetCardProps> = ({ asset, chainId }) => {
         borderRadius="full"
         boxSize="60px"
         objectFit="cover"
+        border="1px solid #053241"
         mr={4}
       />
       <Stack spacing={2} flex={1}>
@@ -47,10 +49,7 @@ const CuratedListCard: React.FC<AssetCardProps> = ({ asset, chainId }) => {
           {name}, ${asset.symbol}
         </Text>
         <Text fontSize="sm" color="gray.600">
-          By: {asset.creators[0]}
-        </Text>
-        <Text fontSize="sm" color="gray.600">
-          {description}
+          By: {formatAddress(asset.creators[0])}
         </Text>
         <HStack spacing={2}>
           {links.map((link) => (
@@ -70,6 +69,11 @@ const CuratedListCard: React.FC<AssetCardProps> = ({ asset, chainId }) => {
             </Badge>
           ))}
         </HStack>
+      </Stack>
+      <Stack flex={4}>
+        <Text fontSize="sm" color="gray.600">
+          {description}
+        </Text>
       </Stack>
     </Box>
   );

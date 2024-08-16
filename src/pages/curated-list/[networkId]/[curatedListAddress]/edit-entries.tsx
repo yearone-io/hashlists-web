@@ -3,9 +3,7 @@ import { useRouter } from 'next/router';
 import { Box, Flex, Heading, useToast } from '@chakra-ui/react';
 import { creationSteps, validNetworkIds } from '@/pages/utils';
 import Error from 'next/error';
-import {
-  getAssetBasicInfo,
-} from '@/services/HashlistsProtocolService';
+import { getAssetBasicInfo } from '@/services/HashlistsProtocolService';
 import FormStepper from '@/components/FormStepper';
 import CuratedListCard from '@/components/CuratedListCard';
 import { ILSP8Asset } from '@/types/lsp8Data';
@@ -74,18 +72,20 @@ const EditCuratedList: React.FC = () => {
       flexWrap={'wrap'}
       gap={16}
     >
-      <Flex flexDir={'column'} w={'100%'} maxWidth="230px" gap={3}>
-        <Heading
-          size={'md'}
-          fontWeight={600}
-          fontFamily={'Tomorrow'}
-          color={'#053241'}
-        >
-          Curate a hashlist
-        </Heading>
-        <FormStepper steps={creationSteps} activeStep={1} />
+      <Flex gap={90}>
+        <Flex flexDir={'column'} w={'100%'} maxWidth="230px" gap={3}>
+          <Heading
+            size={'md'}
+            fontWeight={600}
+            fontFamily={'Tomorrow'}
+            color={'#053241'}
+          >
+            Curate a hashlist
+          </Heading>
+          <FormStepper steps={creationSteps} activeStep={1} />
+        </Flex>
+        {renderCuratedList()}
       </Flex>
-      {renderCuratedList()}
     </Flex>
   );
 };
