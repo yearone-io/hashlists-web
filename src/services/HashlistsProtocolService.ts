@@ -103,6 +103,7 @@ export type CuratedListData = {
   image?: string;
 };
 
+// todo do we need to check if interface is supported?
 export const getAssetBasicInfo = async (
   provider: ethers.BrowserProvider,
   assetAddress: string
@@ -110,12 +111,23 @@ export const getAssetBasicInfo = async (
   // fetch metadata details
   try {
     let LSP4TokenType: number, name: string, symbol: string, metadata: any; // todo any
+
     console.log('assetAddress', assetAddress);
     console.log('provider', provider);
+
+    // const erc725js = new ERC725(
+    //   lsp4Schema,
+    //   assetAddress, // address of the digital asset contract
+    //   'https://4201.rpc.thirdweb.com',
+    //   {
+    //     ipfsGateway: 'https://api.universalprofile.cloud/ipfs',
+    //   },
+    // );
+
     const lspAsset = new ERC725(
-      lsp4Schema as ERC725JSONSchema[],
+      lsp4Schema,
       assetAddress,
-      provider,
+      'https://4201.rpc.thirdweb.com',
       {
         ipfsGateway: 'https://api.universalprofile.cloud/ipfs',
         gas: 20_000_000,
