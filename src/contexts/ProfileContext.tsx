@@ -112,6 +112,7 @@ export function ProfileProvider({
       if (
         !address ||
         !chainId ||
+        // @ts-ignore
         (walletProvider && !walletProvider.isUniversalProfileExtension)
       ) {
         setProfile(null);
