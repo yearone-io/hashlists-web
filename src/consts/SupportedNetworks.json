@@ -6,7 +6,8 @@
     "ipfsGateway": "https://api.universalprofile.cloud/ipfs",
     "explorer": "https://explorer.execution.mainnet.lukso.network/",
     "token": "LYX",
-    "hashlistsProtocolAddress": "0x"
+    "hashlistsProtocolAddress": "0x",
+    "hasUPSupport": true
   },
   {
     "name": "LUKSO Testnet",
@@ -15,7 +16,8 @@
     "ipfsGateway": "https://api.universalprofile.cloud/ipfs",
     "explorer": "https://explorer.execution.testnet.lukso.network/",
     "token": "LYXt",
-    "hashlistsProtocolAddress": "0xb44023eE255D0a924d147bbb99a7dE195a081fFD"
+    "hashlistsProtocolAddress": "0xb44023eE255D0a924d147bbb99a7dE195a081fFD",
+    "hasUPSupport": true
   },
   {
     "name": "Arbitrum One",
@@ -24,7 +26,8 @@
     "ipfsGateway": "https://ipfs.io/ipfs",
     "explorer": "https://arbiscan.io/",
     "token": "ETH",
-    "hashlistsProtocolAddress": "0x"
+    "hashlistsProtocolAddress": "0x",
+    "hasUPSupport": false
   },
   {
     "name": "Arbitrum Sepolia",
@@ -33,6 +36,7 @@
     "ipfsGateway": "https://ipfs.io/ipfs",
     "explorer": "https://sepolia.arbiscan.io/",
     "token": "ETH",
-    "hashlistsProtocolAddress": "0xe638C00F36366d0Af1F6e72E94C5F423A8f3e848"
+    "hashlistsProtocolAddress": "0xb4C2cC38dAE563FFCd5CF3d54f03496E8A9A932a",
+    "hasUPSupport": false
   }
 ]
