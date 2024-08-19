@@ -11,7 +11,7 @@ import NavBar from '@/components/NavBar';
  *
  * @param { Component, pageProps } - Current page and its properties.
  */
-function LUKSOdAppBoilerplate({ Component, pageProps }: AppProps) {
+function HashlistsApp({ Component, pageProps }: AppProps) {
   return (
     <RootLayout>
       <NavBar />
@@ -20,4 +20,4 @@ function LUKSOdAppBoilerplate({ Component, pageProps }: AppProps) {
   );
 }
 
-export default LUKSOdAppBoilerplate;
+export default HashlistsApp;

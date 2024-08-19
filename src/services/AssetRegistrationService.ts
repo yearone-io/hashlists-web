@@ -10,7 +10,7 @@ export async function registerAssets(
   currentNetwork: any,
   issuedAssets: string[],
   newAssets: string[]
-) {
+): Promise<string> {
   const signer = await provider?.getSigner();
   // create ERC725 instance
   const erc725 = new ERC725(

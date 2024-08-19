@@ -1,9 +1,12 @@
 import { ERC725 } from '@erc725/erc725.js';
 import LSP4DigitalAsset from '@erc725/erc725.js/schemas/LSP4DigitalAsset.json';
+import lsp4Schema from '@erc725/erc725.js/schemas/LSP4DigitalAsset.json';
 import { ethers } from 'ethers';
 import HashlistsProtocolCollection from '../abis/HashlistsProtocolCollection.json';
 import { CreateFormData } from '@/types/create';
 import { pintJsonToIpfs } from '@/utils/ipfs';
+import { ILSP8Asset } from '@/types/lsp8Data';
+import { getNetwork } from '@/utils/utils';
 
 async function createMetadata(erc725: ERC725, data: CreateFormData) {
   const icons = [];
@@ -98,4 +101,58 @@ export const createNewCuratedList = async (
     return curatedListAddress;
   }
   return null;
+};
+
+export type CuratedListData = {
+  readonly address: string;
+  readonly name?: string;
+  readonly symbol?: string;
+  readonly tokenId?: string;
+  metadata?: Record<string, any>;
+  image?: string;
+};
+
+// todo do we need to check if interface is supported?
+export const getAssetBasicInfo = async (
+  chainId: number,
+  assetAddress: string
+): Promise<any> => {
+  try {
+    const network = getNetwork(chainId);
+    const rpcUrl = network.rpcUrl;
+    const ipfsUrl = network.ipfsGateway;
+    let LSP4TokenType: number,
+      name: string,
+      symbol: string,
+      metadata: any,
+      creators: any;
+
+    const lspAsset = new ERC725(lsp4Schema, assetAddress, rpcUrl, {
+      ipfsGateway: ipfsUrl,
+      gas: 20_000_000,
+    });
+    console.log('fetching metadata');
+    const assetFetchedData = await lspAsset.fetchData([
+      'LSP4TokenType',
+      'LSP4TokenName',
+      'LSP4TokenSymbol',
+      'LSP4Metadata',
+      'LSP4Creators[]',
+    ]);
+    console.log('assetFetchedData', assetFetchedData);
+    LSP4TokenType = Number(assetFetchedData[0].value);
+    name = String(assetFetchedData[1].value);
+    symbol = String(assetFetchedData[2].value);
+    metadata = assetFetchedData[3].value;
+    creators = assetFetchedData[4].value;
+    return {
+      name: name,
+      symbol: symbol,
+      address: assetAddress,
+      metadata: metadata.LSP4Metadata,
+      creators,
+    } as ILSP8Asset;
+  } catch (error) {
+    console.error('error getting metadata', error);
+  }
 };
