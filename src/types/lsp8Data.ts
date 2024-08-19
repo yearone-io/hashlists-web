@@ -20,3 +20,7 @@ export interface ILSP8Asset {
   metadata: ILSP8Metadata;
   creators: string[];
 }
+
+export interface IListEntry {
+  addressOfEntry: string;
+}

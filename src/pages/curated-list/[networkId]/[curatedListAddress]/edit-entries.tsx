@@ -9,6 +9,7 @@ import CuratedListCard from '@/components/CuratedListCard';
 import { ILSP8Asset } from '@/types/lsp8Data';
 import { creationSteps, validNetworkIds } from '@/utils/utils';
 import MetaTable from '@/components/MetaTable';
+import { IListEntry } from '@/types/curatedList';
 
 // todo validate creator
 
@@ -19,6 +20,7 @@ const EditCuratedList: React.FC = () => {
     useState<boolean>(true);
   const [isLoadingEntries, setIsLoadingEntries] = useState<boolean>(true);
   const [asset, setAsset] = useState<ILSP8Asset | null>(null);
+  const [entries, setEntries] = useState<IListEntry[]>([]);
   const urlNetworkId = parseInt(networkId as string);
   const toast = useToast();
 
@@ -62,7 +64,11 @@ const EditCuratedList: React.FC = () => {
             urlNetworkId,
             curatedListAddress as string
           );
-          debugger;
+          const formattedEntries = entries.map((entry: string) => {
+            return { addressOfEntry: entry };
+          });
+
+          setEntries(formattedEntries);
         } catch (error: any) {
           console.error('Error fetching token IDs', error);
           toast({
@@ -79,7 +85,7 @@ const EditCuratedList: React.FC = () => {
     };
 
     fetchTokenIds();
-  }, [curatedListAddress, isLoadingCuratedList, toast]);
+  }, [urlNetworkId, curatedListAddress, isLoadingCuratedList, toast]);
 
   const renderCuratedList = () => {
     if (isLoadingCuratedList) {
@@ -119,7 +125,7 @@ const EditCuratedList: React.FC = () => {
         </Flex>
         {renderCuratedList()}
       </Flex>
-      <MetaTable />
+      <MetaTable entries={entries} />
     </Flex>
   );
 };

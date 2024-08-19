@@ -23,7 +23,7 @@ export const getEntries = async (
   const tokens: string[] = [];
 
   for (let i = 0; i < totalSupply; i++) {
-    const tokenId = await curatedListcontract.tokenByIndex(i);
+    const tokenId = await curatedListcontract.tokenAt(i);
     tokens.push(tokenId);
   }
   return tokens;

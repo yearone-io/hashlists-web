@@ -10,32 +10,29 @@ import {
   Tr,
   Select,
 } from '@chakra-ui/react';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { IListEntry } from '@/types/curatedList';
 
-type Item = {
-  address: string;
-  chain: string;
-  extractedMetadata: string;
-  curatorNote: string;
-};
-
-const MetaTable = () => {
+const MetaTable = ({ entries }: { entries: IListEntry[] }) => {
   const [items, setItems] = useState<Item[]>([]);
-  const [newItem, setNewItem] = useState<Item>({
-    address: '',
-    chain: 'Arbitrum',
-    extractedMetadata: '',
-    curatorNote: '',
+  const [newItem, setNewItem] = useState<IListEntry>({
+    //temp item
+    addressOfEntry: '',
   });
+
+  useEffect(() => {
+    debugger;
+    setItems(entries);
+  }, [entries]);
 
   const handleInputChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
   ) => {
-    const { name, value } = e.target;
-    setNewItem((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
+    //   const { name, value } = e.target;
+    //   setNewItem((prev) => ({
+    //     ...prev,
+    //     [name]: value,
+    //   }));
   };
 
   const addItem = () => {
@@ -54,7 +51,6 @@ const MetaTable = () => {
         <Thead>
           <Tr>
             <Th>Address</Th>
-            <Th>Chain</Th>
             <Th>Extracted Metadata</Th>
             <Th>Curator Note</Th>
           </Tr>
@@ -62,8 +58,7 @@ const MetaTable = () => {
         <Tbody>
           {items.map((item, index) => (
             <Tr key={index}>
-              <Td>{item.address}</Td>
-              <Td>{item.chain}</Td>
+              <Td>{item.addressOfEntry}</Td>
               <Td>{item.extractedMetadata}</Td>
               <Td>{item.curatorNote}</Td>
             </Tr>
@@ -76,16 +71,6 @@ const MetaTable = () => {
                 onChange={handleInputChange}
                 placeholder="Paste item contract address"
               />
-            </Td>
-            <Td>
-              <Select
-                name="chain"
-                value={newItem.chain}
-                onChange={handleInputChange}
-              >
-                <option value="Arbitrum">Arbitrum</option>
-                {/* Add other chain options here */}
-              </Select>
             </Td>
             <Td>No metadata detected</Td>
             <Td>
