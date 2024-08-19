@@ -1,8 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, use } from 'react';
 import { useRouter } from 'next/router';
 import { Box, Flex, Heading, useToast } from '@chakra-ui/react';
 import Error from 'next/error';
 import { getAssetBasicInfo } from '@/services/HashlistsProtocolService';
+import { getEntries } from '@/services/CuratedListService';
 import FormStepper from '@/components/FormStepper';
 import CuratedListCard from '@/components/CuratedListCard';
 import { ILSP8Asset } from '@/types/lsp8Data';
@@ -16,10 +17,12 @@ const EditCuratedList: React.FC = () => {
   const { networkId, curatedListAddress } = router.query;
   const [isLoadingCuratedList, setIsLoadingCuratedList] =
     useState<boolean>(true);
+  const [isLoadingEntries, setIsLoadingEntries] = useState<boolean>(true);
   const [asset, setAsset] = useState<ILSP8Asset | null>(null);
   const urlNetworkId = parseInt(networkId as string);
   const toast = useToast();
 
+  // fetch curated list data
   useEffect(() => {
     const fetchCuratedList = async () => {
       setIsLoadingCuratedList(true);
@@ -48,6 +51,35 @@ const EditCuratedList: React.FC = () => {
 
     fetchCuratedList();
   }, [urlNetworkId, curatedListAddress, toast]);
+
+  // Fetch list entry ids
+  useEffect(() => {
+    const fetchTokenIds = async () => {
+      setIsLoadingEntries(true);
+      if (curatedListAddress && !isLoadingCuratedList) {
+        try {
+          const entries = await getEntries(
+            urlNetworkId,
+            curatedListAddress as string
+          );
+          debugger;
+        } catch (error: any) {
+          console.error('Error fetching token IDs', error);
+          toast({
+            title: 'Error fetching token IDs',
+            description: error.message,
+            status: 'error',
+            duration: 9000,
+            isClosable: true,
+          });
+        } finally {
+          setIsLoadingEntries(false);
+        }
+      }
+    };
+
+    fetchTokenIds();
+  }, [curatedListAddress, isLoadingCuratedList, toast]);
 
   const renderCuratedList = () => {
     if (isLoadingCuratedList) {

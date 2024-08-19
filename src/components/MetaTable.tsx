@@ -1,4 +1,15 @@
-import { Box, Button, Input, Table, Tbody, Td, Th, Thead, Tr, Select } from '@chakra-ui/react';
+import {
+  Box,
+  Button,
+  Input,
+  Table,
+  Tbody,
+  Td,
+  Th,
+  Thead,
+  Tr,
+  Select,
+} from '@chakra-ui/react';
 import { useState } from 'react';
 
 type Item = {
@@ -17,7 +28,9 @@ const MetaTable = () => {
     curatorNote: '',
   });
 
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+  const handleInputChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
+  ) => {
     const { name, value } = e.target;
     setNewItem((prev) => ({
       ...prev,
