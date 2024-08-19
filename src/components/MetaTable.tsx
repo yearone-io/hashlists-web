@@ -8,42 +8,43 @@ import {
   Th,
   Thead,
   Tr,
-  Select,
+  useToast,
 } from '@chakra-ui/react';
 import { useState, useEffect } from 'react';
 import { IListEntry } from '@/types/curatedList';
 
-const MetaTable = ({ entries }: { entries: IListEntry[] }) => {
-  const [items, setItems] = useState<Item[]>([]);
+const MetaTable = ({
+  entries,
+  onAddEntry,
+  isLoading,
+}: {
+  entries: IListEntry[];
+  onAddEntry: (entry: IListEntry) => void;
+  isLoading: boolean;
+}) => {
+  const [items, setItems] = useState<IListEntry[]>([]);
   const [newItem, setNewItem] = useState<IListEntry>({
     //temp item
     addressOfEntry: '',
   });
 
   useEffect(() => {
-    debugger;
     setItems(entries);
   }, [entries]);
 
   const handleInputChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
   ) => {
-    //   const { name, value } = e.target;
-    //   setNewItem((prev) => ({
-    //     ...prev,
-    //     [name]: value,
-    //   }));
+    const { name, value } = e.target;
+    setNewItem((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
   };
 
-  const addItem = () => {
-    setItems([...items, newItem]);
-    setNewItem({
-      address: '',
-      chain: 'Arbitrum',
-      extractedMetadata: '',
-      curatorNote: '',
-    });
-  };
+  if (isLoading) {
+    return <Box>Loading...</Box>;
+  }
 
   return (
     <Box>
@@ -66,8 +67,8 @@ const MetaTable = ({ entries }: { entries: IListEntry[] }) => {
           <Tr>
             <Td>
               <Input
-                name="address"
-                value={newItem.address}
+                name="addressOfEntry"
+                value={newItem.addresOfEntry}
                 onChange={handleInputChange}
                 placeholder="Paste item contract address"
               />
@@ -84,7 +85,12 @@ const MetaTable = ({ entries }: { entries: IListEntry[] }) => {
           </Tr>
         </Tbody>
       </Table>
-      <Button mt={4} onClick={addItem}>
+      <Button
+        mt={4}
+        onClick={() => {
+          onAddEntry(newItem);
+        }}
+      >
         Add Item
       </Button>
     </Box>

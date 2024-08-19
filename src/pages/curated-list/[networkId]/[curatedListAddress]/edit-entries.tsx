@@ -3,7 +3,7 @@ import { useRouter } from 'next/router';
 import { Box, Flex, Heading, useToast } from '@chakra-ui/react';
 import Error from 'next/error';
 import { getAssetBasicInfo } from '@/services/HashlistsProtocolService';
-import { getEntries } from '@/services/CuratedListService';
+import { getEntries, createEntry } from '@/services/CuratedListService';
 import FormStepper from '@/components/FormStepper';
 import CuratedListCard from '@/components/CuratedListCard';
 import { ILSP8Asset } from '@/types/lsp8Data';
@@ -69,6 +69,7 @@ const EditCuratedList: React.FC = () => {
           });
 
           setEntries(formattedEntries);
+          setIsLoadingEntries(false);
         } catch (error: any) {
           console.error('Error fetching token IDs', error);
           toast({
@@ -86,6 +87,27 @@ const EditCuratedList: React.FC = () => {
 
     fetchTokenIds();
   }, [urlNetworkId, curatedListAddress, isLoadingCuratedList, toast]);
+
+  const addEntry = async (item: IListEntry) => {
+    // todo write validation
+    try {
+      debugger;
+      await createEntry(
+        item.addresOfEntry,
+        curatedListAddress,
+        provider,
+        chainId
+      );
+    } catch (error: any) {
+      toast({
+        title: 'Error creating entry',
+        description: error.message,
+        status: 'error',
+        duration: 9000,
+        isClosable: true,
+      });
+    }
+  };
 
   const renderCuratedList = () => {
     if (isLoadingCuratedList) {
@@ -125,7 +147,11 @@ const EditCuratedList: React.FC = () => {
         </Flex>
         {renderCuratedList()}
       </Flex>
-      <MetaTable entries={entries} />
+      <MetaTable
+        entries={entries}
+        onAddEntry={addEntry}
+        isLoading={isLoadingEntries}
+      />
     </Flex>
   );
 };
