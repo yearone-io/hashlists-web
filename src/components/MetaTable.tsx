@@ -8,9 +8,8 @@ import {
   Th,
   Thead,
   Tr,
-  useToast,
 } from '@chakra-ui/react';
-import { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { IListEntry } from '@/types/curatedList';
 
 const MetaTable = ({

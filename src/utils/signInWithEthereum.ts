@@ -17,7 +17,6 @@ import { EIP_1271_MAGIC_VALUE } from '@/consts/constants';
  * @param {number} params.chainId - The chain ID of the blockchain to which the provider is connected.
  *
  * @returns {Promise<void>} A promise that resolves when the sign-in operation is complete.
- *
  */
 const signInWithEthereum = async ({
   account,

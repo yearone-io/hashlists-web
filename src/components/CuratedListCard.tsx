@@ -1,5 +1,5 @@
 import React from 'react';
-import { Box, Image, Text, Link, Badge, HStack, Stack } from '@chakra-ui/react';
+import { Badge, Box, HStack, Image, Link, Stack, Text } from '@chakra-ui/react';
 import { ILSP8Asset } from '@/types/lsp8Data';
 import { formatAddress, getNetwork } from '@/utils/utils';
 

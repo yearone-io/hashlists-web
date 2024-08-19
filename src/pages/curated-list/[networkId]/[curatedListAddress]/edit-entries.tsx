@@ -1,20 +1,22 @@
-import React, { useState, useEffect, use } from 'react';
+import React, { use, useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
 import { Box, Flex, Heading, useToast } from '@chakra-ui/react';
 import Error from 'next/error';
 import { getAssetBasicInfo } from '@/services/HashlistsProtocolService';
-import { getEntries, createEntry } from '@/services/CuratedListService';
+import { createEntry, getEntries } from '@/services/CuratedListService';
 import FormStepper from '@/components/FormStepper';
 import CuratedListCard from '@/components/CuratedListCard';
 import { ILSP8Asset } from '@/types/lsp8Data';
 import { creationSteps, validNetworkIds } from '@/utils/utils';
 import MetaTable from '@/components/MetaTable';
 import { IListEntry } from '@/types/curatedList';
-
+import { BrowserProvider, Eip1193Provider } from 'ethers';
+import { useWeb3ModalProvider } from '@web3modal/ethers/react';
 // todo validate creator
 
 const EditCuratedList: React.FC = () => {
   const router = useRouter();
+  const { walletProvider } = useWeb3ModalProvider();
   const { networkId, curatedListAddress } = router.query;
   const [isLoadingCuratedList, setIsLoadingCuratedList] =
     useState<boolean>(true);
@@ -89,16 +91,22 @@ const EditCuratedList: React.FC = () => {
   }, [urlNetworkId, curatedListAddress, isLoadingCuratedList, toast]);
 
   const addEntry = async (item: IListEntry) => {
-    // todo write validation
+    // TODO write validation
     try {
-      debugger;
-      await createEntry(
-        item.addresOfEntry,
-        curatedListAddress,
-        provider,
-        chainId
-      );
+      const provider = new BrowserProvider(walletProvider as Eip1193Provider);
+      if (!provider) {
+        toast({
+          title: 'Provider error',
+          description: error.message,
+          status: 'error',
+          duration: 9000,
+          isClosable: true,
+        });
+      }
+
+      await createEntry(item.addresOfEntry, curatedListAddress, provider);
     } catch (error: any) {
+      console.error('Error creating entry', error);
       toast({
         title: 'Error creating entry',
         description: error.message,

@@ -1,6 +1,6 @@
 'use client';
 import React from 'react';
-import { Box, Flex, Text, Link, useBreakpointValue } from '@chakra-ui/react';
+import { Box, Flex, Link, Text, useBreakpointValue } from '@chakra-ui/react';
 import { FaExternalLinkAlt } from 'react-icons/fa';
 import { FaSquareGithub } from 'react-icons/fa6';
 

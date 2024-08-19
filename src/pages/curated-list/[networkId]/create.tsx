@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/router';
 import { CreateFormData } from '@/types/create';
-import { Box, Heading, Flex, useToast } from '@chakra-ui/react';
+import { Box, Flex, Heading, useToast } from '@chakra-ui/react';
 import CreateLSP8Collection from '../../../components/CreateLSP8Collection';
 import {
   useWeb3ModalAccount,

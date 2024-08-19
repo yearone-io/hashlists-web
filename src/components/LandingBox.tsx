@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { VStack, Text, Button, Flex, Image } from '@chakra-ui/react';
+import { Button, Flex, Image, Text, VStack } from '@chakra-ui/react';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { useWeb3ModalAccount } from '@web3modal/ethers/react';

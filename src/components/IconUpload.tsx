@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { Button, Flex, Text, Image as ImageComp } from '@chakra-ui/react';
+import { Button, Flex, Image as ImageComp, Text } from '@chakra-ui/react';
 
 const IconUpload = ({
   onFileChanged,

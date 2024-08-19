@@ -1,13 +1,13 @@
 import React from 'react';
 import {
   Flex,
-  Stepper,
   Step,
   StepIndicator,
+  StepNumber,
+  Stepper,
+  StepSeparator,
   StepStatus,
   StepTitle,
-  StepSeparator,
-  StepNumber,
 } from '@chakra-ui/react';
 
 interface FormStepperProps {

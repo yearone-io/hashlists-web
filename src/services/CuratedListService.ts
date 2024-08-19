@@ -32,20 +32,19 @@ export const getEntries = async (
 export const createEntry = async (
   addressOfEntry: string,
   curatedListAddress: string,
-  provider: ethers.BrowserProvider,
-  chainId: number
+  provider: ethers.BrowserProvider
 ) => {
-  // todo validate the URL network ID is the same as the connected chain ID
-  try {
-    const signer = await provider?.getSigner();
-    const curatedListcontract = new ethers.Contract(
-      curatedListAddress,
-      CuratedListABI,
-      signer
-    );
-    return curatedListcontract.mint(addressOfEntry);
-  } catch (error: any) {
-    console.error('Error creating entry', error);
-    return null;
+  // TODO validate the URL network ID is the same as the connected chain ID
+  const signer = await provider?.getSigner();
+  if (!signer) {
+    throw new Error('Signer could not be obtained from provider.');
   }
+  debugger;
+
+  const curatedListcontract = new ethers.Contract(
+    curatedListAddress,
+    CuratedListABI,
+    signer
+  );
+  return curatedListcontract.mint(addressOfEntry);
 };
