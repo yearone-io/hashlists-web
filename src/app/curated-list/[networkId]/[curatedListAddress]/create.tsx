@@ -7,8 +7,8 @@ import {
 } from '@web3modal/ethers/react';
 import { CreateFormData } from '@/types/create';
 import { Box, Heading, Flex, useToast } from '@chakra-ui/react';
-import FormStepper from '../components/FormStepper';
-import CreateLSP8Collection from '../components/CreateLSP8Collection';
+import FormStepper from '../../../../components/FormStepper';
+import CreateLSP8Collection from '../../../../components/CreateLSP8Collection';
 import SignInBox from '@/components/SignInBox';
 import { createNewCuratedList } from '@/services/HashlistsProtocolService';
 import supportedNetworks from '@/consts/SupportedNetworks.json';
