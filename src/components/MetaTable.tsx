@@ -1,6 +1,7 @@
 import {
   Box,
   Button,
+  Flex,
   Input,
   Table,
   Tbody,
@@ -127,14 +128,21 @@ const MetaTable = ({
           </Tr>
         </Tbody>
       </Table>
-      <Button
-        mt={4}
-        onClick={() => {
-          onAddEntry(newItem);
-        }}
-      >
-        Add Item
-      </Button>
+      <Flex justifyContent="center" w="100%">
+        <Button
+          border="1px solid var(--chakra-colors-hashlists-grey)"
+          borderRadius="10px"
+          fontFamily={'Montserrat'}
+          fontWeight={700}
+          backgroundColor={'white'}
+          mt={4}
+          onClick={() => {
+            onAddEntry(newItem);
+          }}
+        >
+          Add Item
+        </Button>
+      </Flex>
     </Box>
   );
 };
