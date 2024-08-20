@@ -23,4 +23,6 @@ export interface ILSP8Asset {
 
 export interface IListEntry {
   addressOfEntry: string;
+  extractedMetadata?: any; // todo: this is tbd
+  curatorNote?: string; // todo: this is tbd
 }

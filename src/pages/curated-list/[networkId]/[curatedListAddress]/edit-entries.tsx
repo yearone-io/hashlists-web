@@ -9,10 +9,18 @@ import CuratedListCard from '@/components/CuratedListCard';
 import { ILSP8Asset } from '@/types/lsp8Data';
 import { creationSteps, validNetworkIds } from '@/utils/utils';
 import MetaTable from '@/components/MetaTable';
-import { IListEntry } from '@/types/curatedList';
+import { IListEntry } from '@/types/lsp8Data';
 import { BrowserProvider, Eip1193Provider } from 'ethers';
 import { useWeb3ModalProvider } from '@web3modal/ethers/react';
-// todo validate creator
+
+// TODOS:
+//  1. Validate that conected wallet is curator
+//  2. Write validation for the input field that is a byte32
+//  3. Make the other fields useful
+//  4. Better UI
+//  5. Remove functionality
+//  6. Disconnected wallet prevents actions
+//  6. Add pagination?
 
 const EditCuratedList: React.FC = () => {
   const router = useRouter();
@@ -91,19 +99,22 @@ const EditCuratedList: React.FC = () => {
   }, [urlNetworkId, curatedListAddress, isLoadingCuratedList, toast]);
 
   const addEntry = async (item: IListEntry) => {
-    // TODO write validation
     try {
       const provider = new BrowserProvider(walletProvider as Eip1193Provider);
       if (!provider) {
         toast({
           title: 'Provider error',
-          description: error.message,
+          description: 'Make sure you are connected to a wallet provider',
           status: 'error',
           duration: 9000,
           isClosable: true,
         });
       }
-      await createEntry(item.addressOfEntry, curatedListAddress, provider);
+      await createEntry(
+        item.addressOfEntry,
+        curatedListAddress as string,
+        provider
+      );
     } catch (error: any) {
       console.error('Error creating entry', error);
       toast({

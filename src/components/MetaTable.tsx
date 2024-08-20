@@ -10,7 +10,7 @@ import {
   Tr,
 } from '@chakra-ui/react';
 import { useEffect, useState } from 'react';
-import { IListEntry } from '@/types/curatedList';
+import { IListEntry } from '@/types/lsp8Data';
 
 const MetaTable = ({
   entries,
@@ -67,7 +67,7 @@ const MetaTable = ({
             <Td>
               <Input
                 name="addressOfEntry"
-                value={newItem.addresOfEntry}
+                value={newItem.addressOfEntry}
                 onChange={handleInputChange}
                 placeholder="Paste item contract address"
               />
