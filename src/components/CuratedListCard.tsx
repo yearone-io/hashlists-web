@@ -27,20 +27,24 @@ const CuratedListCard: React.FC<AssetCardProps> = ({ asset, chainId }) => {
         src={images[0].url.replace('ipfs://', urlNetwork.ipfsGateway + '/')}
         alt={name}
         borderRadius="full"
-        boxSize="60px"
+        boxSize="80px"
         objectFit="cover"
         border="1px solid var(--chakra-colors-hashlists-grey)"
         mr={4}
       />
       <Stack spacing={2} flex={1}>
-        <Text fontWeight="bold" fontSize="lg">
+        <Text fontWeight="bold" fontSize="lg" color={'hashlists.grey'}>
           {name}, ${asset.symbol}
         </Text>
-        <Text fontSize="sm">By: {formatAddress(asset.creators[0])}</Text>
+        <Text fontSize="sm" color={'hashlists.grey'}>
+          <strong>By:</strong> {formatAddress(asset.creators[0])}
+        </Text>
         <HStack spacing={2}>
-          {links.map((link) => (
+          {links.map((link, index) => (
             <Link key={link.url} href={link.url} isExternal>
+              {index > 0 && ' | '}
               {link.title}
+              {index === links.length - 1 && links.length > 1 && ' | '}
             </Link>
           ))}
         </HStack>
@@ -53,7 +57,7 @@ const CuratedListCard: React.FC<AssetCardProps> = ({ asset, chainId }) => {
         </HStack>
       </Stack>
       <Stack flex={4}>
-        <Text fontSize="sm" color="gray.600">
+        <Text fontSize="sm" color={'hashlists.grey'}>
           {description}
         </Text>
       </Stack>
