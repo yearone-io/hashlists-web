@@ -11,6 +11,7 @@ import {
 } from '@chakra-ui/react';
 import { useEffect, useState } from 'react';
 import { IListEntry } from '@/types/lsp8Data';
+import { FaCheckCircle } from 'react-icons/fa';
 
 const MetaTable = ({
   entries,
@@ -47,38 +48,73 @@ const MetaTable = ({
 
   return (
     <Box>
-      <Table variant="simple">
+      <Table
+        variant="simple"
+        border=" 1px solid var(--chakra-colors-hashlists-grey)"
+        borderRadius="md"
+      >
         <Thead>
           <Tr>
-            <Th>Address</Th>
-            <Th>Extracted Metadata</Th>
-            <Th>Curator Note</Th>
+            <Th
+              border=" 1px solid var(--chakra-colors-hashlists-grey)"
+              w="50px"
+            ></Th>
+            <Th border=" 1px solid var(--chakra-colors-hashlists-grey)">
+              Address
+            </Th>
+            <Th border=" 1px solid var(--chakra-colors-hashlists-grey)">
+              Extracted Metadata
+            </Th>
+            <Th border=" 1px solid var(--chakra-colors-hashlists-grey)">
+              Curator Note
+            </Th>
           </Tr>
         </Thead>
         <Tbody>
           {items.map((item, index) => (
             <Tr key={index}>
-              <Td>{item.addressOfEntry}</Td>
-              <Td>{item.extractedMetadata}</Td>
-              <Td>{item.curatorNote}</Td>
+              <Td
+                border=" 1px solid var(--chakra-colors-hashlists-grey)"
+                w="50px"
+              >
+                <FaCheckCircle />
+              </Td>
+              <Td border=" 1px solid var(--chakra-colors-hashlists-grey)">
+                {item.addressOfEntry}
+              </Td>
+              <Td border=" 1px solid var(--chakra-colors-hashlists-grey)">
+                No metadata detected
+              </Td>
+              <Td border=" 1px solid var(--chakra-colors-hashlists-grey)"></Td>
             </Tr>
           ))}
           <Tr>
-            <Td>
+            <Td
+              border=" 1px solid var(--chakra-colors-hashlists-grey)"
+              w="50px"
+              opacity=".4"
+            >
+              <FaCheckCircle />
+            </Td>
+            <Td border=" 1px solid var(--chakra-colors-hashlists-grey)">
               <Input
                 name="addressOfEntry"
                 value={newItem.addressOfEntry}
                 onChange={handleInputChange}
                 placeholder="Paste item contract address"
+                border="none"
               />
             </Td>
-            <Td>No metadata detected</Td>
-            <Td>
+            <Td border=" 1px solid var(--chakra-colors-hashlists-grey)">
+              No metadata detected
+            </Td>
+            <Td border=" 1px solid var(--chakra-colors-hashlists-grey)">
               <Input
                 name="curatorNote"
                 value={newItem.curatorNote}
                 onChange={handleInputChange}
                 placeholder="Describe the reasoning behind your curation"
+                border="none"
               />
             </Td>
           </Tr>
