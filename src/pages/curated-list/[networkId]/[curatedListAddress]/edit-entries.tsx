@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { use, useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
 import { Box, Flex, Heading, useToast } from '@chakra-ui/react';
 import Error from 'next/error';
@@ -12,8 +12,7 @@ import MetaTable from '@/components/MetaTable';
 import { IListEntry } from '@/types/curatedList';
 import { BrowserProvider, Eip1193Provider } from 'ethers';
 import { useWeb3ModalProvider } from '@web3modal/ethers/react';
-
-// VALIDATE CREATOR
+// todo validate creator
 
 const EditCuratedList: React.FC = () => {
   const router = useRouter();
@@ -27,69 +26,69 @@ const EditCuratedList: React.FC = () => {
   const urlNetworkId = parseInt(networkId as string);
   const toast = useToast();
 
-  const fetchCuratedList = useCallback(async () => {
-    setIsLoadingCuratedList(true);
-    if (urlNetworkId && curatedListAddress) {
-      try {
-        const curatedListData = await getAssetBasicInfo(
-          urlNetworkId,
-          curatedListAddress as string
-        );
-        setAsset(curatedListData);
-        console.log('curatedListData', curatedListData);
-        setIsLoadingCuratedList(false);
-      } catch (error: any) {
-        console.error('Error fetching curated list', error);
-        setIsLoadingCuratedList(false);
-        toast({
-          title: 'Error fetching curated list',
-          description: error.message,
-          status: 'error',
-          duration: 9000,
-          isClosable: true,
-        });
+  // fetch curated list data
+  useEffect(() => {
+    const fetchCuratedList = async () => {
+      setIsLoadingCuratedList(true);
+      if (urlNetworkId && curatedListAddress) {
+        try {
+          const curatedListData = await getAssetBasicInfo(
+            urlNetworkId,
+            curatedListAddress as string
+          );
+          setAsset(curatedListData);
+          console.log('curatedListData', curatedListData);
+          setIsLoadingCuratedList(false);
+        } catch (error: any) {
+          console.error('Error fetching curated list', error);
+          setIsLoadingCuratedList(false);
+          toast({
+            title: 'Error fetching curated list',
+            description: error.message,
+            status: 'error',
+            duration: 9000,
+            isClosable: true,
+          });
+        }
       }
-    }
+    };
+
+    fetchCuratedList();
   }, [urlNetworkId, curatedListAddress, toast]);
 
-  // Fetch curated list data
-  useEffect(() => {
-    fetchCuratedList();
-  }, [fetchCuratedList]);
-
   // Fetch list entry ids
-  const fetchTokenIds = useCallback(async () => {
-    setIsLoadingEntries(true);
-    if (curatedListAddress && !isLoadingCuratedList) {
-      try {
-        const entries = await getEntries(
-          urlNetworkId,
-          curatedListAddress as string
-        );
-        const formattedEntries = entries.map((entry: string) => {
-          return { addressOfEntry: entry };
-        });
-
-        setEntries(formattedEntries);
-        setIsLoadingEntries(false);
-      } catch (error: any) {
-        console.error('Error fetching token IDs', error);
-        toast({
-          title: 'Error fetching token IDs',
-          description: error.message,
-          status: 'error',
-          duration: 9000,
-          isClosable: true,
-        });
-      } finally {
-        setIsLoadingEntries(false);
-      }
-    }
-  }, [curatedListAddress, isLoadingCuratedList, urlNetworkId, toast]);
-
   useEffect(() => {
+    const fetchTokenIds = async () => {
+      setIsLoadingEntries(true);
+      if (curatedListAddress && !isLoadingCuratedList) {
+        try {
+          const entries = await getEntries(
+            urlNetworkId,
+            curatedListAddress as string
+          );
+          const formattedEntries = entries.map((entry: string) => {
+            return { addressOfEntry: entry };
+          });
+
+          setEntries(formattedEntries);
+          setIsLoadingEntries(false);
+        } catch (error: any) {
+          console.error('Error fetching token IDs', error);
+          toast({
+            title: 'Error fetching token IDs',
+            description: error.message,
+            status: 'error',
+            duration: 9000,
+            isClosable: true,
+          });
+        } finally {
+          setIsLoadingEntries(false);
+        }
+      }
+    };
+
     fetchTokenIds();
-  }, [fetchTokenIds]);
+  }, [urlNetworkId, curatedListAddress, isLoadingCuratedList, toast]);
 
   const addEntry = async (item: IListEntry) => {
     // TODO write validation
@@ -98,27 +97,13 @@ const EditCuratedList: React.FC = () => {
       if (!provider) {
         toast({
           title: 'Provider error',
-          description: 'No provider available',
+          description: error.message,
           status: 'error',
           duration: 9000,
           isClosable: true,
         });
-        return;
       }
-      const entry = await createEntry(
-        item.addressOfEntry,
-        curatedListAddress,
-        provider
-      );
-      await entry.wait();
-      await fetchTokenIds();
-      toast({
-        title: 'Entry created',
-        description: 'Entry created successfully',
-        status: 'success',
-        duration: 9000,
-        isClosable: true,
-      });
+      await createEntry(item.addressOfEntry, curatedListAddress, provider);
     } catch (error: any) {
       console.error('Error creating entry', error);
       toast({
