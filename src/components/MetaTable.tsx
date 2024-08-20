@@ -8,6 +8,7 @@ import {
   Th,
   Thead,
   Tr,
+  useBreakpointValue,
 } from '@chakra-ui/react';
 import { useEffect, useState } from 'react';
 import { IListEntry } from '@/types/lsp8Data';
@@ -42,30 +43,36 @@ const MetaTable = ({
     }));
   };
 
+  // Responsive table width
+  // TODO TEST ON MOBILE
+  const tableWidth = useBreakpointValue({ base: '100%', md: 'auto' });
+
   if (isLoading) {
     return <Box>Loading...</Box>;
   }
 
   return (
-    <Box>
+    <Box overflowX="auto" mr={3}>
       <Table
         variant="simple"
-        border=" 1px solid var(--chakra-colors-hashlists-grey)"
+        border="1px solid var(--chakra-colors-hashlists-grey)"
         borderRadius="md"
+        width={tableWidth}
+        minWidth="100%"
       >
         <Thead>
           <Tr>
             <Th
-              border=" 1px solid var(--chakra-colors-hashlists-grey)"
+              border="1px solid var(--chakra-colors-hashlists-grey)"
               w="50px"
             ></Th>
-            <Th border=" 1px solid var(--chakra-colors-hashlists-grey)">
+            <Th border="1px solid var(--chakra-colors-hashlists-grey)">
               Address
             </Th>
-            <Th border=" 1px solid var(--chakra-colors-hashlists-grey)">
+            <Th border="1px solid var(--chakra-colors-hashlists-grey)">
               Extracted Metadata
             </Th>
-            <Th border=" 1px solid var(--chakra-colors-hashlists-grey)">
+            <Th border="1px solid var(--chakra-colors-hashlists-grey)">
               Curator Note
             </Th>
           </Tr>
@@ -74,29 +81,29 @@ const MetaTable = ({
           {items.map((item, index) => (
             <Tr key={index}>
               <Td
-                border=" 1px solid var(--chakra-colors-hashlists-grey)"
+                border="1px solid var(--chakra-colors-hashlists-grey)"
                 w="50px"
               >
                 <FaCheckCircle />
               </Td>
-              <Td border=" 1px solid var(--chakra-colors-hashlists-grey)">
+              <Td border="1px solid var(--chakra-colors-hashlists-grey)">
                 {item.addressOfEntry}
               </Td>
-              <Td border=" 1px solid var(--chakra-colors-hashlists-grey)">
+              <Td border="1px solid var(--chakra-colors-hashlists-grey)">
                 No metadata detected
               </Td>
-              <Td border=" 1px solid var(--chakra-colors-hashlists-grey)"></Td>
+              <Td border="1px solid var(--chakra-colors-hashlists-grey)"></Td>
             </Tr>
           ))}
           <Tr>
             <Td
-              border=" 1px solid var(--chakra-colors-hashlists-grey)"
+              border="1px solid var(--chakra-colors-hashlists-grey)"
               w="50px"
               opacity=".4"
             >
               <FaCheckCircle />
             </Td>
-            <Td border=" 1px solid var(--chakra-colors-hashlists-grey)">
+            <Td border="1px solid var(--chakra-colors-hashlists-grey)">
               <Input
                 name="addressOfEntry"
                 value={newItem.addressOfEntry}
@@ -105,10 +112,10 @@ const MetaTable = ({
                 border="none"
               />
             </Td>
-            <Td border=" 1px solid var(--chakra-colors-hashlists-grey)">
+            <Td border="1px solid var(--chakra-colors-hashlists-grey)">
               No metadata detected
             </Td>
-            <Td border=" 1px solid var(--chakra-colors-hashlists-grey)">
+            <Td border="1px solid var(--chakra-colors-hashlists-grey)">
               <Input
                 name="curatorNote"
                 value={newItem.curatorNote}
