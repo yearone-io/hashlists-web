@@ -1,21 +1,23 @@
 import React from 'react';
 import {
+  Box,
   Flex,
   Step,
-  StepIndicator,
-  StepNumber,
   Stepper,
   StepSeparator,
-  StepStatus,
   StepTitle,
 } from '@chakra-ui/react';
+import { FaCheckCircle } from 'react-icons/fa';
 
 interface FormStepperProps {
   steps: { title: string; complete: boolean }[];
   activeStep: number;
 }
 
-const FormStepper: React.FC<FormStepperProps> = ({ steps, activeStep }) => {
+const FormStepper: React.FC<FormStepperProps> = ({
+  steps,
+  activeStep,
+}: FormStepperProps) => {
   return (
     <Stepper
       bgColor={'#FFF8DD'}
@@ -27,50 +29,33 @@ const FormStepper: React.FC<FormStepperProps> = ({ steps, activeStep }) => {
       border={'1px solid #053241'}
       borderRadius={'10px'}
     >
-      {steps.map((step, index) => (
-        <Step
-          key={index}
-          as={Flex}
-          alignItems={'center'}
-          opacity={step.complete || index === activeStep ? 1 : 0.6}
-        >
-          <StepIndicator
-            border={'1px solid #053241'}
-            color={'#053241'}
-            fontWeight={600}
-            sx={{
-              '[data-status=complete] &': {
-                border: '1px solid #053241',
-              },
-              '[data-status=active] &': {
-                border: '1px solid #053241',
-                background: '#053241',
-                color: 'white',
-              },
-              '[data-status=incomplete] &': {
-                border: '1px solid #053241',
-              },
-            }}
-          >
-            <StepStatus
-              complete={<StepNumber />}
-              incomplete={<StepNumber />}
-              active={<StepNumber />}
-            />
-          </StepIndicator>
-          <StepTitle
-            style={{
-              color: '#053241',
-              fontWeight: '500',
-              width: '100%',
-              fontFamily: 'Montserrat',
-            }}
-          >
-            {step.title}
-          </StepTitle>
-          <StepSeparator />
-        </Step>
-      ))}
+      {steps.map(
+        (step: { title: string; complete: boolean }, index: number) => (
+          <Step key={index} as={Flex} alignItems={'center'} width="100%">
+            <Flex
+              alignItems="center"
+              justifyContent="space-between"
+              width="100%"
+            >
+              <StepTitle
+                style={{
+                  color: 'hashlists.grey',
+                  fontWeight: '500',
+                  width: '100%',
+                  fontFamily: 'Montserrat',
+                  letterSpacing: '10%',
+                }}
+              >
+                {index + 1}. {step.title}
+              </StepTitle>
+              <Box opacity={step.complete || index <= activeStep ? 1 : 0.4}>
+                <FaCheckCircle />
+              </Box>
+            </Flex>
+            <StepSeparator />
+          </Step>
+        )
+      )}
     </Stepper>
   );
 };

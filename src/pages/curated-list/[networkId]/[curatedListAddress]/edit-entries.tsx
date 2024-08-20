@@ -151,7 +151,7 @@ const EditCuratedList: React.FC = () => {
       flexWrap={'wrap'}
       gap={16}
     >
-      <Flex gap={90}>
+      <Flex gap={90} flexDir={['column', 'column', 'row']}>
         <Flex flexDir={'column'} w={'100%'} maxWidth="230px" gap={3}>
           <Heading
             size={'md'}
