@@ -103,8 +103,7 @@ const EditCuratedList: React.FC = () => {
           isClosable: true,
         });
       }
-
-      await createEntry(item.addresOfEntry, curatedListAddress, provider);
+      await createEntry(item.addressOfEntry, curatedListAddress, provider);
     } catch (error: any) {
       console.error('Error creating entry', error);
       toast({

@@ -35,16 +35,16 @@ export const createEntry = async (
   provider: ethers.BrowserProvider
 ) => {
   // TODO validate the URL network ID is the same as the connected chain ID
+  // TODO validate the addressOfEntry is a valid byte32
   const signer = await provider?.getSigner();
   if (!signer) {
     throw new Error('Signer could not be obtained from provider.');
   }
-  debugger;
-
   const curatedListcontract = new ethers.Contract(
     curatedListAddress,
     CuratedListABI,
     signer
   );
+
   return curatedListcontract.mint(addressOfEntry);
 };
