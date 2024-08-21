@@ -22,7 +22,7 @@ const WalletConnectButton = () => {
     ? { background: '#DB7C3D', color: '#fff' }
     : { background: '#FFF8DD', color: '#053241' };
   const profileImage =
-    profile && profile.mainImage ? (
+    isConnected && profile && profile.mainImage ? (
       <Avatar
         mr={2}
         size={'sm'}
