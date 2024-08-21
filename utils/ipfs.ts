@@ -48,25 +48,31 @@ export const pintJsonToIpfs = async (data: string) => {
   }
 };
 
-export async function getImageFromIPFS(ipfsUrl: string, chainId: number | undefined): Promise<string> {
+export async function getImageFromIPFS(
+  ipfsUrl: string,
+  chainId: number | undefined
+): Promise<string> {
   // Replace the 'ipfs://' prefix with the IPFS gateway URL
   const currentNetwork = supportedNetworks.find(
     net => Number(net.chainId) === chainId
   );
-  const gatewayUrl = ipfsUrl.replace('ipfs://', currentNetwork ? `${currentNetwork.ipfsGateway}/` : 'https://ipfs.io/ipfs/');
+  const gatewayUrl = ipfsUrl.replace(
+    'ipfs://',
+    currentNetwork ? `${currentNetwork.ipfsGateway}/` : 'https://ipfs.io/ipfs/'
+  );
 
   try {
-      const response = await fetch(gatewayUrl);
-      if (!response.ok) {
-          throw new Error(`Failed to fetch image: ${response.statusText}`);
-      }
+    const response = await fetch(gatewayUrl);
+    if (!response.ok) {
+      throw new Error(`Failed to fetch image: ${response.statusText}`);
+    }
 
-      const blob = await response.blob();
-      const imageUrl = URL.createObjectURL(blob);
-      
-      return imageUrl;
+    const blob = await response.blob();
+    const imageUrl = URL.createObjectURL(blob);
+
+    return imageUrl;
   } catch (error) {
-      console.error('Error fetching image from IPFS:', error);
-      return '';
+    console.error('Error fetching image from IPFS:', error);
+    return '';
   }
 }

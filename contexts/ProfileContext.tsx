@@ -100,9 +100,9 @@ export function ProfileProvider({
 
   useEffect(() => {
     if (profile && profile.profileImage && profile.profileImage.length > 0) {
-      getImageFromIPFS(profile.profileImage[0].url, chainId).then((imageUrl) => {
+      getImageFromIPFS(profile.profileImage[0].url, chainId).then(imageUrl => {
         // @ts-ignore
-        setProfile((prevProfile) => {
+        setProfile(prevProfile => {
           return {
             ...prevProfile,
             mainImage: imageUrl,
@@ -111,7 +111,6 @@ export function ProfileProvider({
       });
     }
   }, [profile?.profileImage, chainId]);
-    
 
   // Save profile to local storage whenever it changes
   useEffect(() => {

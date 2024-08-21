@@ -13,18 +13,39 @@ const WalletConnectButton = () => {
   const { address, isConnected } = useWeb3ModalAccount();
   const { profile } = useProfile();
 
-  const buttonMessage = isConnected ? !profile ? formatAddress(address as string) : profile.name : 'Sign In';
-  const buttonStyling = isConnected ? {background: "#DB7C3D", color: "#fff"} : {background: "#FFF8DD",  color: '#053241' };
-  const profileImage = profile && profile.mainImage ? (<Avatar mr={2} size={"sm"} border={"1px solid #053241"}  name={profile.name} src={profile.mainImage} />) : null;
+  const buttonMessage = isConnected
+    ? !profile
+      ? formatAddress(address as string)
+      : profile.name
+    : 'Sign In';
+  const buttonStyling = isConnected
+    ? { background: '#DB7C3D', color: '#fff' }
+    : { background: '#FFF8DD', color: '#053241' };
+  const profileImage =
+    profile && profile.mainImage ? (
+      <Avatar
+        mr={2}
+        size={'sm'}
+        border={'1px solid #053241'}
+        name={profile.name}
+        src={profile.mainImage}
+      />
+    ) : null;
   return (
-      <Button
-        style={{fontFamily: 'Montserrat', fontWeight: 600, border: "1px solid #053241", borderRadius: 10, ...buttonStyling}}
-        onClick={() => open()}
-        size={'md'}
-      >
-        {profileImage}
-        {buttonMessage}
-      </Button>
+    <Button
+      style={{
+        fontFamily: 'Montserrat',
+        fontWeight: 600,
+        border: '1px solid #053241',
+        borderRadius: 10,
+        ...buttonStyling,
+      }}
+      onClick={() => open()}
+      size={'md'}
+    >
+      {profileImage}
+      {buttonMessage}
+    </Button>
   );
 };
 
