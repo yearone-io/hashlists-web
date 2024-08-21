@@ -47,6 +47,11 @@ export default function Page({ params }: { params: { networkId: string } }) {
         iconIpfsHash = await pinFileToIPFS(data.title, data.icon);
         data.iconIpfsHash = iconIpfsHash;
       }
+      let imageIpfsHash;
+      if (data.image) {
+        imageIpfsHash = await pinFileToIPFS(data.title, data.image);
+        data.imageIpfsHash = imageIpfsHash;
+      }
       setCollectionData(data);
     } catch (error: any) {
       console.error('Error pinning to IPFS', error);

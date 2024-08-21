@@ -11,7 +11,6 @@ interface AssetCardProps {
 const CuratedListCard: React.FC<AssetCardProps> = ({ asset, chainId }) => {
   const urlNetwork = getNetwork(chainId);
   const { name, description, links, images, attributes } = asset.metadata;
-
   return (
     <Box
       border="1px"
@@ -23,15 +22,21 @@ const CuratedListCard: React.FC<AssetCardProps> = ({ asset, chainId }) => {
       bg="white"
       boxShadow="sm"
     >
-      <Image
-        src={images[0].url.replace('ipfs://', urlNetwork.ipfsGateway + '/')}
-        alt={name}
-        borderRadius="full"
-        boxSize="60px"
-        objectFit="cover"
-        border="1px solid var(--chakra-colors-hashlists-grey)"
-        mr={4}
-      />
+      {/*TODO figure out why images come back with nested array */}
+      {images.length > 0 && images[0].length && (
+        <Image
+          src={images[0][0].url.replace(
+            'ipfs://',
+            urlNetwork.ipfsGateway + '/'
+          )}
+          alt={name}
+          borderRadius="full"
+          boxSize="60px"
+          objectFit="cover"
+          border="1px solid var(--chakra-colors-hashlists-grey)"
+          mr={4}
+        />
+      )}
       <Stack spacing={2} flex={1}>
         <Text fontWeight="bold" fontSize="lg">
           {name}, ${asset.symbol}

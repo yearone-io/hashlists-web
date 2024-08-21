@@ -12,28 +12,31 @@ import { hashData } from '@erc725/erc725.js/build/main/src/lib/utils';
 
 async function createMetadata(erc725: ERC725, data: CreateFormData) {
   const icons: Image[] = [];
-  const images: Image[] = [];
   if (data.icon && data.iconIpfsHash) {
-    const iconDataStream = await data.icon.stream();
-    const hashedIcon = hashData(iconDataStream, 'keccak256(bytes)');
-    console.log('hashedIcon', hashedIcon);
+    const iconDataStream = data.icon.stream().getReader().read();
+    const iconHash = hashData(iconDataStream, 'keccak256(bytes)');
     icons.push({
       width: data.iconWidth!,
       height: data.iconHeight!,
       url: `ipfs://${data.iconIpfsHash}`,
       verification: {
         method: 'keccak256(bytes)',
-        data: hashedIcon,
+        data: iconHash,
       },
     });
+  }
 
+  const images: Image[] = [];
+  if (data.image && data.imageIpfsHash) {
+    const imageDataStream = data.image.stream().getReader().read();
+    const imageHash = hashData(imageDataStream, 'keccak256(bytes)');
     images.push({
-      width: data.iconWidth!,
-      height: data.iconHeight!,
-      url: `ipfs://${data.iconIpfsHash}`,
+      width: data.imageWidth!,
+      height: data.imageHeight!,
+      url: `ipfs://${data.imageIpfsHash}`,
       verification: {
         method: 'keccak256(bytes)',
-        data: hashedIcon,
+        data: imageHash,
       },
     });
   }
@@ -85,7 +88,6 @@ export const createNewCuratedList = async (
   );
   const erc725 = new ERC725(LSP4DigitalAsset, '', '', {});
   const metadata = await createMetadata(erc725, data);
-  console.log('metadata', metadata);
   const lsp8CollectionMetadataIpfsHash = await pintJsonToIpfs(metadata);
   console.log('✨ Minting new NFT...', lsp8CollectionMetadataIpfsHash);
   const curatedListEncodeMetadata = erc725.encodeData([
