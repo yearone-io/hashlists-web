@@ -14,6 +14,7 @@ import lsp3ProfileSchema from '@erc725/erc725.js/schemas/LSP3ProfileMetadata.jso
 import { ERC725, ERC725JSONSchema } from '@erc725/erc725.js';
 
 import supportedNetworks from '@/constants/SupportedNetworks.json';
+import { getImageFromIPFS } from '@/utils/ipfs';
 
 interface Profile {
   name: string;
@@ -22,6 +23,7 @@ interface Profile {
   links: Link[];
   profileImage: Image[];
   backgroundImage: Image[];
+  mainImage: string | undefined;
 }
 
 interface Link {
@@ -95,6 +97,20 @@ export function ProfileProvider({
       setProfile(null);
     }
   }, [address]);
+
+  useEffect(() => {
+    if (profile && profile.profileImage && profile.profileImage.length > 0) {
+      getImageFromIPFS(profile.profileImage[0].url, chainId).then(imageUrl => {
+        // @ts-ignore
+        setProfile(prevProfile => {
+          return {
+            ...prevProfile,
+            mainImage: imageUrl,
+          };
+        });
+      });
+    }
+  }, [profile?.profileImage, chainId]);
 
   // Save profile to local storage whenever it changes
   useEffect(() => {

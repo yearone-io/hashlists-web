@@ -1,5 +1,6 @@
 import React from 'react';
 import { Text, useColorModeValue, VStack, Flex } from '@chakra-ui/react';
+import WalletConnectButton from '@/components/WalletConnectButton';
 
 interface SignInBoxProps {
   boxText: string;
@@ -28,7 +29,7 @@ const SignInBox = ({ boxText }: SignInBoxProps) => {
         >
           {boxText}
         </Text>
-        <w3m-button balance="hide" size="md" />
+        <WalletConnectButton />
       </VStack>
     </Flex>
   );

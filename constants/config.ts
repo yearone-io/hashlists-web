@@ -17,3 +17,10 @@ export const config = {
     walletConnectProjectID: process.env.NEXT_PUBLIC_WALLET_CONNECT_PROJECT_ID,
   },
 };
+
+export const chainImages = {
+  42: '/lyx_icon_mainnet.svg',
+  4201: '/lyx_icon_testnet.svg',
+  421614: '/arbitrum_icon_testnet.svg',
+  42161: '/arbitrum_icon.svg',
+};
