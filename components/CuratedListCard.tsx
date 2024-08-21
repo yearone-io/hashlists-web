@@ -1,5 +1,14 @@
 import React from 'react';
-import { Box, Image, Text, Link, Badge, HStack, Stack } from '@chakra-ui/react';
+import {
+  Badge,
+  Box,
+  Flex,
+  HStack,
+  Image,
+  Link,
+  Stack,
+  Text,
+} from '@chakra-ui/react';
 import { ILSP8Asset } from '@/types/lsp8Data';
 import { formatAddress, getNetwork } from '@/utils/utils';
 
@@ -17,13 +26,12 @@ const CuratedListCard: React.FC<AssetCardProps> = ({ asset, chainId }) => {
       borderColor="hashlists.grey"
       borderRadius="md"
       p={4}
-      display="flex"
-      alignItems="center"
       bg="white"
       boxShadow="sm"
     >
       {/*TODO figure out why images come back with nested array */}
       {images.length > 0 && images[0].length && (
+        <Flex direction={['column', 'column', 'row']} alignItems="center">
         <Image
           src={images[0][0].url.replace(
             'ipfs://',
@@ -31,37 +39,46 @@ const CuratedListCard: React.FC<AssetCardProps> = ({ asset, chainId }) => {
           )}
           alt={name}
           borderRadius="full"
-          boxSize="60px"
+          boxSize={['60px', '80px']}
           objectFit="cover"
-          border="1px solid var(--chakra-colors-hashlists-grey)"
-          mr={4}
+          border="1px solid var(--chakra-colors-hashlists-grey)"mb={[4, 4, 0]}
+          mr={[0, 0, 4]}
         />
-      )}
-      <Stack spacing={2} flex={1}>
-        <Text fontWeight="bold" fontSize="lg">
-          {name}, ${asset.symbol}
-        </Text>
-        <Text fontSize="sm">By: {formatAddress(asset.creators[0])}</Text>
-        <HStack spacing={2}>
-          {links.map(link => (
-            <Link key={link.url} href={link.url} isExternal>
-              {link.title}
-            </Link>
-          ))}
-        </HStack>
-        <HStack spacing={2} mt={2}>
-          {attributes.map((attr, index) => (
-            <Badge key={index} colorScheme="orange">
-              {attr}
-            </Badge>
-          ))}
-        </HStack>
-      </Stack>
-      <Stack flex={4}>
-        <Text fontSize="sm" color="gray.600">
-          {description}
-        </Text>
-      </Stack>
+        )}
+        <Stack spacing={2} flex={1} mb={[4, 4, 0]}>
+          <Text
+            fontWeight="bold"
+            fontSize={['md', 'lg']}
+            color={'hashlists.grey'}
+          >
+            {name}, ${asset.symbol}
+          </Text>
+          <Text fontSize={['xs', 'sm']} color={'hashlists.grey'}>
+            <strong>By:</strong> {formatAddress(asset.creators[0])}
+          </Text>
+          <HStack spacing={2} wrap="wrap">
+            {links.map((link, index) => (
+              <Link key={link.url} href={link.url} isExternal>
+                {index > 0 && ' | '}
+                {link.title}
+                {index === links.length - 1 && links.length > 1 && ' | '}
+              </Link>
+            ))}
+          </HStack>
+          <HStack spacing={2} mt={2} wrap="wrap">
+            {attributes.map((attr, index) => (
+              <Badge key={index} colorScheme="orange">
+                {attr}
+              </Badge>
+            ))}
+          </HStack>
+        </Stack>
+        <Stack flex={1}>
+          <Text fontSize={['xs', 'sm']} color={'hashlists.grey'}>
+            {description}
+          </Text>
+        </Stack>
+      </Flex>
     </Box>
   );
 };

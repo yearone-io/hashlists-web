@@ -20,3 +20,9 @@ export interface ILSP8Asset {
   metadata: ILSP8Metadata;
   creators: string[];
 }
+
+export interface IListEntry {
+  addressOfEntry: string;
+  extractedMetadata?: any; // todo: this is tbd
+  curatorNote?: string; // todo: this is tbd
+}
