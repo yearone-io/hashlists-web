@@ -10,5 +10,7 @@ export interface CreateFormData {
   iconHeight: number | null;
   iconIpfsHash: string | null;
   image: File | null;
+  imageHeight: number | null;
+  imageWidth: number | null;
   by: string; // Creator address
 }

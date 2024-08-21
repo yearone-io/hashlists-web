@@ -80,6 +80,9 @@ const CreateLSP8Collection: React.FC<CreateLSP8CollectionProps> = ({
                 setValue('icon', file);
                 setValue('iconWidth', width);
                 setValue('iconHeight', height);
+                setValue('image', file);
+                setValue('imageWidth', width);
+                setValue('imageHeight', height);
               }}
             />
           </FormControl>

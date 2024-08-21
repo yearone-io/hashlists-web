@@ -7,42 +7,66 @@ import { CreateFormData } from '@/types/create';
 import { pintJsonToIpfs } from '@/utils/ipfs';
 import { ILSP8Asset } from '@/types/lsp8Data';
 import { getNetwork } from '@/utils/utils';
+import { generateLSP4JSON, Image } from '@lukso/lsp-utils';
+import { hashData } from '@erc725/erc725.js/build/main/src/lib/utils';
 
 async function createMetadata(erc725: ERC725, data: CreateFormData) {
-  const icons = [];
+  const icons: Image[] = [];
+  const images: Image[] = [];
   if (data.icon && data.iconIpfsHash) {
+    const iconDataStream = await data.icon.stream();
+    const hashedIcon = hashData(iconDataStream, 'keccak256(bytes)');
+    console.log('hashedIcon', hashedIcon);
     icons.push({
-      width: data.iconWidth,
-      height: data.iconHeight,
+      width: data.iconWidth!,
+      height: data.iconHeight!,
       url: `ipfs://${data.iconIpfsHash}`,
+      verification: {
+        method: 'keccak256(bytes)',
+        data: hashedIcon,
+      },
+    });
+
+    images.push({
+      width: data.iconWidth!,
+      height: data.iconHeight!,
+      url: `ipfs://${data.iconIpfsHash}`,
+      verification: {
+        method: 'keccak256(bytes)',
+        data: hashedIcon,
+      },
     });
   }
-  return {
-    LSP4Metadata: {
-      name: data.title,
-      description: data.description,
-      links: [
-        {
-          title: 'Website',
-          url: 'https://yearone.io/portfolio/',
-        },
-      ],
+  return generateLSP4JSON(
+    data.title,
+    data.description,
+    [
+      {
+        title: 'Website',
+        url: 'https://yearone.io/portfolio/',
+      },
+    ],
+    [],
+    {
+      lsp7icons: [],
+      lsp8icons: [],
       icons: icons,
-      images: [
+    },
+    {
+      imageFields: [
         {
-          width: 1024,
-          height: 974,
-          url: 'ipfs://QmS3jF9jsoG6gnyJ7wCeJ4bej2aJEnPSv527UV8KxjBDAA',
-          verification: {
-            method: 'keccak256(bytes)',
-            data: '0xdd6b5fb6dc984fda0222fb6f6e96b471c0667b12f03b1e804f7b5e6ab62acdb0',
-          },
+          images: images,
+          lsp8images: [],
+          lsp7images: [],
         },
       ],
-      assets: [],
-      attributes: [],
     },
-  };
+    {
+      assets: [],
+      lsp8assets: [],
+      lsp7assets: [],
+    }
+  );
 }
 
 /**
@@ -61,9 +85,8 @@ export const createNewCuratedList = async (
   );
   const erc725 = new ERC725(LSP4DigitalAsset, '', '', {});
   const metadata = await createMetadata(erc725, data);
-  const lsp8CollectionMetadataIpfsHash = await pintJsonToIpfs(
-    JSON.stringify(metadata)
-  );
+  console.log('metadata', metadata);
+  const lsp8CollectionMetadataIpfsHash = await pintJsonToIpfs(metadata);
   console.log('✨ Minting new NFT...', lsp8CollectionMetadataIpfsHash);
   const curatedListEncodeMetadata = erc725.encodeData([
     {
