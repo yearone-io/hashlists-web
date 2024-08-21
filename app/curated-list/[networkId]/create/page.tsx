@@ -34,6 +34,9 @@ export default function Page({ params }: { params: { networkId: string } }) {
     iconHeight: null,
     iconIpfsHash: null,
     image: null,
+    imageHeight: null,
+    imageWidth: null,
+    imageIpfsHash: null,
     by: !!address ? address : '',
   });
 
