@@ -1,5 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  reactStrictMode: false,
   images: {
     /** Allow images from all domains
      *  @next/image
@@ -19,7 +20,7 @@ const nextConfig = {
   },
   // Wallet Connect Configuration
   // https://docs.walletconnect.com/web3modal/nextjs/about
-  webpack: (config) => {
+  webpack: config => {
     config.externals.push('pino-pretty', 'lokijs', 'encoding');
     return config;
   },
