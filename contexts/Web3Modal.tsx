@@ -1,6 +1,7 @@
+'use client';
 import { createWeb3Modal, defaultConfig } from '@web3modal/ethers/react';
 import supportedNetworks from '@/constants/SupportedNetworks.json';
-import { config } from '@/constants/config';
+import { chainImages, config } from '@/constants/config';
 
 // Wallet Connect: Metadata Setup
 const metadata = {
@@ -25,11 +26,7 @@ const chains = supportedNetworks.map(network => ({
 }));
 
 // Wallet Connect: Chain Images
-const walletConnectChainImages = {
-  42: '/lyx_icon_mainnet.svg',
-  4201: '/lyx_icon_testnet.svg',
-  421614: '/arbitrum_icon_testnet.svg',
-};
+const walletConnectChainImages = chainImages;
 
 // WalletConnect: Web3 Modal Instance
 createWeb3Modal({

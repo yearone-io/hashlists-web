@@ -1,11 +1,14 @@
+'use client';
 import React from 'react';
 import Link from 'next/link';
 import { Box, Flex, Image } from '@chakra-ui/react';
+import WalletConnectButton from '@/components/WalletConnectButton';
+import NetworkSelectorButton from '@/components/NetworSelectorButton';
 
 /**
  * Provides a top navigation bar including links to all pages.
  */
-const NavBar: React.FC = () => {
+const NavBar = () => {
   return (
     <nav>
       <Flex
@@ -25,10 +28,10 @@ const NavBar: React.FC = () => {
         </Box>
         <Flex gap={3}>
           <Flex>
-            <w3m-network-button />
+            <NetworkSelectorButton />
           </Flex>
           <Flex alignItems="center">
-            <w3m-button balance="hide" size="md" />
+            <WalletConnectButton />
           </Flex>
         </Flex>
       </Flex>

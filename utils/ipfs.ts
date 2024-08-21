@@ -1,8 +1,8 @@
+import supportedNetworks from '@/constants/SupportedNetworks.json';
 const axios = require('axios');
 const FormData = require('form-data');
 const PINATA_API_KEY = process.env.NEXT_PUBLIC_PINATA_API_KEY;
 const PINATA_API_SECRET = process.env.NEXT_PUBLIC_PINATA_API_SECRET;
-const Readable = require('stream').Readable;
 
 export const pinFileToIPFS = async (fileName: string, file: File) => {
   const data = new FormData();
@@ -47,3 +47,26 @@ export const pintJsonToIpfs = async (data: string) => {
     console.log(error);
   }
 };
+
+export async function getImageFromIPFS(ipfsUrl: string, chainId: number | undefined): Promise<string> {
+  // Replace the 'ipfs://' prefix with the IPFS gateway URL
+  const currentNetwork = supportedNetworks.find(
+    net => Number(net.chainId) === chainId
+  );
+  const gatewayUrl = ipfsUrl.replace('ipfs://', currentNetwork ? `${currentNetwork.ipfsGateway}/` : 'https://ipfs.io/ipfs/');
+
+  try {
+      const response = await fetch(gatewayUrl);
+      if (!response.ok) {
+          throw new Error(`Failed to fetch image: ${response.statusText}`);
+      }
+
+      const blob = await response.blob();
+      const imageUrl = URL.createObjectURL(blob);
+      
+      return imageUrl;
+  } catch (error) {
+      console.error('Error fetching image from IPFS:', error);
+      return '';
+  }
+}

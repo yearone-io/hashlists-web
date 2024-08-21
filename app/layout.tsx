@@ -6,29 +6,10 @@ import './globals.css';
 
 const title = 'Hashlists Protocol';
 const description = '';
-const baseUrl = '';
-/*getNetworkConfig(
-  process.env.NEXT_PUBLIC_DEFAULT_NETWORK!
-).baseUrl;*/
 
 export const metadata: Metadata = {
   title: title,
   description: description,
-  openGraph: {
-    title: title,
-    description: description,
-    type: 'website',
-    url: baseUrl,
-    images: {
-      url: '', //  `${baseUrl}/images/ghoulie.jpg`,
-    },
-  },
-  twitter: {
-    images: {
-      url: '', // `${baseUrl}/images/ghoulie.jpg`,
-    },
-    card: 'summary_large_image',
-  },
 };
 
 export default function RootLayout({
