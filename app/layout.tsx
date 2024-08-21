@@ -20,12 +20,12 @@ export const metadata: Metadata = {
     type: 'website',
     url: baseUrl,
     images: {
-      // url: `${baseUrl}/images/ghoulie.jpg`,
+      url: '', //  `${baseUrl}/images/ghoulie.jpg`,
     },
   },
   twitter: {
     images: {
-      // url: `${baseUrl}/images/ghoulie.jpg`,
+      url: '', // `${baseUrl}/images/ghoulie.jpg`,
     },
     card: 'summary_large_image',
   },

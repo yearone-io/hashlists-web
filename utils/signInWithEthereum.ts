@@ -2,7 +2,7 @@ import { SiweMessage } from 'siwe';
 import { ethers } from 'ethers';
 import UniversalProfileContract from '@lukso/lsp-smart-contracts/artifacts/UniversalProfile.json';
 
-import { EIP_1271_MAGIC_VALUE } from '@/consts/constants';
+import { EIP_1271_MAGIC_VALUE } from '@/constants/constants';
 
 /**
  * Performs sign in with Ethereum in with a wallet or Universal
