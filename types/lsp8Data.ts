@@ -8,7 +8,7 @@ export interface ILSP8Metadata {
     height: number;
     url: string;
     verification: { method: string; data: string };
-  }[];
+  }[][];
   assets: any[];
   attributes: any[];
 }
