@@ -7,6 +7,7 @@ export const metadata: Metadata = {
 };
 
 export default function Home() {
+  console.log('Home');
   return (
     <main>
       <div>

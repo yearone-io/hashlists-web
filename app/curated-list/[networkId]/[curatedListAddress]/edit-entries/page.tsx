@@ -1,5 +1,5 @@
 'use client';
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Box, Flex, Heading, useToast } from '@chakra-ui/react';
 import Error from 'next/error';
 import { getAssetBasicInfo } from '@/services/HashlistsProtocolService';

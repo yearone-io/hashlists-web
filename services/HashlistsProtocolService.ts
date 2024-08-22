@@ -146,17 +146,12 @@ export const getAssetBasicInfo = async (
     const network = getNetwork(chainId);
     const rpcUrl = network.rpcUrl;
     const ipfsUrl = network.ipfsGateway;
-    let LSP4TokenType: number,
-      name: string,
-      symbol: string,
-      metadata: any,
-      creators: any;
+    let name: string, symbol: string, metadata: any, creators: any;
 
     const lspAsset = new ERC725(lsp4Schema, assetAddress, rpcUrl, {
       ipfsGateway: ipfsUrl,
       gas: 20_000_000,
     });
-    console.log('fetching metadata');
     const assetFetchedData = await lspAsset.fetchData([
       'LSP4TokenType',
       'LSP4TokenName',
@@ -165,7 +160,6 @@ export const getAssetBasicInfo = async (
       'LSP4Creators[]',
     ]);
     console.log('assetFetchedData', assetFetchedData);
-    LSP4TokenType = Number(assetFetchedData[0].value);
     name = String(assetFetchedData[1].value);
     symbol = String(assetFetchedData[2].value);
     metadata = assetFetchedData[3].value;
@@ -182,10 +176,9 @@ export const getAssetBasicInfo = async (
   }
 };
 
-import throttle from 'lodash/throttle';
-
 export const fetchAllMintedCuratedLists = async (chainId: number) => {
-  const hashlistsContractAddress = '0xb44023eE255D0a924d147bbb99a7dE195a081fFD';
+  const currentNetwork = getNetwork(chainId);
+  const hashlistsContractAddress = currentNetwork.hashlistsProtocolAddress;
   const rpcURLbyChainId = getNetwork(chainId).rpcUrl;
   const provider = new ethers.JsonRpcProvider(rpcURLbyChainId);
   const hashlistsContract = new ethers.Contract(
@@ -195,19 +188,14 @@ export const fetchAllMintedCuratedLists = async (chainId: number) => {
   );
 
   const totalSupply = await hashlistsContract.totalSupply();
-  const mintedAddresses = new Set<string>();
+  const mintedAddresses = [] as string[];
 
-  const throttleGetAddress = throttle(async (i: number) => {
+  for (let i = 0; i < totalSupply; i++) {
     const tokenId: ethers.BytesLike = await hashlistsContract.tokenAt(i);
     const tokenHex: string = ethers.hexlify(tokenId);
     const tokenAddress: string = ethers.getAddress('0x' + tokenHex.slice(-40));
-    mintedAddresses.add(tokenAddress);
-  }, 200); // Adjust the delay as needed
-
-  for (let i = 0; i < totalSupply; i++) {
-    await throttleGetAddress(i);
+    mintedAddresses.push(tokenAddress);
   }
 
-  console.log('Minted addresses:', mintedAddresses);
   return Array.from(mintedAddresses);
 };

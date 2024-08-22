@@ -2,7 +2,7 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { CreateFormData } from '@/types/create';
-import { Box, Heading, Flex, useToast } from '@chakra-ui/react';
+import { Box, Flex, Heading, useToast } from '@chakra-ui/react';
 import CreateLSP8Collection from '@/components/CreateLSP8Collection';
 import {
   useWeb3ModalAccount,
@@ -166,8 +166,6 @@ export default function Page({ params }: { params: { networkId: string } }) {
   if (urlNetworkId && !validNetworkIds.includes(urlNetworkId)) {
     return <Error statusCode={404} />;
   }
-
-  console.log('address', address, isConnected);
 
   return !address ? (
     <Flex

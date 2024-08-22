@@ -1,5 +1,5 @@
 // components/CuratedListSmallCard.tsx
-import { Box, Image, Text, Badge, Flex, Grid, Stack } from '@chakra-ui/react';
+import { Badge, Box, Flex, Grid, Image, Stack, Text } from '@chakra-ui/react';
 import React from 'react';
 import { ILSP8Asset } from '../types/lsp8Data';
 

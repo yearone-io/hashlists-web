@@ -15,32 +15,45 @@ export default function Page({
 }) {
   const [curatedItems, setCuratedItems] = useState<any>([]); // todo any
   const [loading, setLoading] = useState<boolean>(true);
+  const networkId = parseInt(params.networkId);
+  const [initialLoad, setInitialLoad] = useState<boolean>(true);
 
   useEffect(() => {
+    if (!initialLoad) return; // Guard against duplicate runs
+
     const fetchCuratedLists = async () => {
       try {
-        const addresses = await fetchAllMintedCuratedLists(4201); // todo from url
-        console.log('addresses', addresses);
-        // todo we need to throttle this so we are not making too many requests at once
-        const throttledGetAssetBasicInfo = throttle(async (address: string) => {
+        const addresses = await fetchAllMintedCuratedLists(networkId);
+        console.log('all addresses', addresses);
+
+        // const throttledGetAssetBasicInfo = throttle(async (address: string) => {
+        //   try {
+        //     return await getAssetBasicInfo(networkId, address);
+        //   } catch (e) {
+        //     console.log(e);
+        //     return null;
+        //   }
+        // }, 200);
+
+        for (let i = 0; i < addresses.length; i++) {
           try {
-            return await getAssetBasicInfo(4201, address);
+            if (curatedItems.find(item => item.address === addresses[i])) {
+              return;
+            }
+            const basicInfo = await getAssetBasicInfo(networkId, addresses[i]);
+            if (basicInfo) {
+              curatedItems.push(basicInfo);
+            }
           } catch (e) {
             console.log(e);
             return null;
           }
-        }, 200);
+        }
 
-        let curatedLists = await Promise.all(
-          addresses.map(
-            async address => await throttledGetAssetBasicInfo(address)
-          )
-        );
-        // remove null values
-        curatedLists = curatedLists.filter(list => (list ? true : false));
-        console.log('curatedLists', curatedLists);
-
-        setCuratedItems(curatedLists);
+        // const promises = addresses.map(address => throttledGetAssetBasicInfo(address));
+        // let curatedLists = await Promise.all(promises);
+        // curatedLists = curatedLists.filter(list => list !== null);
+        // setCuratedItems(curatedLists);
       } catch (error) {
         console.error('Error fetching curated lists', error);
       } finally {
@@ -48,8 +61,10 @@ export default function Page({
       }
     };
 
+    setInitialLoad(false); // Update state to avoid rerun
+    /// note even with this there is a re-render problem
     fetchCuratedLists();
-  }, []);
+  }, [networkId, initialLoad]);
 
   if (loading) {
     return (
