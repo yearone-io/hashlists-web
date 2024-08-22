@@ -20,17 +20,28 @@ export default function Page({
     const fetchCuratedLists = async () => {
       try {
         const addresses = await fetchAllMintedCuratedLists(4201);
-
+        console.log('addresses', addresses);
+        // todo we need to throttle this so we are not making too many requests at once
         const throttledGetAssetBasicInfo = throttle(
-          async (address: string) => await getAssetBasicInfo(4201, address),
-          200 // Adjust the delay as necessary
+          async (address: string) => {
+            try {
+              return await getAssetBasicInfo(4201, address);
+            } catch (e) {
+              console.log(e);
+              return null;
+ 
+            }
+          }, 
+          200
         );
+
 
         const curatedLists = await Promise.all(
           addresses.map(
             async address => await throttledGetAssetBasicInfo(address)
           )
         );
+        console.log('curatedLists', curatedLists);
 
         setCuratedItems(curatedLists);
       } catch (error) {
