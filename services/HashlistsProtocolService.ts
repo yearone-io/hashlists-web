@@ -7,7 +7,6 @@ import { CreateFormData } from '@/types/create';
 import { pintJsonToIpfs } from '@/utils/ipfs';
 import { ILSP8Asset } from '@/types/lsp8Data';
 import { getNetwork } from '@/utils/utils';
-
 async function createMetadata(erc725: ERC725, data: CreateFormData) {
   const icons = [];
   if (data.icon && data.iconIpfsHash) {
@@ -155,4 +154,28 @@ export const getAssetBasicInfo = async (
   } catch (error) {
     console.error('error getting metadata', error);
   }
+};
+
+export const fetchAllMintedCuratedLists = async (chainId: number) => {
+  const hashlistsContractAddress = '0xb44023eE255D0a924d147bbb99a7dE195a081fFD'; // Replace with the actual contract address
+  const rpcURLbyChainId = getNetwork(chainId).rpcUrl;
+  const provider = new ethers.JsonRpcProvider(rpcURLbyChainId); // Replace with your RPC URL
+  const hashlistsContract = new ethers.Contract(
+    hashlistsContractAddress,
+    HashlistsProtocolABI,
+    provider
+  );
+
+  const totalSupply = await hashlistsContract.totalSupply();
+  const mintedAddresses: string[] = []; // Explicitly typing the array as string[]
+
+  for (let i = 0; i < totalSupply; i++) {
+    const tokenId: ethers.BytesLike = await hashlistsContract.tokenAt(i); // Explicitly type the tokenId as BytesLike
+    const tokenHex: string = ethers.hexlify(tokenId); // Convert tokenId to hex string and ensure it's treated as string
+    const tokenAddress: string = ethers.getAddress('0x' + tokenHex.slice(-40)); // Extract the last 40 characters and add '0x' prefix
+    console.log('Token Address:', tokenAddress);
+    mintedAddresses.push(tokenAddress);
+  }
+
+  return mintedAddresses;
 };
