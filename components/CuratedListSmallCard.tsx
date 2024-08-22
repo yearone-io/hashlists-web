@@ -1,29 +1,15 @@
-// components/CuratedList.tsx
-import { Box, Image, Text, Badge, Flex, Grid } from '@chakra-ui/react';
-import { FC } from 'react';
+// components/CuratedListSmallCard.tsx
+import { Box, Image, Text, Badge, Flex, Grid, Stack } from '@chakra-ui/react';
+import React from 'react';
+import { ILSP8Asset } from '../types/lsp8Data';
 
-interface CuratedItem {
-  id: number;
-  title: string;
-  author: string;
-  tags: string[];
-  description: string;
-  imageUrl: string;
+interface CuratedListSmallCardProps {
+  curatedItems: ILSP8Asset[];
 }
 
-const curatedItems: CuratedItem[] = [
-  {
-    id: 1,
-    title: 'Community Take Over Meme Coins',
-    author: '0x43...Fe2',
-    tags: ['ERC Assets', 'Memes', 'ERC20'],
-    description: 'A meticulously researched and crafted list of the best ...',
-    imageUrl: '/path/to/image.png', // replace with your actual image path
-  },
-  // Add more items as needed
-];
-
-export const CuratedListSmallCard: FC = () => {
+export const CuratedListSmallCard: React.FC<CuratedListSmallCardProps> = ({
+  curatedItems,
+}) => {
   return (
     <Grid
       templateColumns={{
@@ -36,39 +22,45 @@ export const CuratedListSmallCard: FC = () => {
     >
       {curatedItems.map(item => (
         <Box
-          key={item.id}
+          key={item.address}
           maxW="sm"
           borderWidth="1px"
           borderRadius="lg"
           overflow="hidden"
           _hover={{ shadow: 'md' }}
         >
-          <Image src={item.imageUrl} alt={item.title} />
+          {/* {item.imageUrl ? (
+            <Image src={item.imageUrl} alt={item.title} objectFit="cover" height="200px" width="100%" />
+          ) : (
+            <Box height="200px" bg="gray.200" display="flex" alignItems="center" justifyContent="center">
+              <Text color="gray.500">No Image Available</Text>
+            </Box>
+          )} */}
 
           <Box p="6">
-            <Box d="flex" alignItems="baseline">
-              {item.tags.map((tag, index) => (
-                <Badge
-                  key={index}
-                  borderRadius="full"
-                  px="2"
-                  colorScheme="teal"
-                  mr="2"
-                >
-                  {tag}
+            <Stack spacing={3}>
+              <Text fontSize="xl" fontWeight="bold">
+                {item.name}
+              </Text>
+
+              <Flex alignItems="center">
+                <Badge colorScheme="teal" mr={2}>
+                  {item.symbol}
                 </Badge>
-              ))}
-            </Box>
-
-            <Text mt="1" fontWeight="bold" as="h3" lineHeight="tight">
-              {item.title}
-            </Text>
-
-            <Text color="gray.500">By: {item.author}</Text>
-
-            <Text mt="2" color="gray.700">
-              {item.description}
-            </Text>
+              </Flex>
+              <Box>
+                <Text fontWeight="medium">Creators:</Text>
+                {item.creators.length > 0 ? (
+                  item.creators.map(creator => (
+                    <Text key={creator} color="gray.600">
+                      {creator}
+                    </Text>
+                  ))
+                ) : (
+                  <Text color="gray.500">No creators listed</Text>
+                )}
+              </Box>
+            </Stack>
           </Box>
         </Box>
       ))}

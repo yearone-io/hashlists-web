@@ -1,11 +1,11 @@
 'use client';
 import React, { use, useEffect, useState } from 'react';
 import { Box, Center, Heading, Spinner } from '@chakra-ui/react';
-import CuratedListSmallCard from '../../components/CuratedListSmallCard';
+import CuratedListSmallCard from '../../../components/CuratedListSmallCard';
 import {
   fetchAllMintedCuratedLists,
   getAssetBasicInfo,
-} from '../../services/HashlistsProtocolService';
+} from '../../../services/HashlistsProtocolService';
 import throttle from 'lodash/throttle';
 
 export default function Page({
@@ -19,28 +19,25 @@ export default function Page({
   useEffect(() => {
     const fetchCuratedLists = async () => {
       try {
-        const addresses = await fetchAllMintedCuratedLists(4201);
+        const addresses = await fetchAllMintedCuratedLists(4201); // todo from url
         console.log('addresses', addresses);
         // todo we need to throttle this so we are not making too many requests at once
-        const throttledGetAssetBasicInfo = throttle(
-          async (address: string) => {
-            try {
-              return await getAssetBasicInfo(4201, address);
-            } catch (e) {
-              console.log(e);
-              return null;
- 
-            }
-          }, 
-          200
-        );
+        const throttledGetAssetBasicInfo = throttle(async (address: string) => {
+          try {
+            return await getAssetBasicInfo(4201, address);
+          } catch (e) {
+            console.log(e);
+            return null;
+          }
+        }, 200);
 
-
-        const curatedLists = await Promise.all(
+        let curatedLists = await Promise.all(
           addresses.map(
             async address => await throttledGetAssetBasicInfo(address)
           )
         );
+        // remove null values
+        curatedLists = curatedLists.filter(list => (list ? true : false));
         console.log('curatedLists', curatedLists);
 
         setCuratedItems(curatedLists);
@@ -66,7 +63,7 @@ export default function Page({
       <Heading as="h1" mb="6">
         Latest
       </Heading>
-      <CuratedListSmallCard />
+      <CuratedListSmallCard curatedItems={curatedItems} />
     </Box>
   );
 }

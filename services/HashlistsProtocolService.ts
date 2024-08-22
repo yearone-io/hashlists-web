@@ -174,7 +174,7 @@ export const getAssetBasicInfo = async (
       name: name,
       symbol: symbol,
       address: assetAddress,
-      metadata: metadata.LSP4Metadata,
+      metadata: metadata ? metadata.LSP4Metadata : null,
       creators,
     } as ILSP8Asset;
   } catch (error) {
