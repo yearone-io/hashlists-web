@@ -20,7 +20,6 @@ interface AssetCardProps {
 const CuratedListCard: React.FC<AssetCardProps> = ({ asset, chainId }) => {
   const urlNetwork = getNetwork(chainId);
   const { name, description, links, images, attributes } = asset.metadata;
-
   return (
     <Box
       border="1px"
@@ -30,17 +29,23 @@ const CuratedListCard: React.FC<AssetCardProps> = ({ asset, chainId }) => {
       bg="white"
       boxShadow="sm"
     >
+      {/*TODO figure out why images come back with nested array */}
       <Flex direction={['column', 'column', 'row']} alignItems="center">
-        <Image
-          src={images[0].url.replace('ipfs://', urlNetwork.ipfsGateway + '/')}
-          alt={name}
-          borderRadius="full"
-          boxSize={['60px', '80px']}
-          objectFit="cover"
-          border="1px solid var(--chakra-colors-hashlists-grey)"
-          mb={[4, 4, 0]}
-          mr={[0, 0, 4]}
-        />
+        {images.length > 0 && images[0].length && (
+          <Image
+            src={images[0][0].url.replace(
+              'ipfs://',
+              urlNetwork.ipfsGateway + '/'
+            )}
+            alt={name}
+            borderRadius="full"
+            boxSize={['60px', '80px']}
+            objectFit="cover"
+            border="1px solid var(--chakra-colors-hashlists-grey)"
+            mb={[4, 4, 0]}
+            mr={[0, 0, 4]}
+          />
+        )}
         <Stack spacing={2} flex={1} mb={[4, 4, 0]}>
           <Text
             fontWeight="bold"

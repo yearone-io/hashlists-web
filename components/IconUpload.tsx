@@ -30,15 +30,6 @@ const IconUpload = ({
 
         const img = new Image();
         img.onload = () => {
-          const MAX_WIDTH = 250;
-          const MAX_HEIGHT = 250;
-          if (img.width > MAX_WIDTH || img.height > MAX_HEIGHT) {
-            setError(
-              'Selected image dimensions should not exceed 250x250 pixels.'
-            );
-            return;
-          }
-
           setImageSrc(reader.result as string);
           onFileChanged({
             file: file,
@@ -85,7 +76,6 @@ const IconUpload = ({
         onChange={handleFileChange}
         accept="image/*"
       />
-      <Text>Icon must be less than 250x250 pixels and 1MB</Text>
       <Text color={'warning'}>{error}</Text>
     </Flex>
   );

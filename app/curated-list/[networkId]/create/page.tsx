@@ -34,6 +34,9 @@ export default function Page({ params }: { params: { networkId: string } }) {
     iconHeight: null,
     iconIpfsHash: null,
     image: null,
+    imageHeight: null,
+    imageWidth: null,
+    imageIpfsHash: null,
     by: !!address ? address : '',
   });
 
@@ -46,6 +49,11 @@ export default function Page({ params }: { params: { networkId: string } }) {
       if (data.icon) {
         iconIpfsHash = await pinFileToIPFS(data.title, data.icon);
         data.iconIpfsHash = iconIpfsHash;
+      }
+      let imageIpfsHash;
+      if (data.image) {
+        imageIpfsHash = await pinFileToIPFS(data.title, data.image);
+        data.imageIpfsHash = imageIpfsHash;
       }
       setCollectionData(data);
     } catch (error: any) {
