@@ -156,10 +156,12 @@ export const getAssetBasicInfo = async (
   }
 };
 
+import throttle from 'lodash/throttle';
+
 export const fetchAllMintedCuratedLists = async (chainId: number) => {
-  const hashlistsContractAddress = '0xb44023eE255D0a924d147bbb99a7dE195a081fFD'; // Replace with the actual contract address
+  const hashlistsContractAddress = '0xb44023eE255D0a924d147bbb99a7dE195a081fFD';
   const rpcURLbyChainId = getNetwork(chainId).rpcUrl;
-  const provider = new ethers.JsonRpcProvider(rpcURLbyChainId); // Replace with your RPC URL
+  const provider = new ethers.JsonRpcProvider(rpcURLbyChainId);
   const hashlistsContract = new ethers.Contract(
     hashlistsContractAddress,
     HashlistsProtocolABI,
@@ -167,15 +169,19 @@ export const fetchAllMintedCuratedLists = async (chainId: number) => {
   );
 
   const totalSupply = await hashlistsContract.totalSupply();
-  const mintedAddresses: string[] = []; // Explicitly typing the array as string[]
+  const mintedAddresses = new Set<string>();
+
+  const throttleGetAddress = throttle(async (i: number) => {
+    const tokenId: ethers.BytesLike = await hashlistsContract.tokenAt(i);
+    const tokenHex: string = ethers.hexlify(tokenId);
+    const tokenAddress: string = ethers.getAddress('0x' + tokenHex.slice(-40));
+    mintedAddresses.add(tokenAddress);
+  }, 200); // Adjust the delay as needed
 
   for (let i = 0; i < totalSupply; i++) {
-    const tokenId: ethers.BytesLike = await hashlistsContract.tokenAt(i); // Explicitly type the tokenId as BytesLike
-    const tokenHex: string = ethers.hexlify(tokenId); // Convert tokenId to hex string and ensure it's treated as string
-    const tokenAddress: string = ethers.getAddress('0x' + tokenHex.slice(-40)); // Extract the last 40 characters and add '0x' prefix
-    console.log('Token Address:', tokenAddress);
-    mintedAddresses.push(tokenAddress);
+    await throttleGetAddress(i);
   }
 
-  return mintedAddresses;
+  console.log('Minted addresses:', mintedAddresses);
+  return Array.from(mintedAddresses);
 };

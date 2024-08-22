@@ -6,6 +6,7 @@ import {
   fetchAllMintedCuratedLists,
   getAssetBasicInfo,
 } from '../../services/HashlistsProtocolService';
+import throttle from 'lodash/throttle';
 
 export default function Page({
   params,
@@ -19,10 +20,19 @@ export default function Page({
     const fetchCuratedLists = async () => {
       try {
         const addresses = await fetchAllMintedCuratedLists(4201);
-        // const curatedLists = await Promise.all(
-        //   addresses.map(async (address) => await getAssetBasicInfo(4201, address)) // replace 1 with your chainId
-        // );
-        // setCuratedItems(curatedLists);
+
+        const throttledGetAssetBasicInfo = throttle(
+          async (address: string) => await getAssetBasicInfo(4201, address),
+          200 // Adjust the delay as necessary
+        );
+
+        const curatedLists = await Promise.all(
+          addresses.map(
+            async address => await throttledGetAssetBasicInfo(address)
+          )
+        );
+
+        setCuratedItems(curatedLists);
       } catch (error) {
         console.error('Error fetching curated lists', error);
       } finally {
