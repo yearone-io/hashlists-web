@@ -12,6 +12,7 @@ import MetaTable from '@/components/MetaTable';
 import { IListEntry } from '@/types/lsp8Data';
 import { BrowserProvider, Eip1193Provider } from 'ethers';
 import { useWeb3ModalProvider } from '@web3modal/ethers/react';
+import { addressToBytes32, isValidEVMAddress } from '@/utils/fieldValidations';
 
 // TODOS:
 //  1. Validate that conected wallet is curator
@@ -70,7 +71,7 @@ export default function Page({
     fetchTokenIds();
   }, [urlNetworkId, params.curatedListAddress, isLoadingCuratedList, toast]);
 
-  const addEntry = async (item: IListEntry) => {
+  const publishEntry = async (item: IListEntry) => {
     try {
       const provider = new BrowserProvider(walletProvider as Eip1193Provider);
       if (!provider) {
@@ -82,8 +83,11 @@ export default function Page({
           isClosable: true,
         });
       }
+      if (!isValidEVMAddress(item.addressOfEntry)) {
+        return alert('Entry must be a valid blockchain address');
+      }
       await createEntry(
-        item.addressOfEntry,
+        addressToBytes32(item.addressOfEntry),
         params.curatedListAddress as string,
         provider
       );
@@ -168,7 +172,7 @@ export default function Page({
       </Flex>
       <MetaTable
         entries={entries}
-        onAddEntry={addEntry}
+        onPublishEntry={publishEntry}
         isLoading={isLoadingEntries}
       />
     </Flex>

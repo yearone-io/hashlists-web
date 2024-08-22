@@ -14,14 +14,15 @@ import {
 import { useEffect, useState } from 'react';
 import { IListEntry } from '@/types/lsp8Data';
 import { FaCheckCircle } from 'react-icons/fa';
+import { bytes32ToAddress } from '@/utils/fieldValidations';
 
 const MetaTable = ({
   entries,
-  onAddEntry,
+  onPublishEntry,
   isLoading,
 }: {
   entries: IListEntry[];
-  onAddEntry: (entry: IListEntry) => void;
+  onPublishEntry: (entry: IListEntry) => void;
   isLoading: boolean;
 }) => {
   const [items, setItems] = useState<IListEntry[]>([]);
@@ -88,7 +89,7 @@ const MetaTable = ({
                 <FaCheckCircle />
               </Td>
               <Td border="1px solid var(--chakra-colors-hashlists-grey)">
-                {item.addressOfEntry}
+                {bytes32ToAddress(item.addressOfEntry)}
               </Td>
               <Td border="1px solid var(--chakra-colors-hashlists-grey)">
                 No metadata detected
@@ -111,6 +112,7 @@ const MetaTable = ({
                 onChange={handleInputChange}
                 placeholder="Paste item contract address"
                 border="none"
+                autoComplete="off"
               />
             </Td>
             <Td border="1px solid var(--chakra-colors-hashlists-grey)">
@@ -137,10 +139,10 @@ const MetaTable = ({
           backgroundColor={'white'}
           mt={4}
           onClick={() => {
-            onAddEntry(newItem);
+            onPublishEntry(newItem);
           }}
         >
-          Add Item
+          Publish New Entry
         </Button>
       </Flex>
     </Box>
