@@ -16,7 +16,7 @@
     "ipfsGateway": "https://api.universalprofile.cloud/ipfs",
     "explorer": "https://explorer.execution.testnet.lukso.network/",
     "token": "LYXt",
-    "hashlistsProtocolAddress": "0xb44023eE255D0a924d147bbb99a7dE195a081fFD",
+    "hashlistsProtocolAddress": "0xffDEB26db579035cA7c312bC279f9FeB5d9C8745",
     "hasUPSupport": true
   },
   {
