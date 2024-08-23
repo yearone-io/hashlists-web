@@ -1,6 +1,6 @@
 'use client';
 import React, { useEffect, useState } from 'react';
-import { VStack, Text, Button, Flex, Image } from '@chakra-ui/react';
+import { VStack, Text, Button, Flex, Image, useToast } from '@chakra-ui/react';
 import { useRouter } from 'next/navigation';
 import { useWeb3ModalAccount } from '@web3modal/ethers/react';
 
@@ -8,14 +8,25 @@ const LandingBox = () => {
   const router = useRouter();
   const [isCreationDisabled, setIsCreationDisabled] = useState(false);
   const { chainId } = useWeb3ModalAccount();
+  const toast = useToast();
 
   useEffect(() => {
-    setIsCreationDisabled(chainId ? false : true);
+    setIsCreationDisabled(!chainId);
   }, [chainId]);
 
   const handleClick = () => {
-    if (isCreationDisabled) return;
-    router.push(`/curated-list/${chainId}/create`);
+    if (isCreationDisabled) {
+      toast({
+        title: 'Please sign in with your wallet',
+        description:
+          "You'll need to sign in with your wallet to create a curated list",
+        status: 'warning',
+        duration: 9000,
+        isClosable: true,
+      });
+    } else {
+      router.push(`/curated-list/${chainId}/create`);
+    }
   };
 
   return (
