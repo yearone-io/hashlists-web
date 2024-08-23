@@ -6,22 +6,12 @@ import { getAssetBasicInfo } from '@/services/HashlistsProtocolService';
 import { createEntry, getEntries } from '@/services/CuratedListService';
 import FormStepper from '@/components/FormStepper';
 import CuratedListCard from '@/components/CuratedListCard';
-import { ILSP8Asset } from '@/types/lsp8Data';
+import { ICuratedListEntry, ILSP8Asset } from '@/types/lsp8Data';
 import { creationSteps, validNetworkIds } from '@/utils/utils';
-import MetaTable from '@/components/MetaTable';
-import { IListEntry } from '@/types/lsp8Data';
+import MetaTable, { ICuratedListMetaTableEntry } from '@/components/MetaTable';
 import { BrowserProvider, Eip1193Provider } from 'ethers';
 import { useWeb3ModalProvider } from '@web3modal/ethers/react';
-import { addressToBytes32, isValidEVMAddress } from '@/utils/fieldValidations';
-
-// TODOS:
-//  1. Validate that conected wallet is curator
-//  2. Write validation for the input field that is a byte32
-//  3. Make the other fields useful
-//  4. Better UI
-//  5. Remove functionality
-//  6. Disconnected wallet prevents actions
-//  6. Add pagination?
+import { bytes32ToAddress } from '@/utils/fieldValidations';
 
 export default function Page({
   params,
@@ -32,8 +22,12 @@ export default function Page({
   const [isLoadingCuratedList, setIsLoadingCuratedList] =
     useState<boolean>(true);
   const [isLoadingEntries, setIsLoadingEntries] = useState<boolean>(true);
+  const [isPublishingEntries, setIsPublishingEntries] = useState<boolean>(false);
   const [asset, setAsset] = useState<ILSP8Asset | null>(null);
-  const [entries, setEntries] = useState<IListEntry[]>([]);
+  const [publishedEntries, setPublishedEntries] = useState<ICuratedListEntry[]>([]);
+  const [currentTableEntries, setCurrentTableEntries] = useState<ICuratedListMetaTableEntry[]>([]);
+  const [entriesDelta, setEntriesDelta] = useState<ICuratedListMetaTableEntry[]>([]);
+  const [tableHasErrors, setTableHasErrors] = useState<boolean>(false);
   const urlNetworkId = parseInt(params.networkId as string);
   const toast = useToast();
 
@@ -47,12 +41,16 @@ export default function Page({
             urlNetworkId,
             params.curatedListAddress as string
           );
-          const formattedEntries = entries.map((entry: string) => {
-            return { addressOfEntry: entry };
-          });
-
-          setEntries(formattedEntries);
-          setIsLoadingEntries(false);
+          const initialTableEntries: ICuratedListMetaTableEntry[] = entries.map((entry: ICuratedListEntry): ICuratedListMetaTableEntry => ({
+            data: {...entry, addressOfEntry: bytes32ToAddress(entry.addressOfEntry).toLowerCase()},
+            publishStatus: 'published',
+            error: {status: false, message: ''},
+          }));
+          setPublishedEntries(entries.map((entry: ICuratedListEntry): ICuratedListEntry => ({
+            ...entry,
+            addressOfEntry: bytes32ToAddress(entry.addressOfEntry).toLowerCase(),
+          })));
+          setCurrentTableEntries(initialTableEntries);
         } catch (error: any) {
           console.error('Error fetching token IDs', error);
           toast({
@@ -71,7 +69,60 @@ export default function Page({
     fetchTokenIds();
   }, [urlNetworkId, params.curatedListAddress, isLoadingCuratedList, toast]);
 
-  const publishEntry = async (item: IListEntry) => {
+  // if no errors in table get delta of entries based on differences between currentTableEntries and publishedEntries around addressOfEntry
+  useEffect(() => {
+    if (!tableHasErrors) {
+      const newEntries = currentTableEntries.filter((entry) => {
+        const address = entry.data.addressOfEntry;
+        return !publishedEntries.some((publishedEntry) => publishedEntry.addressOfEntry === address);
+      });
+      const deletedEntries = publishedEntries.filter((entry) => {
+        const address = entry.addressOfEntry;
+        return !currentTableEntries.some((currentEntry) => currentEntry.data.addressOfEntry === address);
+      });
+      const modifiedEntries = currentTableEntries.filter((entry) => {
+        const address = entry.data.addressOfEntry;
+        return publishedEntries.some((publishedEntry) => publishedEntry.addressOfEntry === address && entry.data.curatorNote !== publishedEntry.curatorNote);
+      });
+      console.log("newEntries", newEntries);
+      console.log("deletedEntries", deletedEntries);
+      console.log("modifiedEntries", modifiedEntries);
+      const deltas = newEntries.concat(modifiedEntries).concat(deletedEntries.map((entry) => ({data: entry, publishStatus: 'deleted', error: {status: false, message: ''}})));
+      console.log("deltas", deltas);
+      setEntriesDelta(deltas);  
+    }
+  }, [currentTableEntries, tableHasErrors]);
+
+  useEffect(() => {
+    // check if there are any errors in currentTableEntries
+    const errors = currentTableEntries.filter((entry) => entry.error?.status === true);
+    setTableHasErrors(errors.length > 0);
+  }, [currentTableEntries]);
+
+  const onEditEntry = (entry: ICuratedListMetaTableEntry, index: number) => {
+    // a current entry was deleted
+    if (entry.publishStatus === 'deleted') {
+      setCurrentTableEntries((prevEntries) =>
+        prevEntries.filter((_, i) => i !== index)
+      );
+    // a current entry was modified
+    } else if (entry.publishStatus === 'modified') {
+      if (index < currentTableEntries.length) {
+        setCurrentTableEntries((prevEntries) =>
+          prevEntries.map((oldEntry, i) => (i === index ? entry : oldEntry))
+        );
+      } else {
+        setCurrentTableEntries((prevEntries) => [...prevEntries, entry]);
+      }
+    }
+  };
+
+  const publishEntries = async (): Promise<void> => {
+    // burn deleted entries
+    // create new entries
+    // update modified entries (relevant once curator notes are added)
+    // note: the above differs if UP is performing it vs EOA wallet
+    /*
     try {
       const provider = new BrowserProvider(walletProvider as Eip1193Provider);
       if (!provider) {
@@ -82,25 +133,50 @@ export default function Page({
           duration: 9000,
           isClosable: true,
         });
+        return false;
       }
-      if (!isValidEVMAddress(item.addressOfEntry)) {
-        return alert('Entry must be a valid blockchain address');
+      if (!isValidNewEntries(entries, items)) {
+        toast({
+          title: 'Entries are invalid',
+          description: 'Make sure entries have valid addresses and are unique',
+          status: 'error',
+          duration: 9000,
+          isClosable: true,
+        });
+        return false;
       }
-      await createEntry(
-        addressToBytes32(item.addressOfEntry),
-        params.curatedListAddress as string,
-        provider
-      );
+      for (const item of items) {
+        await createEntry(
+          addressToBytes32(item.addressOfEntry),
+          params.curatedListAddress as string,
+          provider
+        ).then(() => {
+          toast({
+            title: 'Entry created',
+            description: `Entry ${item.addressOfEntry} created successfully`,
+            status: 'success',
+            duration: 9000,
+            isClosable: true,
+            });
+          setEntries((prevEntries) => [...prevEntries, item]);
+        }).catch((error: any) => {
+          // @ts-ignore
+          throw new Error(`Error creating entry ${item.addressOfEntry}: ${error.message}`);
+        });
+      }
+      return true;
     } catch (error: any) {
-      console.error('Error creating entry', error);
+      console.error('Error creating entries', error);
       toast({
-        title: 'Error creating entry',
+        title: 'Error creating entries',
         description: error.message,
         status: 'error',
         duration: 9000,
         isClosable: true,
       });
+      return false;
     }
+    */
   };
 
   useEffect(() => {
@@ -171,9 +247,12 @@ export default function Page({
         {renderCuratedList()}
       </Flex>
       <MetaTable
-        entries={entries}
-        onPublishEntry={publishEntry}
+        entries={currentTableEntries}
+        onEditEntry={onEditEntry}
+        onPublishEntries={publishEntries}
+        readyToPublish={!tableHasErrors && !!entriesDelta.length}
         isLoading={isLoadingEntries}
+        isPublishing={isPublishingEntries}
       />
     </Flex>
   );

@@ -1,6 +1,7 @@
 import { ethers } from 'ethers';
 import CuratedListABI from '../abis/CuratedListABI.json';
 import { getNetwork } from '@/utils/utils';
+import { ICuratedListEntry } from '@/types/lsp8Data';
 
 /**
  * Create a new curated list entry
@@ -8,7 +9,7 @@ import { getNetwork } from '@/utils/utils';
 export const getEntries = async (
   chainId: number,
   curatedListAddress: string
-) => {
+): Promise<ICuratedListEntry[]> => {
   const network = getNetwork(chainId);
   const rpcUrl = network.rpcUrl;
   const provider = new ethers.JsonRpcProvider(rpcUrl);
@@ -20,13 +21,13 @@ export const getEntries = async (
   );
 
   const totalSupply = await curatedListcontract.totalSupply();
-  const tokens: string[] = [];
+  const entries: ICuratedListEntry[] = [];
 
   for (let i = 0; i < totalSupply; i++) {
     const tokenId = await curatedListcontract.tokenAt(i);
-    tokens.push(tokenId);
+    entries.push({addressOfEntry: tokenId, curatorNote: ''});
   }
-  return tokens;
+  return entries;
 };
 
 export const createEntry = async (
