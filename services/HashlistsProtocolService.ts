@@ -13,7 +13,7 @@ import { hashData } from '@erc725/erc725.js/build/main/src/lib/utils';
 async function createMetadata(erc725: ERC725, data: CreateFormData) {
   const icons: Image[] = [];
   if (data.icon && data.iconIpfsHash) {
-    const iconDataStream = data.icon.stream().getReader().read();
+    const iconDataStream = (await data.icon.stream().getReader().read()).value!;
     const iconHash = hashData(iconDataStream, 'keccak256(bytes)');
     icons.push({
       width: data.iconWidth!,
@@ -28,7 +28,8 @@ async function createMetadata(erc725: ERC725, data: CreateFormData) {
 
   const images: Image[] = [];
   if (data.image && data.imageIpfsHash) {
-    const imageDataStream = data.image.stream().getReader().read();
+    const imageDataStream = (await data.image.stream().getReader().read())
+      .value!;
     const imageHash = hashData(imageDataStream, 'keccak256(bytes)');
     images.push({
       width: data.imageWidth!,
