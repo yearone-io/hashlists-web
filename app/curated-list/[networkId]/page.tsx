@@ -6,13 +6,16 @@ import {
   fetchAllMintedCuratedLists,
   getAssetBasicInfo,
 } from '../../../services/HashlistsProtocolService';
-import throttle from 'lodash/throttle';
+import { throttle } from 'lodash';
 
 export default function Page({
   params,
 }: {
   params: { networkId: string; curatedListAddress: string };
 }) {
+  const [curatedListAddresses, setCuratedListAddresses] = useState<string[]>(
+    []
+  );
   const [curatedItems, setCuratedItems] = useState<any>([]); // todo any
   const [loading, setLoading] = useState<boolean>(true);
   const networkId = parseInt(params.networkId);
@@ -23,37 +26,15 @@ export default function Page({
 
     const fetchCuratedLists = async () => {
       try {
+        console.log(
+          'fetching curated lists:',
+          networkId,
+          initialLoad,
+          curatedItems
+        );
         const addresses = await fetchAllMintedCuratedLists(networkId);
         console.log('all addresses', addresses);
-
-        // const throttledGetAssetBasicInfo = throttle(async (address: string) => {
-        //   try {
-        //     return await getAssetBasicInfo(networkId, address);
-        //   } catch (e) {
-        //     console.log(e);
-        //     return null;
-        //   }
-        // }, 200);
-
-        for (let i = 0; i < addresses.length; i++) {
-          try {
-            if (curatedItems.find(item => item.address === addresses[i])) {
-              return;
-            }
-            const basicInfo = await getAssetBasicInfo(networkId, addresses[i]);
-            if (basicInfo) {
-              curatedItems.push(basicInfo);
-            }
-          } catch (e) {
-            console.log(e);
-            return null;
-          }
-        }
-
-        // const promises = addresses.map(address => throttledGetAssetBasicInfo(address));
-        // let curatedLists = await Promise.all(promises);
-        // curatedLists = curatedLists.filter(list => list !== null);
-        // setCuratedItems(curatedLists);
+        setCuratedListAddresses(addresses);
       } catch (error) {
         console.error('Error fetching curated lists', error);
       } finally {
@@ -61,10 +42,65 @@ export default function Page({
       }
     };
 
-    setInitialLoad(false); // Update state to avoid rerun
     /// note even with this there is a re-render problem
     fetchCuratedLists();
-  }, [networkId, initialLoad]);
+  }, [networkId, initialLoad, curatedItems]);
+
+  useEffect(() => {
+    if (curatedListAddresses.length === 0) return;
+
+    const throttledGetAssetBasicInfo = throttle(
+      async (address: string, network: number) => {
+        return await getAssetBasicInfo(network, address);
+      },
+      200
+    );
+
+    const getListMetadata = throttle(
+      async (addresses: string[], network: number) => {
+        try {
+          const items = [];
+
+          for (let i = 0; i < addresses.length; i++) {
+            try {
+              if (items.find(item => item.address === addresses[i])) {
+                continue; // use continue instead of return to continue iterating
+              }
+              const basicInfo = await throttledGetAssetBasicInfo(
+                addresses[i],
+                network
+              );
+              if (basicInfo) {
+                items.push(basicInfo);
+              }
+            } catch (e) {
+              console.log(e);
+              return null;
+            }
+          }
+          return items;
+        } catch (e) {
+          setInitialLoad(false);
+          console.log(e);
+          return null;
+        }
+      },
+      200
+    );
+
+    // Define an async function inside the useEffect
+    const fetchCuratedListEntities = async () => {
+      const curatedListEntities = await getListMetadata(
+        curatedListAddresses,
+        networkId
+      );
+      setCuratedItems(curatedListEntities);
+      setInitialLoad(false);
+    };
+
+    // Call the async function
+    fetchCuratedListEntities();
+  }, [curatedListAddresses, networkId]);
 
   if (loading) {
     return (
