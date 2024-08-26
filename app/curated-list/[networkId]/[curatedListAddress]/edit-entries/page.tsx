@@ -168,7 +168,6 @@ export default function Page({
 
   const publishEntries = async (): Promise<void> => {
     setIsPublishingEntries(true);
-    // 1. create new entries
     // 2. todo: burn deleted entries
     // 3. todo: update modified entries (relevant once curator notes are added)
     // note: the above differs if UP is performing it vs EOA wallet
@@ -203,11 +202,21 @@ export default function Page({
         signer
       );
       for (const entry of entriesDelta) {
+        // 1. create new entries
         if (entry.publishStatus === 'new') {
           operationTypes.push(OPERATION_TYPES.CALL);
           payloads.push(
             curatedListcontract.interface.encodeFunctionData('mint(bytes32)', [
               addressToBytes32(entry.data.addressOfEntry),
+            ])
+          );
+        } else if (entry.publishStatus === 'deleted') {
+          // 2. delete entries
+          operationTypes.push(OPERATION_TYPES.CALL);
+          payloads.push(
+            curatedListcontract.interface.encodeFunctionData('burn', [
+              addressToBytes32(entry.data.addressOfEntry),
+              '0x',
             ])
           );
         }
