@@ -164,6 +164,11 @@ export const getAssetBasicInfo = async (
     symbol = String(assetFetchedData[2].value);
     metadata = assetFetchedData[3].value;
     creators = assetFetchedData[4].value;
+    // todo investigate: icons comes back as icon
+    if (metadata) {
+      metadata.LSP4Metadata.icons = metadata.LSP4Metadata.icon;
+    }
+
     return {
       name: name,
       symbol: symbol,

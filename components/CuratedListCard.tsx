@@ -9,7 +9,7 @@ import {
   Stack,
   Text,
 } from '@chakra-ui/react';
-import { ILSP8Asset } from '@/types/lsp8Data';
+import { ILSP8Asset, ILSP8Metadata } from '@/types/lsp8Data';
 import { formatAddress, getNetwork } from '@/utils/utils';
 
 interface AssetCardProps {
@@ -19,7 +19,8 @@ interface AssetCardProps {
 
 const CuratedListCard: React.FC<AssetCardProps> = ({ asset, chainId }) => {
   const urlNetwork = getNetwork(chainId);
-  const { name, description, links, images, attributes } = asset.metadata;
+  const { name, description, images, links, attributes } =
+    asset.metadata as ILSP8Metadata;
   return (
     <Box
       border="1px"

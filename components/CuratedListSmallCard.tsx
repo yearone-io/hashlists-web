@@ -1,8 +1,8 @@
-// components/CuratedListSmallCard.tsx
 import { Badge, Box, Flex, Grid, Image, Stack, Text } from '@chakra-ui/react';
 import React from 'react';
 import { ILSP8Asset } from '../types/lsp8Data';
 import { getNetwork } from '@/utils/utils';
+import { useRouter } from 'next/navigation';
 
 interface CuratedListSmallCardProps {
   curatedItems: ILSP8Asset[];
@@ -13,7 +13,9 @@ export const CuratedListSmallCard: React.FC<CuratedListSmallCardProps> = ({
   curatedItems,
   networkId,
 }) => {
+  const router = useRouter();
   const currentNetwork = getNetwork(networkId);
+
   const extractImageUrl = (item: ILSP8Asset) => {
     const gatewayUrl = currentNetwork.ipfsGateway;
     const link =
@@ -45,9 +47,8 @@ export const CuratedListSmallCard: React.FC<CuratedListSmallCardProps> = ({
 
   const extractIconUrl = (item: ILSP8Asset) => {
     const gatewayUrl = currentNetwork.ipfsGateway;
-    // TODO it should be metadata.icons instead of metadata.icon
     const link =
-      item.metadata?.icon?.[0]?.url.replace('ipfs://', gatewayUrl + '/') ||
+      item.metadata?.icons?.[0]?.url.replace('ipfs://', gatewayUrl + '/') ||
       null;
     return link ? (
       <Image
@@ -70,6 +71,10 @@ export const CuratedListSmallCard: React.FC<CuratedListSmallCardProps> = ({
     );
   };
 
+  const handleBoxClick = (networkId: number, address: string) => {
+    router.push(`/curated-list/${networkId}/${address}/edit-entries`);
+  };
+
   return (
     <Grid
       templateColumns={{
@@ -87,7 +92,8 @@ export const CuratedListSmallCard: React.FC<CuratedListSmallCardProps> = ({
           borderWidth="1px"
           borderRadius="lg"
           overflow="hidden"
-          _hover={{ shadow: 'md' }}
+          _hover={{ shadow: 'md', cursor: 'pointer' }}
+          onClick={() => handleBoxClick(networkId, item.address)}
         >
           {extractIconUrl(item)}
           {extractImageUrl(item)}
@@ -118,14 +124,11 @@ export const CuratedListSmallCard: React.FC<CuratedListSmallCardProps> = ({
               <Box>
                 {item.metadata?.links && item.metadata?.links.length > 0 ? (
                   item.metadata?.links.map(link => (
-                    <a
-                      key={link.url}
-                      href={link.url}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      {link.title}
-                    </a>
+                    <Box key={link.url}>
+                      <a href={link.url} target="_blank" rel="noreferrer">
+                        {link.title}
+                      </a>
+                    </Box>
                   ))
                 ) : (
                   <Text color="gray.500">No links available</Text>

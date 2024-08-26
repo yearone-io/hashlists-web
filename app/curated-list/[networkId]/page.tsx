@@ -60,7 +60,6 @@ export default function Page({
       }
     };
 
-    console.log('fetchInitialData');
     fetchInitialData();
     initialLoadExecuted.current = true; // Mark the initial load as executed
   }, [networkId]);
