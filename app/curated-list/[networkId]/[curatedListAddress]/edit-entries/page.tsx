@@ -168,9 +168,7 @@ export default function Page({
 
   const publishEntries = async (): Promise<void> => {
     setIsPublishingEntries(true);
-    // 2. todo: burn deleted entries
-    // 3. todo: update modified entries (relevant once curator notes are added)
-    // note: the above differs if UP is performing it vs EOA wallet
+    // todo: update modified entries (relevant once curator notes are added)
     try {
       const provider = new BrowserProvider(walletProvider as Eip1193Provider);
       if (!provider) {
