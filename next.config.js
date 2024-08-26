@@ -17,6 +17,7 @@ const nextConfig = {
     NEXT_PUBLIC_WALLET_CONNECT_PROJECT_ID:
       process.env.NEXT_PUBLIC_WALLET_CONNECT_PROJECT_ID,
   },
+  reactStrictMode: false,
   // Wallet Connect Configuration
   // https://docs.walletconnect.com/web3modal/nextjs/about
   webpack: config => {

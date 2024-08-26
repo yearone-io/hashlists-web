@@ -125,7 +125,7 @@ export function ProfileProvider({
   // Fetch and update profile data from blockchain
   useEffect(() => {
     const fetchProfileData = async () => {
-      console.log('Fetching profile data...');
+      console.log('1.Fetching profile data...');
       if (
         !address ||
         !chainId ||
@@ -146,7 +146,7 @@ export function ProfileProvider({
         return;
       }
 
-      console.log('Fetching profile data...');
+      console.log('2.Fetching profile data...');
 
       // Instanciate the LSP3-based smart contract
       const erc725js = new ERC725(

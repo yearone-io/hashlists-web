@@ -1,12 +1,11 @@
 'use client';
-import React, { use, useEffect, useState } from 'react';
-import { Box, Center, Heading, Spinner } from '@chakra-ui/react';
+import React, { useEffect, useState, useRef } from 'react';
+import { Box, Center, Heading, Spinner, Button } from '@chakra-ui/react';
 import CuratedListSmallCard from '../../../components/CuratedListSmallCard';
 import {
   fetchAllMintedCuratedLists,
   getAssetBasicInfo,
 } from '../../../services/HashlistsProtocolService';
-import { throttle } from 'lodash';
 
 export default function Page({
   params,
@@ -16,25 +15,44 @@ export default function Page({
   const [curatedListAddresses, setCuratedListAddresses] = useState<string[]>(
     []
   );
-  const [curatedItems, setCuratedItems] = useState<any>([]); // todo any
+  const [curatedItems, setCuratedItems] = useState<Set<any>>(new Set()); // Use a Set to avoid duplicates
   const [loading, setLoading] = useState<boolean>(true);
   const networkId = parseInt(params.networkId);
-  const [initialLoad, setInitialLoad] = useState<boolean>(true);
+  const itemsPerLoad = 8;
+  const [currentLoadIndex, setCurrentLoadIndex] = useState<number>(0);
+  const initialLoadExecuted = useRef<boolean>(false);
 
+  // Utility function to introduce a delay
+  const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
+
+  // Initial Load - runs only once
   useEffect(() => {
-    if (!initialLoad) return; // Guard against duplicate runs
-
-    const fetchCuratedLists = async () => {
+    if (initialLoadExecuted.current) return; // Prevents the effect from running multiple times
+    const fetchInitialData = async () => {
       try {
-        console.log(
-          'fetching curated lists:',
-          networkId,
-          initialLoad,
-          curatedItems
-        );
         const addresses = await fetchAllMintedCuratedLists(networkId);
-        console.log('all addresses', addresses);
+        console.log('All addresses', addresses);
         setCuratedListAddresses(addresses);
+
+        // Load the first items directly here
+        const initialAddresses = addresses.slice(0, itemsPerLoad);
+        const initialItems = await Promise.all(
+          initialAddresses.map(async (address, index) => {
+            await delay(index * 200); // Delay each call by 200ms multiplied by its index
+            return await getAssetBasicInfo(networkId, address);
+          })
+        );
+
+        // Add items to the Set to avoid duplicates
+        const uniqueInitialItems = new Set(curatedItems);
+        initialItems.forEach(item => {
+          if (item) {
+            uniqueInitialItems.add(item);
+          }
+        });
+
+        setCuratedItems(uniqueInitialItems);
+        setCurrentLoadIndex(itemsPerLoad); // Update index after initial load
       } catch (error) {
         console.error('Error fetching curated lists', error);
       } finally {
@@ -42,65 +60,33 @@ export default function Page({
       }
     };
 
-    /// note even with this there is a re-render problem
-    fetchCuratedLists();
-  }, [networkId, initialLoad, curatedItems]);
+    console.log('fetchInitialData');
+    fetchInitialData();
+    initialLoadExecuted.current = true; // Mark the initial load as executed
+  }, [networkId]);
 
-  useEffect(() => {
-    if (curatedListAddresses.length === 0) return;
-
-    const throttledGetAssetBasicInfo = throttle(
-      async (address: string, network: number) => {
-        return await getAssetBasicInfo(network, address);
-      },
-      200
+  const loadMoreItems = async () => {
+    const start = currentLoadIndex;
+    const end = start + itemsPerLoad;
+    const currentAddresses = curatedListAddresses.slice(start, end);
+    const newItems = await Promise.all(
+      currentAddresses.map(async (address, index) => {
+        await delay(index * 200); // Delay each call by 200ms multiplied by its index
+        return await getAssetBasicInfo(networkId, address);
+      })
     );
 
-    const getListMetadata = throttle(
-      async (addresses: string[], network: number) => {
-        try {
-          const items = [];
+    // Add items to the Set to avoid duplicates
+    const updatedItems = new Set(curatedItems);
+    newItems.forEach(item => {
+      if (item) {
+        updatedItems.add(item);
+      }
+    });
 
-          for (let i = 0; i < addresses.length; i++) {
-            try {
-              if (items.find(item => item.address === addresses[i])) {
-                continue; // use continue instead of return to continue iterating
-              }
-              const basicInfo = await throttledGetAssetBasicInfo(
-                addresses[i],
-                network
-              );
-              if (basicInfo) {
-                items.push(basicInfo);
-              }
-            } catch (e) {
-              console.log(e);
-              return null;
-            }
-          }
-          return items;
-        } catch (e) {
-          setInitialLoad(false);
-          console.log(e);
-          return null;
-        }
-      },
-      200
-    );
-
-    // Define an async function inside the useEffect
-    const fetchCuratedListEntities = async () => {
-      const curatedListEntities = await getListMetadata(
-        curatedListAddresses,
-        networkId
-      );
-      setCuratedItems(curatedListEntities);
-      setInitialLoad(false);
-    };
-
-    // Call the async function
-    fetchCuratedListEntities();
-  }, [curatedListAddresses, networkId]);
+    setCuratedItems(updatedItems);
+    setCurrentLoadIndex(end);
+  };
 
   if (loading) {
     return (
@@ -109,12 +95,20 @@ export default function Page({
       </Center>
     );
   }
+
   return (
     <Box p="8">
       <Heading as="h1" mb="6">
         Latest
       </Heading>
-      <CuratedListSmallCard curatedItems={curatedItems} />
+      <CuratedListSmallCard curatedItems={Array.from(curatedItems)} />
+      {currentLoadIndex < curatedListAddresses.length && (
+        <Center>
+          <Button onClick={loadMoreItems} mt="4">
+            Load More
+          </Button>
+        </Center>
+      )}
     </Box>
   );
 }
