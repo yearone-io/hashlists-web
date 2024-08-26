@@ -1,5 +1,5 @@
 'use client';
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { CreateFormData } from '@/types/create';
 import { Box, Heading, Flex, useToast } from '@chakra-ui/react';
@@ -163,11 +163,12 @@ export default function Page({ params }: { params: { networkId: string } }) {
     }
   };
 
-  if (urlNetworkId && !validNetworkIds.includes(urlNetworkId)) {
-    return <Error statusCode={404} />;
+  if (
+    (urlNetworkId && !validNetworkIds.includes(urlNetworkId)) ||
+    (params.networkId === '0' && address)
+  ) {
+    return <div>Select Valid Network Button</div>;
   }
-
-  console.log('address', address, isConnected);
 
   return !address ? (
     <Flex

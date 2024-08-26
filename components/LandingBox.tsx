@@ -1,33 +1,11 @@
 'use client';
-import React, { useEffect, useState } from 'react';
-import { VStack, Text, Button, Flex, Image, useToast } from '@chakra-ui/react';
-import { useRouter } from 'next/navigation';
+import React from 'react';
+import { VStack, Text, Button, Flex, Image } from '@chakra-ui/react';
 import { useWeb3ModalAccount } from '@web3modal/ethers/react';
+import Link from 'next/link';
 
 const LandingBox = () => {
-  const router = useRouter();
-  const [isCreationDisabled, setIsCreationDisabled] = useState(false);
   const { chainId } = useWeb3ModalAccount();
-  const toast = useToast();
-
-  useEffect(() => {
-    setIsCreationDisabled(!chainId);
-  }, [chainId]);
-
-  const handleClick = () => {
-    if (isCreationDisabled) {
-      toast({
-        title: 'Please sign in with your wallet',
-        description:
-          "You'll need to sign in with your wallet to create a curated list",
-        status: 'warning',
-        duration: 9000,
-        isClosable: true,
-      });
-    } else {
-      router.push(`/curated-list/${chainId}/create`);
-    }
-  };
 
   return (
     <Flex
@@ -75,9 +53,10 @@ const LandingBox = () => {
             border="1px solid var(--chakra-colors-hashlists-grey)"
             fontFamily={'Montserrat'}
             fontWeight={500}
-            onClick={handleClick}
           >
-            Create Curation
+            <Link href={`/curated-list/${chainId ? chainId : 0}/create`}>
+              Create Curation
+            </Link>
           </Button>
           <Button
             backgroundColor={'#2C5765'}

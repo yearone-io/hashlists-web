@@ -125,7 +125,6 @@ export function ProfileProvider({
   // Fetch and update profile data from blockchain
   useEffect(() => {
     const fetchProfileData = async () => {
-      console.log('Fetching profile data...');
       if (
         !address ||
         !chainId ||

@@ -1,26 +1,20 @@
 'use client';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Box, Flex, Heading, useToast } from '@chakra-ui/react';
 import Error from 'next/error';
+import UniversalProfileArtifact from '@lukso/lsp-smart-contracts/artifacts/UniversalProfile.json';
+import CuratedListABI from '@/abis/CuratedListABI.json';
 import { getAssetBasicInfo } from '@/services/HashlistsProtocolService';
 import { createEntry, getEntries } from '@/services/CuratedListService';
 import FormStepper from '@/components/FormStepper';
 import CuratedListCard from '@/components/CuratedListCard';
-import { ILSP8Asset } from '@/types/lsp8Data';
+import { ICuratedListEntry, ILSP8Asset } from '@/types/lsp8Data';
 import { creationSteps, validNetworkIds } from '@/utils/utils';
-import MetaTable from '@/components/MetaTable';
-import { IListEntry } from '@/types/lsp8Data';
-import { BrowserProvider, Eip1193Provider } from 'ethers';
+import MetaTable, { ICuratedListMetaTableEntry } from '@/components/MetaTable';
+import { BrowserProvider, Contract, Eip1193Provider } from 'ethers';
 import { useWeb3ModalProvider } from '@web3modal/ethers/react';
-
-// TODOS:
-//  1. Validate that conected wallet is curator
-//  2. Write validation for the input field that is a byte32
-//  3. Make the other fields useful
-//  4. Better UI
-//  5. Remove functionality
-//  6. Disconnected wallet prevents actions
-//  6. Add pagination?
+import { addressToBytes32, bytes32ToAddress } from '@/utils/fieldValidations';
+import { OPERATION_TYPES } from '@lukso/lsp-smart-contracts';
 
 export default function Page({
   params,
@@ -31,46 +25,153 @@ export default function Page({
   const [isLoadingCuratedList, setIsLoadingCuratedList] =
     useState<boolean>(true);
   const [isLoadingEntries, setIsLoadingEntries] = useState<boolean>(true);
+  const [isPublishingEntries, setIsPublishingEntries] =
+    useState<boolean>(false);
   const [asset, setAsset] = useState<ILSP8Asset | null>(null);
-  const [entries, setEntries] = useState<IListEntry[]>([]);
+  const [publishedEntries, setPublishedEntries] = useState<ICuratedListEntry[]>(
+    []
+  );
+  const [currentTableEntries, setCurrentTableEntries] = useState<
+    ICuratedListMetaTableEntry[]
+  >([]);
+  const [entriesDelta, setEntriesDelta] = useState<
+    ICuratedListMetaTableEntry[]
+  >([]);
+  const [tableHasErrors, setTableHasErrors] = useState<boolean>(false);
   const urlNetworkId = parseInt(params.networkId as string);
   const toast = useToast();
 
+  const fetchTokenIds = useCallback(async () => {
+    setIsLoadingEntries(true);
+    if (params.curatedListAddress && !isLoadingCuratedList) {
+      try {
+        const entries = await getEntries(
+          urlNetworkId,
+          params.curatedListAddress as string
+        );
+        const initialTableEntries: ICuratedListMetaTableEntry[] = entries.map(
+          (entry: ICuratedListEntry): ICuratedListMetaTableEntry => ({
+            data: {
+              ...entry,
+              addressOfEntry: bytes32ToAddress(
+                entry.addressOfEntry
+              ).toLowerCase(),
+            },
+            publishStatus: 'published',
+            error: { status: false, message: '' },
+          })
+        );
+        setPublishedEntries(
+          entries.map(
+            (entry: ICuratedListEntry): ICuratedListEntry => ({
+              ...entry,
+              addressOfEntry: bytes32ToAddress(
+                entry.addressOfEntry
+              ).toLowerCase(),
+            })
+          )
+        );
+        setCurrentTableEntries(initialTableEntries);
+      } catch (error: any) {
+        console.error('Error fetching token IDs', error);
+        toast({
+          title: 'Error fetching token IDs',
+          description: error.message,
+          status: 'error',
+          duration: 9000,
+          isClosable: true,
+        });
+      } finally {
+        setIsLoadingEntries(false);
+      }
+    }
+  }, [toast, params.curatedListAddress, isLoadingCuratedList, urlNetworkId]);
+
   // Fetch list entry ids
   useEffect(() => {
-    const fetchTokenIds = async () => {
-      setIsLoadingEntries(true);
-      if (params.curatedListAddress && !isLoadingCuratedList) {
-        try {
-          const entries = await getEntries(
-            urlNetworkId,
-            params.curatedListAddress as string
-          );
-          const formattedEntries = entries.map((entry: string) => {
-            return { addressOfEntry: entry };
-          });
-
-          setEntries(formattedEntries);
-          setIsLoadingEntries(false);
-        } catch (error: any) {
-          console.error('Error fetching token IDs', error);
-          toast({
-            title: 'Error fetching token IDs',
-            description: error.message,
-            status: 'error',
-            duration: 9000,
-            isClosable: true,
-          });
-        } finally {
-          setIsLoadingEntries(false);
-        }
-      }
-    };
-
     fetchTokenIds();
-  }, [urlNetworkId, params.curatedListAddress, isLoadingCuratedList, toast]);
+  }, [
+    fetchTokenIds,
+    urlNetworkId,
+    params.curatedListAddress,
+    isLoadingCuratedList,
+    toast,
+  ]);
 
-  const addEntry = async (item: IListEntry) => {
+  // if no errors in table get delta of entries based on differences between currentTableEntries and publishedEntries around addressOfEntry
+  useEffect(() => {
+    if (!tableHasErrors) {
+      const newEntries = currentTableEntries
+        .filter(entry => {
+          const address = entry.data.addressOfEntry;
+          return !publishedEntries.some(
+            publishedEntry => publishedEntry.addressOfEntry === address
+          );
+        })
+        .map(
+          (entry): ICuratedListMetaTableEntry => ({
+            data: entry.data,
+            publishStatus: 'new',
+            error: { ...entry.error },
+          })
+        );
+      const deletedEntries = publishedEntries.filter(entry => {
+        const address = entry.addressOfEntry;
+        return !currentTableEntries.some(
+          currentEntry => currentEntry.data.addressOfEntry === address
+        );
+      });
+      const modifiedEntries = currentTableEntries.filter(entry => {
+        const address = entry.data.addressOfEntry;
+        return publishedEntries.some(
+          publishedEntry =>
+            publishedEntry.addressOfEntry === address &&
+            entry.data.curatorNote !== publishedEntry.curatorNote
+        );
+      });
+      const deltas = newEntries.concat(modifiedEntries).concat(
+        deletedEntries.map(entry => ({
+          data: entry,
+          publishStatus: 'deleted',
+          error: { status: false, message: '' },
+        }))
+      );
+      setEntriesDelta(deltas);
+    }
+  }, [publishedEntries, currentTableEntries, tableHasErrors]);
+
+  useEffect(() => {
+    // check if there are any errors in currentTableEntries
+    const errors = currentTableEntries.filter(
+      entry => entry.error?.status === true
+    );
+    setTableHasErrors(errors.length > 0);
+  }, [currentTableEntries]);
+
+  const onEditEntry = (entry: ICuratedListMetaTableEntry, index: number) => {
+    // a current entry was deleted
+    if (entry.publishStatus === 'deleted') {
+      setCurrentTableEntries(prevEntries =>
+        prevEntries.filter((_, i) => i !== index)
+      );
+      // a current entry was modified
+    } else if (entry.publishStatus === 'modified') {
+      if (index < currentTableEntries.length) {
+        setCurrentTableEntries(prevEntries =>
+          prevEntries.map((oldEntry, i) => (i === index ? entry : oldEntry))
+        );
+      } else {
+        setCurrentTableEntries(prevEntries => [...prevEntries, entry]);
+      }
+    }
+  };
+
+  const publishEntries = async (): Promise<void> => {
+    setIsPublishingEntries(true);
+    // 1. create new entries
+    // 2. todo: burn deleted entries
+    // 3. todo: update modified entries (relevant once curator notes are added)
+    // note: the above differs if UP is performing it vs EOA wallet
     try {
       const provider = new BrowserProvider(walletProvider as Eip1193Provider);
       if (!provider) {
@@ -81,21 +182,58 @@ export default function Page({
           duration: 9000,
           isClosable: true,
         });
+        return;
       }
-      await createEntry(
-        item.addressOfEntry,
-        params.curatedListAddress as string,
-        provider
+      if (tableHasErrors || !entriesDelta.length) {
+        toast({
+          title: 'Entries are invalid',
+          description: 'Make sure entries have valid addresses and are unique',
+          status: 'error',
+          duration: 9000,
+          isClosable: true,
+        });
+      }
+      // if UP, execute batch call for all updates at once
+      const signer = await provider.getSigner();
+      const operationTypes = [];
+      const payloads = [];
+      const curatedListcontract = new Contract(
+        params.curatedListAddress,
+        CuratedListABI,
+        signer
       );
-    } catch (error: any) {
-      console.error('Error creating entry', error);
+      for (const entry of entriesDelta) {
+        if (entry.publishStatus === 'new') {
+          operationTypes.push(OPERATION_TYPES.CALL);
+          payloads.push(
+            curatedListcontract.interface.encodeFunctionData('mint(bytes32)', [
+              addressToBytes32(entry.data.addressOfEntry),
+            ])
+          );
+        }
+      }
+      const tx = await curatedListcontract.batchCalls([...payloads]);
+      await tx.wait();
       toast({
-        title: 'Error creating entry',
+        title: 'List successfully published',
+        description: `${payloads.length} entries updated`,
+        status: 'success',
+        duration: 9000,
+        isClosable: true,
+      });
+      // reload entries
+      fetchTokenIds();
+    } catch (error: any) {
+      console.error('Error publishing entries', error);
+      toast({
+        title: 'Error publishing entries',
         description: error.message,
         status: 'error',
         duration: 9000,
         isClosable: true,
       });
+    } finally {
+      setIsPublishingEntries(false);
     }
   };
 
@@ -109,7 +247,6 @@ export default function Page({
             params.curatedListAddress as string
           );
           setAsset(curatedListData);
-          console.log('curatedListData', curatedListData);
           setIsLoadingCuratedList(false);
         } catch (error: any) {
           console.error('Error fetching curated list', error);
@@ -167,9 +304,12 @@ export default function Page({
         {renderCuratedList()}
       </Flex>
       <MetaTable
-        entries={entries}
-        onAddEntry={addEntry}
+        entries={currentTableEntries}
+        onEditEntry={onEditEntry}
+        onPublishEntries={publishEntries}
+        readyToPublish={!tableHasErrors && !!entriesDelta.length}
         isLoading={isLoadingEntries}
+        isPublishing={isPublishingEntries}
       />
     </Flex>
   );

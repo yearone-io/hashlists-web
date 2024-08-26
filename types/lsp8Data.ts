@@ -21,8 +21,7 @@ export interface ILSP8Asset {
   creators: string[];
 }
 
-export interface IListEntry {
-  addressOfEntry: string;
-  extractedMetadata?: any; // todo: this is tbd
-  curatorNote?: string; // todo: this is tbd
+export interface ICuratedListEntry {
+  readonly addressOfEntry: string;
+  readonly curatorNote: string;
 }
