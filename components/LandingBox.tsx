@@ -1,22 +1,11 @@
 'use client';
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { Button, Flex, Image, Text, VStack } from '@chakra-ui/react';
-import { useRouter } from 'next/navigation';
 import { useWeb3ModalAccount } from '@web3modal/ethers/react';
+import Link from 'next/link';
 
 const LandingBox = () => {
-  const router = useRouter();
-  const [isCreationDisabled, setIsCreationDisabled] = useState(false);
   const { chainId } = useWeb3ModalAccount();
-
-  useEffect(() => {
-    setIsCreationDisabled(chainId ? false : true);
-  }, [chainId]);
-
-  const handleClick = () => {
-    if (isCreationDisabled) return;
-    router.push(`/curated-list/${chainId}/create`);
-  };
 
   return (
     <Flex
@@ -64,9 +53,10 @@ const LandingBox = () => {
             border="1px solid var(--chakra-colors-hashlists-grey)"
             fontFamily={'Montserrat'}
             fontWeight={500}
-            onClick={handleClick}
           >
-            Create Curation
+            <Link href={`/curated-list/${chainId ? chainId : 0}/create`}>
+              Create Curation
+            </Link>
           </Button>
           <Button
             backgroundColor={'#2C5765'}
