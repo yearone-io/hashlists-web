@@ -1,17 +1,11 @@
 'use client';
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { VStack, Text, Button, Flex, Image } from '@chakra-ui/react';
 import { useWeb3ModalAccount } from '@web3modal/ethers/react';
 import Link from 'next/link';
 
 const LandingBox = () => {
-  const [isCreationDisabled, setIsCreationDisabled] = useState(false);
   const { chainId } = useWeb3ModalAccount();
-  console.log('chain id', chainId);
-
-  useEffect(() => {
-    setIsCreationDisabled(chainId ? false : true);
-  }, [chainId]);
 
   return (
     <Flex

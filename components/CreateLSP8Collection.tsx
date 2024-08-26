@@ -18,6 +18,7 @@ import {
 import { formatAddress } from '@/utils/utils';
 import LinksInput, { Url } from './LinksInput';
 import IconUpload from '@/components/IconUpload';
+import MainImageUpload from '@/components/MainImageUpload';
 
 interface CreateLSP8CollectionProps {
   onSubmit: (data: CreateFormData) => void;
@@ -200,40 +201,13 @@ const CreateLSP8Collection: React.FC<CreateLSP8CollectionProps> = ({
 
             <LinksInput urls={urls} addUrl={addUrl} removeUrl={removeUrl} />
 
-            <FormControl id="image">
-              <Flex
-                flexDirection="column"
-                alignItems="center"
-                borderWidth={2}
-                borderStyle="dashed"
-                borderColor="gray.300"
-                p={4}
-                textAlign="center"
-                cursor="pointer"
-                bg="#D9D9D9"
-                border="1px solid #053241"
-              >
-                <Input
-                  type="file"
-                  {...register('image')}
-                  style={{ display: 'none' }}
-                />
-                <Box color="#053241">Drag into box</Box>
-                <Box color="#053241">or</Box>
-                <Button
-                  size="md"
-                  bg="#2C5765"
-                  border="1px solid #053241"
-                  borderRadius="10px"
-                  color="white"
-                >
-                  Upload main image
-                </Button>
-                <Box fontSize="sm" color="#053241" mt={2}>
-                  Recommended resolution 1800 x 900
-                </Box>
-              </Flex>
-            </FormControl>
+            <MainImageUpload
+              onFileChanged={({ file, width, height }) => {
+                setValue('image', file);
+                setValue('imageWidth', width);
+                setValue('imageHeight', height);
+              }}
+            />
             <FormControl isInvalid={!!errors.description} isRequired>
               <FormLabel
                 htmlFor="description"
