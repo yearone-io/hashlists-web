@@ -16,7 +16,7 @@ import { FaCheckCircle, FaTrash } from 'react-icons/fa';
 import { bytes32ToAddress, isValidEVMAddress } from '@/utils/fieldValidations';
 import { ICuratedListEntry } from '@/types/lsp8Data';
 
-export type PublishStatus = "modified" | "published" | "deleted";
+export type PublishStatus = 'new' | 'modified' | 'published' | 'deleted';
 
 export interface ICuratedListMetaTableEntry {
   data: ICuratedListEntry;
@@ -27,7 +27,10 @@ export interface ICuratedListMetaTableEntry {
 export interface ICuratedListMetaTable {
   readonly entries: ICuratedListMetaTableEntry[];
   readonly onPublishEntries: () => Promise<void>;
-  readonly onEditEntry: (entry: ICuratedListMetaTableEntry, index: number) => void;
+  readonly onEditEntry: (
+    entry: ICuratedListMetaTableEntry,
+    index: number
+  ) => void;
   readonly readyToPublish: boolean;
   readonly isLoading: boolean;
   readonly isPublishing: boolean;
@@ -39,21 +42,25 @@ const MetaTable = ({
   onPublishEntries,
   readyToPublish,
   isLoading,
-  isPublishing
+  isPublishing,
 }: ICuratedListMetaTable) => {
   const handleInputChange = (
     e: React.ChangeEvent<HTMLInputElement>,
-    index: number,
+    index: number
   ) => {
     const { name, value } = e.target;
-    const error = {...entries[index].error};
+    const error = { ...entries[index].error };
     // check for errors
     if (name === 'addressOfEntry') {
       if (!isValidEVMAddress(value)) {
         error.status = true;
         error.message = 'Invalid address';
-      // check if address is already in table
-      } else if (entries.some((entry, i) => i !== index && entry.data.addressOfEntry === value)) {
+        // check if address is already in table
+      } else if (
+        entries.some(
+          (entry, i) => i !== index && entry.data.addressOfEntry === value
+        )
+      ) {
         error.status = true;
         error.message = 'Already curated';
       } else {
@@ -69,17 +76,13 @@ const MetaTable = ({
         error.message = '';
       }
     }
-    console.log('error', error);
-    console.log('index', index);
-    console.log('name of field', name);
-    console.log('new value of field', value);
 
     onEditEntry(
       {
         ...entries[index],
         data: {
           ...entries[index].data,
-          [name]: name === "addressOfEntry" ? value.toLowerCase() : value,
+          [name]: name === 'addressOfEntry' ? value.toLowerCase() : value,
         },
         error,
         publishStatus: 'modified',
@@ -89,25 +92,31 @@ const MetaTable = ({
   };
 
   const handleAddNewItem = () => {
-    onEditEntry({
-      data: {
-        addressOfEntry: '',
-        curatorNote: '',
+    onEditEntry(
+      {
+        data: {
+          addressOfEntry: '',
+          curatorNote: '',
+        },
+        error: { status: true, message: '' },
+        publishStatus: 'modified',
       },
-      error: { status: true, message: '' },
-      publishStatus: 'modified',
-    }, entries.length)
+      entries.length
+    );
   };
 
   const handleRemoveItem = (index: number) => {
-    onEditEntry({
-      data: {
-        addressOfEntry: '',
-        curatorNote: '',
+    onEditEntry(
+      {
+        data: {
+          addressOfEntry: '',
+          curatorNote: '',
+        },
+        error: { status: false, message: '' },
+        publishStatus: 'deleted',
       },
-      error: { status: false, message: '' },
-      publishStatus: 'deleted',
-    }, index);
+      index
+    );
   };
 
   const handlePublishEntries = () => {
@@ -131,11 +140,22 @@ const MetaTable = ({
       >
         <Thead>
           <Tr>
-            <Th border="1px solid var(--chakra-colors-hashlists-grey)">Address</Th>
-            <Th border="1px solid var(--chakra-colors-hashlists-grey)">Curator Note</Th>
-            <Th border="1px solid var(--chakra-colors-hashlists-grey)">Extracted Metadata</Th>
-            <Th border="1px solid var(--chakra-colors-hashlists-grey)" w="50px">Status</Th>
-            <Th border="1px solid var(--chakra-colors-hashlists-grey)" w="50px"></Th>
+            <Th border="1px solid var(--chakra-colors-hashlists-grey)">
+              Address
+            </Th>
+            <Th border="1px solid var(--chakra-colors-hashlists-grey)">
+              Curator Note
+            </Th>
+            <Th border="1px solid var(--chakra-colors-hashlists-grey)">
+              Extracted Metadata
+            </Th>
+            <Th border="1px solid var(--chakra-colors-hashlists-grey)" w="50px">
+              Status
+            </Th>
+            <Th
+              border="1px solid var(--chakra-colors-hashlists-grey)"
+              w="50px"
+            ></Th>
           </Tr>
         </Thead>
         <Tbody>
@@ -145,7 +165,6 @@ const MetaTable = ({
                 <Input
                   name="addressOfEntry"
                   value={entry.data.addressOfEntry}
-                  
                   onChange={e => handleInputChange(e, index)}
                   placeholder="Paste item contract address"
                   border="none"
@@ -171,9 +190,16 @@ const MetaTable = ({
                 border="1px solid var(--chakra-colors-hashlists-grey)"
                 w="50px"
               >
-                {entry.error.status === false ? <FaCheckCircle /> : entry.error.message}
+                {entry.error.status === false ? (
+                  <FaCheckCircle />
+                ) : (
+                  entry.error.message
+                )}
               </Td>
-              <Td border="1px solid var(--chakra-colors-hashlists-grey)" w="50px">
+              <Td
+                border="1px solid var(--chakra-colors-hashlists-grey)"
+                w="50px"
+              >
                 <Button
                   size="sm"
                   onClick={() => handleRemoveItem(index)}

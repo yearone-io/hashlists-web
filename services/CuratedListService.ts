@@ -25,7 +25,7 @@ export const getEntries = async (
 
   for (let i = 0; i < totalSupply; i++) {
     const tokenId = await curatedListcontract.tokenAt(i);
-    entries.push({addressOfEntry: tokenId, curatorNote: ''});
+    entries.push({ addressOfEntry: tokenId, curatorNote: '' });
   }
   return entries;
 };
@@ -47,5 +47,9 @@ export const createEntry = async (
     signer
   );
 
-  return curatedListcontract.mint(addressOfEntry);
+  curatedListcontract.interface.encodeFunctionData('mint(bytes32)', [
+    addressOfEntry,
+  ]);
+
+  return await curatedListcontract.mint(addressOfEntry);
 };
