@@ -10,6 +10,7 @@ interface CuratedListSmallCardProps {
 export const CuratedListSmallCard: React.FC<CuratedListSmallCardProps> = ({
   curatedItems,
 }) => {
+  console.log('format Items', curatedItems);
   return (
     <Grid
       templateColumns={{
@@ -29,13 +30,45 @@ export const CuratedListSmallCard: React.FC<CuratedListSmallCardProps> = ({
           overflow="hidden"
           _hover={{ shadow: 'md' }}
         >
-          {/* {item.imageUrl ? (
-            <Image src={item.imageUrl} alt={item.title} objectFit="cover" height="200px" width="100%" />
+          {item.imageUrl ? (
+            <Image
+              src={item.imageUrl}
+              alt={item.title}
+              objectFit="cover"
+              height="200px"
+              width="100%"
+            />
           ) : (
-            <Box height="200px" bg="gray.200" display="flex" alignItems="center" justifyContent="center">
+            <Box
+              height="200px"
+              bg="gray.200"
+              display="flex"
+              alignItems="center"
+              justifyContent="center"
+            >
               <Text color="gray.500">No Image Available</Text>
             </Box>
-          )} */}
+          )}
+
+          {item.iconUrl ? (
+            <Image
+              src={item.iconUrl}
+              alt={item.title}
+              objectFit="cover"
+              height="200px"
+              width="100%"
+            />
+          ) : (
+            <Box
+              height="200px"
+              bg="gray.200"
+              display="flex"
+              alignItems="center"
+              justifyContent="center"
+            >
+              <Text color="gray.500">No Icon Available</Text>
+            </Box>
+          )}
 
           <Box p="6">
             <Stack spacing={3}>
@@ -58,6 +91,23 @@ export const CuratedListSmallCard: React.FC<CuratedListSmallCardProps> = ({
                   ))
                 ) : (
                   <Text color="gray.500">No creators listed</Text>
+                )}
+              </Box>
+              <Box>{item.description}</Box>
+              <Box>
+                {item.links && item.links.length > 0 ? (
+                  item.links.map(link => (
+                    <a
+                      key={link.url}
+                      href={link.url}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      {link.title}
+                    </a>
+                  ))
+                ) : (
+                  <Text color="gray.500">No links available</Text>
                 )}
               </Box>
             </Stack>
