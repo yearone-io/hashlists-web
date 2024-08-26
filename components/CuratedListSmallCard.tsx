@@ -2,15 +2,74 @@
 import { Badge, Box, Flex, Grid, Image, Stack, Text } from '@chakra-ui/react';
 import React from 'react';
 import { ILSP8Asset } from '../types/lsp8Data';
+import { getNetwork } from '@/utils/utils';
 
 interface CuratedListSmallCardProps {
   curatedItems: ILSP8Asset[];
+  networkId: number;
 }
 
 export const CuratedListSmallCard: React.FC<CuratedListSmallCardProps> = ({
   curatedItems,
+  networkId,
 }) => {
-  console.log('format Items', curatedItems);
+  const currentNetwork = getNetwork(networkId);
+  const extractImageUrl = (item: ILSP8Asset) => {
+    const gatewayUrl = currentNetwork.ipfsGateway;
+    const link =
+      item.metadata?.images?.[0]?.[0]?.url.replace(
+        'ipfs://',
+        gatewayUrl + '/'
+      ) || null;
+
+    return link ? (
+      <Image
+        src={link}
+        alt={item.name}
+        objectFit="cover"
+        height="200px"
+        width="100%"
+      />
+    ) : (
+      <Box
+        height="200px"
+        bg="gray.200"
+        display="flex"
+        alignItems="center"
+        justifyContent="center"
+      >
+        <Text color="gray.500">No Image Available</Text>
+      </Box>
+    );
+  };
+
+  const extractIconUrl = (item: ILSP8Asset) => {
+    const gatewayUrl = currentNetwork.ipfsGateway;
+    // TODO it should be metadata.icons instead of metadata.icon
+    const link =
+      item.metadata?.icon?.[0]?.url.replace('ipfs://', gatewayUrl + '/') ||
+      null;
+    return link ? (
+      <Image
+        src={link}
+        alt={item.name}
+        objectFit="cover"
+        height="200px"
+        width="100%"
+      />
+    ) : (
+      <Box
+        height="200px"
+        bg="gray.200"
+        display="flex"
+        alignItems="center"
+        justifyContent="center"
+      >
+        <Text color="gray.500">No Icon Available</Text>
+      </Box>
+    );
+  };
+
   return (
     <Grid
       templateColumns={{
@@ -30,46 +89,8 @@ export const CuratedListSmallCard: React.FC<CuratedListSmallCardProps> = ({
           overflow="hidden"
           _hover={{ shadow: 'md' }}
         >
-          {item.imageUrl ? (
-            <Image
-              src={item.imageUrl}
-              alt={item.title}
-              objectFit="cover"
-              height="200px"
-              width="100%"
-            />
-          ) : (
-            <Box
-              height="200px"
-              bg="gray.200"
-              display="flex"
-              alignItems="center"
-              justifyContent="center"
-            >
-              <Text color="gray.500">No Image Available</Text>
-            </Box>
-          )}
-
-          {item.iconUrl ? (
-            <Image
-              src={item.iconUrl}
-              alt={item.title}
-              objectFit="cover"
-              height="200px"
-              width="100%"
-            />
-          ) : (
-            <Box
-              height="200px"
-              bg="gray.200"
-              display="flex"
-              alignItems="center"
-              justifyContent="center"
-            >
-              <Text color="gray.500">No Icon Available</Text>
-            </Box>
-          )}
-
+          {extractIconUrl(item)}
+          {extractImageUrl(item)}
           <Box p="6">
             <Stack spacing={3}>
               <Text fontSize="xl" fontWeight="bold">
@@ -93,10 +114,10 @@ export const CuratedListSmallCard: React.FC<CuratedListSmallCardProps> = ({
                   <Text color="gray.500">No creators listed</Text>
                 )}
               </Box>
-              <Box>{item.description}</Box>
+              <Box>{item.metadata?.description}</Box>
               <Box>
-                {item.links && item.links.length > 0 ? (
-                  item.links.map(link => (
+                {item.metadata?.links && item.metadata?.links.length > 0 ? (
+                  item.metadata?.links.map(link => (
                     <a
                       key={link.url}
                       href={link.url}

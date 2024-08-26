@@ -6,7 +6,6 @@ import {
   fetchAllMintedCuratedLists,
   getAssetBasicInfo,
 } from '../../../services/HashlistsProtocolService';
-import { getNetwork } from '@/utils/utils';
 
 export default function Page({
   params,
@@ -89,39 +88,6 @@ export default function Page({
     setCurrentLoadIndex(end);
   };
 
-  const formatCuratedItems = (items: any) => {
-    const currentNetwork = getNetwork(networkId);
-    return Array.from(items).map(item => {
-      const gatewayUrl = currentNetwork.ipfsGateway;
-
-      // todo: why is it comming with this structure?
-      // Extract the first image URL, if available, and replace ipfs:// with the gateway URL
-      const imageUrl =
-        item.metadata?.images?.[0]?.[0]?.url.replace(
-          'ipfs://',
-          gatewayUrl + '/ipfs/'
-        ) || null;
-
-      // Extract the first icon URL, if available, and replace ipfs:// with the gateway URL
-      const iconUrl =
-        item.metadata?.icon?.[0]?.url.replace(
-          'ipfs://',
-          gatewayUrl + '/ipfs/'
-        ) || null;
-
-      return {
-        address: item.address,
-        name: item.name,
-        symbol: item.symbol,
-        imageUrl: imageUrl, // Add imageUrl to the returned object
-        iconUrl: iconUrl, // Add iconUrl to the returned object
-        links: item.metadata?.links,
-        description: item.metadata?.description,
-        creators: item.creators,
-      };
-    });
-  };
-
   if (loading) {
     return (
       <Center>
@@ -135,7 +101,10 @@ export default function Page({
       <Heading as="h1" mb="6">
         Latest
       </Heading>
-      <CuratedListSmallCard curatedItems={formatCuratedItems(curatedItems)} />
+      <CuratedListSmallCard
+        curatedItems={Array.from(curatedItems)}
+        networkId={networkId}
+      />
       {currentLoadIndex < curatedListAddresses.length && (
         <Center>
           <Button onClick={loadMoreItems} mt="4">
