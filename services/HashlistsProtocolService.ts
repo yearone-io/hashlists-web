@@ -9,6 +9,7 @@ import { ILSP8Asset } from '@/types/lsp8Data';
 import { getNetwork } from '@/utils/utils';
 import { generateLSP4JSON, Image } from '@lukso/lsp-utils';
 import { hashData } from '@erc725/erc725.js/build/main/src/lib/utils';
+import { bytes32ToAddress } from '@/utils/fieldValidations';
 
 async function createMetadata(erc725: ERC725, data: CreateFormData) {
   const icons: Image[] = [];
@@ -147,17 +148,12 @@ export const getAssetBasicInfo = async (
     const network = getNetwork(chainId);
     const rpcUrl = network.rpcUrl;
     const ipfsUrl = network.ipfsGateway;
-    let LSP4TokenType: number,
-      name: string,
-      symbol: string,
-      metadata: any,
-      creators: any;
+    let name: string, symbol: string, metadata: any, creators: any;
 
     const lspAsset = new ERC725(lsp4Schema, assetAddress, rpcUrl, {
       ipfsGateway: ipfsUrl,
       gas: 20_000_000,
     });
-    console.log('fetching metadata');
     const assetFetchedData = await lspAsset.fetchData([
       'LSP4TokenType',
       'LSP4TokenName',
@@ -166,19 +162,46 @@ export const getAssetBasicInfo = async (
       'LSP4Creators[]',
     ]);
     console.log('assetFetchedData', assetFetchedData);
-    LSP4TokenType = Number(assetFetchedData[0].value);
     name = String(assetFetchedData[1].value);
     symbol = String(assetFetchedData[2].value);
     metadata = assetFetchedData[3].value;
     creators = assetFetchedData[4].value;
+    // todo investigate: icons comes back as icon
+    if (metadata) {
+      metadata.LSP4Metadata.icons = metadata.LSP4Metadata.icon;
+    }
+
     return {
       name: name,
       symbol: symbol,
       address: assetAddress,
-      metadata: metadata.LSP4Metadata,
+      metadata: metadata ? metadata.LSP4Metadata : null,
       creators,
     } as ILSP8Asset;
   } catch (error) {
     console.error('error getting metadata', error);
   }
+};
+
+export const fetchAllMintedCuratedLists = async (chainId: number) => {
+  const currentNetwork = getNetwork(chainId);
+  const hashlistsContractAddress = currentNetwork.hashlistsProtocolAddress;
+  const rpcURLbyChainId = getNetwork(chainId).rpcUrl;
+  const provider = new ethers.JsonRpcProvider(rpcURLbyChainId);
+  const hashlistsContract = new ethers.Contract(
+    hashlistsContractAddress,
+    HashlistsProtocolABI,
+    provider
+  );
+
+  const totalSupply = await hashlistsContract.totalSupply();
+  const batchStaticCalls = [];
+  for (let i = 0; i < totalSupply; i++) {
+    batchStaticCalls.push(
+      hashlistsContract.interface.encodeFunctionData('tokenAt', [i])
+    );
+  }
+  const mintedAddresses =
+    await hashlistsContract.batchCalls.staticCall(batchStaticCalls);
+  return mintedAddresses.map((address: string) => bytes32ToAddress(address));
 };

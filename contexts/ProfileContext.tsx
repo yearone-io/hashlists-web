@@ -145,8 +145,6 @@ export function ProfileProvider({
         return;
       }
 
-      console.log('Fetching profile data...');
-
       // Instanciate the LSP3-based smart contract
       const erc725js = new ERC725(
         lsp3ProfileSchema as ERC725JSONSchema[],
