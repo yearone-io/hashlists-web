@@ -1,5 +1,5 @@
 'use client';
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Box, Center, Heading, Spinner, Button } from '@chakra-ui/react';
 import CuratedListSmallCard from '../../../components/CuratedListSmallCard';
 import {
@@ -20,14 +20,12 @@ export default function Page({
   const networkId = parseInt(params.networkId);
   const itemsPerLoad = 8;
   const [currentLoadIndex, setCurrentLoadIndex] = useState<number>(0);
-  const initialLoadExecuted = useRef<boolean>(false);
 
   // Utility function to introduce a delay
   const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
   // Initial Load - runs only once
   useEffect(() => {
-    if (initialLoadExecuted.current) return; // Prevents the effect from running multiple times
     const fetchInitialData = async () => {
       try {
         const addresses = await fetchAllMintedCuratedLists(networkId);
@@ -61,7 +59,6 @@ export default function Page({
     };
 
     fetchInitialData();
-    initialLoadExecuted.current = true; // Mark the initial load as executed
   }, [networkId]);
 
   const loadMoreItems = async () => {
