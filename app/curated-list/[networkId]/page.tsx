@@ -37,7 +37,7 @@ export default function Page({
         // Load the first items directly here
         const initialAddresses = addresses.slice(0, itemsPerLoad);
         const initialItems = await Promise.all(
-          initialAddresses.map(async (address, index) => {
+          initialAddresses.map(async (address: string, index: number) => {
             await delay(index * 200); // Delay each call by 200ms multiplied by its index
             return await getAssetBasicInfo(networkId, address);
           })
