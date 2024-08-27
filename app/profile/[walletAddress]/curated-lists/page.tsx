@@ -1,7 +1,10 @@
 'use client';
 import CuratedListSmallCard from '@/components/CuratedListSmallCard';
 import SignInBox from '@/components/SignInBox';
-import { getIssuedAssetsPerWallet } from '@/services/HashlistsProtocolService';
+import {
+  getAssetBasicInfo,
+  getIssuedAssetsPerWallet,
+} from '@/services/HashlistsProtocolService';
 import { Box, Button, Center, Flex, Heading, Spinner } from '@chakra-ui/react';
 import { useWeb3ModalAccount } from '@web3modal/ethers/react';
 import React, { use, useEffect, useState } from 'react';
@@ -22,6 +25,7 @@ export default function Page({
 
   const networkId = 4201; // todo
 
+  // get all the curated lists addresses for the user
   useEffect(() => {
     const getUserCuratedLists = async () => {
       try {
@@ -39,6 +43,39 @@ export default function Page({
       getUserCuratedLists();
     }
   }, [address]);
+
+  // get the metadata for each curated list
+  useEffect(() => {
+    const fetchInitialData = async () => {
+      try {
+        const initialAddresses = curatedListAddresses.slice(0, itemsPerLoad);
+        const initialItems = await Promise.all(
+          initialAddresses.map(async (address: string, index: number) => {
+            return await getAssetBasicInfo(networkId, address);
+          })
+        );
+
+        // Add items to the Set to avoid duplicates
+        const uniqueInitialItems = new Set(curatedItems);
+        initialItems.forEach(item => {
+          if (item) {
+            uniqueInitialItems.add(item);
+          }
+        });
+
+        setCuratedItems(uniqueInitialItems);
+        setCurrentLoadIndex(itemsPerLoad); // Update index after initial load
+      } catch (error) {
+        console.error('Error fetching curated lists', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    if (curatedListAddresses.length > 0) {
+      fetchInitialData();
+    }
+  }, [curatedListAddresses]);
 
   const loadMoreItems = async () => {
     const start = currentLoadIndex;
