@@ -9,6 +9,7 @@ import { ILSP8Asset } from '@/types/lsp8Data';
 import { getNetwork } from '@/utils/utils';
 import { generateLSP4JSON, Image } from '@lukso/lsp-utils';
 import { hashData } from '@erc725/erc725.js/build/main/src/lib/utils';
+import { bytes32ToAddress } from '@/utils/fieldValidations';
 
 async function createMetadata(erc725: ERC725, data: CreateFormData) {
   const icons: Image[] = [];
@@ -194,14 +195,13 @@ export const fetchAllMintedCuratedLists = async (chainId: number) => {
   );
 
   const totalSupply = await hashlistsContract.totalSupply();
-  const mintedAddresses = [] as string[];
-
+  const batchStaticCalls = [];
   for (let i = 0; i < totalSupply; i++) {
-    const tokenId: ethers.BytesLike = await hashlistsContract.tokenAt(i);
-    const tokenHex: string = ethers.hexlify(tokenId);
-    const tokenAddress: string = ethers.getAddress('0x' + tokenHex.slice(-40));
-    mintedAddresses.push(tokenAddress);
+    batchStaticCalls.push(
+      hashlistsContract.interface.encodeFunctionData('tokenAt', [i])
+    );
   }
-
-  return Array.from(mintedAddresses);
+  const mintedAddresses =
+    await hashlistsContract.batchCalls.staticCall(batchStaticCalls);
+  return mintedAddresses.map((address: string) => bytes32ToAddress(address));
 };
