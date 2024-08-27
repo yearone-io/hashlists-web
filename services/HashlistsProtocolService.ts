@@ -205,3 +205,21 @@ export const fetchAllMintedCuratedLists = async (chainId: number) => {
     await hashlistsContract.batchCalls.staticCall(batchStaticCalls);
   return mintedAddresses.map((address: string) => bytes32ToAddress(address));
 };
+
+export const getIssuedAssetsPerWallet = async (
+  chainId: number,
+  walletAddress: string
+) => {
+  const currentNetwork = getNetwork(chainId);
+  const hashlistsContractAddress = currentNetwork.hashlistsProtocolAddress;
+  const rpcURLbyChainId = getNetwork(chainId).rpcUrl;
+  const provider = new ethers.JsonRpcProvider(rpcURLbyChainId);
+  const hashlistsContract = new ethers.Contract(
+    hashlistsContractAddress,
+    HashlistsProtocolABI,
+    provider
+  );
+
+  const tokensIssued = await hashlistsContract.tokenIdsOf(walletAddress);
+  return tokensIssued.map((id: string) => bytes32ToAddress(id));
+};

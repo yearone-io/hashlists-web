@@ -1,6 +1,7 @@
 'use client';
 import CuratedListSmallCard from '@/components/CuratedListSmallCard';
 import SignInBox from '@/components/SignInBox';
+import { getIssuedAssetsPerWallet } from '@/services/HashlistsProtocolService';
 import { Box, Button, Center, Flex, Heading, Spinner } from '@chakra-ui/react';
 import { useWeb3ModalAccount } from '@web3modal/ethers/react';
 import React, { use, useEffect, useState } from 'react';
@@ -22,8 +23,22 @@ export default function Page({
   const networkId = 4201; // todo
 
   useEffect(() => {
-    // get issue asset per wallet
-  }, []);
+    const getUserCuratedLists = async () => {
+      try {
+        const listAddresses = await getIssuedAssetsPerWallet(
+          networkId,
+          address as string
+        );
+        setCuratedListAddresses(listAddresses);
+      } catch (error) {
+        console.error('Error fetching curated lists', error);
+        setLoading(false);
+      }
+    };
+    if (address) {
+      getUserCuratedLists();
+    }
+  }, [address]);
 
   const loadMoreItems = async () => {
     const start = currentLoadIndex;
@@ -48,6 +63,14 @@ export default function Page({
     // setCurrentLoadIndex(end);
   };
 
+  if (loading) {
+    return (
+      <Center>
+        <Spinner size="xl" />
+      </Center>
+    );
+  }
+
   if (!address) {
     return (
       <Flex
@@ -59,14 +82,6 @@ export default function Page({
       >
         <SignInBox boxText={'Sign in to see your Curated Lists'} />
       </Flex>
-    );
-  }
-
-  if (loading) {
-    return (
-      <Center>
-        <Spinner size="xl" />
-      </Center>
     );
   }
 
