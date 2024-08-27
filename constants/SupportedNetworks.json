@@ -16,7 +16,7 @@
     "ipfsGateway": "https://api.universalprofile.cloud/ipfs",
     "explorer": "https://explorer.execution.testnet.lukso.network/",
     "token": "LYXt",
-    "hashlistsProtocolAddress": "0xD762A0E88817CaCD0931bcf4ABe03BF72Ff4E87f",
+    "hashlistsProtocolAddress": "0xD04269d434c11e80b3fa1EdcA08119ed0c8913a2",
     "hasUPSupport": true
   },
   {
@@ -36,7 +36,7 @@
     "ipfsGateway": "https://ipfs.io/ipfs",
     "explorer": "https://sepolia.arbiscan.io/",
     "token": "ETH",
-    "hashlistsProtocolAddress": "0xb4C2cC38dAE563FFCd5CF3d54f03496E8A9A932a",
+    "hashlistsProtocolAddress": "0xb998755EbEd0C9dFC22e698d9786C47023C804e4",
     "hasUPSupport": false
   }
 ]
