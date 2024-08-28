@@ -3,10 +3,12 @@ import CuratedListSmallCard from '@/components/CuratedListSmallCard';
 import SignInBox from '@/components/SignInBox';
 import {
   getAssetBasicInfo,
+  getBatchAssetsBasicInfo,
   getIssuedAssetsPerWallet,
 } from '@/services/HashlistsProtocolService';
 import { Box, Button, Center, Flex, Heading, Spinner } from '@chakra-ui/react';
-import { useWeb3ModalAccount } from '@web3modal/ethers/react';
+import { useWeb3ModalAccount, useWeb3ModalProvider } from '@web3modal/ethers/react';
+import { BrowserProvider, Eip1193Provider } from 'ethers';
 import React, { use, useEffect, useState } from 'react';
 
 export default function Page({
@@ -22,6 +24,7 @@ export default function Page({
   const [curatedItems, setCuratedItems] = useState<Set<any>>(new Set()); // Use a Set to avoid duplicates
   const [currentLoadIndex, setCurrentLoadIndex] = useState<number>(0);
   const { address } = useWeb3ModalAccount();
+  const { walletProvider } = useWeb3ModalProvider();
 
   const networkId = 4201; // todo
 
@@ -48,23 +51,33 @@ export default function Page({
   useEffect(() => {
     const fetchInitialData = async () => {
       try {
-        const initialAddresses = curatedListAddresses.slice(0, itemsPerLoad);
-        const initialItems = await Promise.all(
-          initialAddresses.map(async (address: string, index: number) => {
-            return await getAssetBasicInfo(networkId, address);
-          })
+        const assetIds = curatedListAddresses.slice(0, itemsPerLoad);
+        const provider = new BrowserProvider(walletProvider as Eip1193Provider);
+
+
+        const batchData = await getBatchAssetsBasicInfo(
+          provider,
+          networkId,
+          assetIds
         );
+        
 
-        // Add items to the Set to avoid duplicates
-        const uniqueInitialItems = new Set(curatedItems);
-        initialItems.forEach(item => {
-          if (item) {
-            uniqueInitialItems.add(item);
-          }
-        });
+        // const initialItems = await Promise.all(
+        //   initialAddresses.map(async (address: string, index: number) => {
+        //     return await getAssetBasicInfo(networkId, address);
+        //   })
+        // );
 
-        setCuratedItems(uniqueInitialItems);
-        setCurrentLoadIndex(itemsPerLoad); // Update index after initial load
+        // // Add items to the Set to avoid duplicates
+        // const uniqueInitialItems = new Set(curatedItems);
+        // initialItems.forEach(item => {
+        //   if (item) {
+        //     uniqueInitialItems.add(item);
+        //   }
+        // });
+
+        // setCuratedItems(uniqueInitialItems);
+        // setCurrentLoadIndex(itemsPerLoad); // Update index after initial load
       } catch (error) {
         console.error('Error fetching curated lists', error);
       } finally {

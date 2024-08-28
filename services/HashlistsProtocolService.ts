@@ -183,6 +183,80 @@ export const getAssetBasicInfo = async (
   }
 };
 
+
+export const getBatchAssetsBasicInfo = async (
+  provider: ethers.BrowserProvider,
+  chainId: number,
+  assetIds: string[]
+): Promise<any> => {
+  try {
+    const network = getNetwork(chainId);
+    const hashlistsContractAddress = network.hashlistsProtocolAddress;
+    const signer = await provider?.getSigner();
+    const hashlistsContract = new ethers.Contract(
+      hashlistsContractAddress,
+      HashlistsProtocolABI,
+      signer
+    );
+    console.log('assetAddresses', assetIds);  
+    
+    // https://github.com/lukso-network/LIPs/blob/main/LSPs/LSP-4-DigitalAsset-Metadata.md#lsp4metadata
+    // {
+    //   "name": "LSP4Metadata",
+    //   "key": "0x9afb95cacc9f95858ec44aa8c3b685511002e30ae54415823f406128b85b238e",
+    //   "keyType": "Singleton",
+    //   "valueType": "bytes",
+    //   "valueContent": "VerifiableURI"
+    // }
+    // const _LSP4_METADATA_KEY = "0x4d45544144415441000000000000000000000000000000000000000000000000";
+    const metadata =  ERC725.encodeKeyName('LSP4Metadata');
+
+
+    const dataKeys = [
+      // ethers.keccak256(ethers.toUtf8Bytes('LSP4TokenType')),
+      // ethers.keccak256(ethers.toUtf8Bytes('LSP4TokenName')),
+      // ethers.keccak256(ethers.toUtf8Bytes('LSP4TokenSymbol')),
+      // ethers.keccak256(ethers.toUtf8Bytes('LSP4Metadata')),
+      // ethers.keccak256(ethers.toUtf8Bytes('LSP4Creators[]')),
+      metadata
+    ];
+
+    // const dataKeys = [
+    //       [
+    //   'LSP4TokenType',
+    //   'LSP4TokenName',
+    //   'LSP4TokenSymbol',
+    //   'LSP4Metadata',
+    //   'LSP4Creators[]',
+    // ]
+    const assets = assetIds
+    const keys = new Array(assets.length).fill(  
+       [ERC725.encodeKeyName('LSP4TokenType'),
+       ERC725.encodeKeyName('LSP4TokenName'),
+       ERC725.encodeKeyName('LSP4TokenSymbol'),
+       ERC725.encodeKeyName('LSP4TokenSymbol'),
+       ERC725.encodeKeyName('LSP4TokenSymbol'),
+      // 'LSP4Metadata',
+       ERC725.encodeKeyName('LSP4Creators[]')]
+    )
+    debugger
+    // const assetFetchedData = await hashlistsContract.getDataBatchForTokenIds(
+    //   [...assetIds],
+    //   [...dataKeys]
+    // );
+
+    const assetFetchedData = await hashlistsContract.getDataBatchForTokenIds(
+      assets,
+      keys
+    );
+
+    debugger;
+
+  } catch (error) {
+    console.error('error getting metadata', error);
+  }
+}
+
 export const fetchAllMintedCuratedLists = async (chainId: number) => {
   const currentNetwork = getNetwork(chainId);
   const hashlistsContractAddress = currentNetwork.hashlistsProtocolAddress;
@@ -221,5 +295,6 @@ export const getIssuedAssetsPerWallet = async (
   );
 
   const tokensIssued = await hashlistsContract.tokenIdsOf(walletAddress);
-  return tokensIssued.map((id: string) => bytes32ToAddress(id));
+  // return tokensIssued.map((id: string) => bytes32ToAddress(id));
+  return tokensIssued.map((id: string) => id);
 };
