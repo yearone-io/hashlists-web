@@ -6,15 +6,16 @@ import {
   fetchAllMintedCuratedLists,
   getAssetBasicInfo,
 } from '../../../services/HashlistsProtocolService';
+import { IInitialCuratedList } from '@/types/lsp8Data';
 
 export default function Page({
   params,
 }: {
   params: { networkId: string; curatedListAddress: string };
 }) {
-  const [curatedListAddresses, setCuratedListAddresses] = useState<string[]>(
-    []
-  );
+  const [curatedListAddresses, setCuratedListAddresses] = useState<
+    IInitialCuratedList[]
+  >([]);
   const [curatedItems, setCuratedItems] = useState<Set<any>>(new Set()); // Use a Set to avoid duplicates
   const [loading, setLoading] = useState<boolean>(true);
   const networkId = parseInt(params.networkId);
@@ -30,7 +31,11 @@ export default function Page({
       try {
         const addresses = await fetchAllMintedCuratedLists(networkId);
         console.log('All addresses', addresses);
-        setCuratedListAddresses(addresses);
+        setCuratedListAddresses(
+          addresses.map((address: string) => {
+            return { mintedAssetAddress: address, networkId: networkId };
+          })
+        );
 
         // Load the first items directly here
         const initialAddresses = addresses.slice(0, itemsPerLoad);
@@ -66,9 +71,12 @@ export default function Page({
     const end = start + itemsPerLoad;
     const currentAddresses = curatedListAddresses.slice(start, end);
     const newItems = await Promise.all(
-      currentAddresses.map(async (address, index) => {
+      currentAddresses.map(async (asset: any, index: number) => {
         await delay(index * 200); // Delay each call by 200ms multiplied by its index
-        return await getAssetBasicInfo(networkId, address);
+        return await getAssetBasicInfo(
+          asset.networkId,
+          asset.mintedAssetAddress
+        );
       })
     );
 

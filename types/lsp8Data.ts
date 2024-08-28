@@ -26,3 +26,8 @@ export interface ICuratedListEntry {
   readonly addressOfEntry: string;
   readonly curatorNote: string;
 }
+
+export interface IInitialCuratedList {
+  networkId: number;
+  mintedAssetAddress: string;
+}

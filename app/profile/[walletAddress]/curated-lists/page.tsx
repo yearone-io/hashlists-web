@@ -4,8 +4,8 @@ import SignInBox from '@/components/SignInBox';
 import {
   getAllNetworksUserAssets,
   getAssetBasicInfo,
-  getIssuedAssetsPerWallet,
 } from '@/services/HashlistsProtocolService';
+import { IInitialCuratedList, ILSP8Asset } from '@/types/lsp8Data';
 import {
   Box,
   Button,
@@ -16,7 +16,7 @@ import {
   Spinner,
 } from '@chakra-ui/react';
 import { useWeb3ModalAccount } from '@web3modal/ethers/react';
-import React, { use, useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 
 export default function Page({
   params,
@@ -25,8 +25,10 @@ export default function Page({
 }) {
   const [loading, setLoading] = useState<boolean>(true);
   const itemsPerLoad = 8;
-  const [curatedListAddresses, setCuratedListAddresses] = useState<any>([]);
-  const [curatedItems, setCuratedItems] = useState<Set<any>>(new Set()); // Use a Set to avoid duplicates
+  const [curatedListAddresses, setCuratedListAddresses] = useState<
+    IInitialCuratedList[]
+  >([]); //we need to keep address and networkId
+  const [curatedItems, setCuratedItems] = useState<Set<ILSP8Asset>>(new Set()); // Use a Set to avoid duplicates
   const [currentLoadIndex, setCurrentLoadIndex] = useState<number>(0);
   const { address } = useWeb3ModalAccount();
 
@@ -59,7 +61,10 @@ export default function Page({
         const initialItems = await Promise.all(
           initialAddresses.map(async (asset: any, index: number) => {
             await delay(index * 200); // Delay each call by 200ms multiplied by its index
-            return await getAssetBasicInfo(asset.networkId, asset.mintedAssets);
+            return await getAssetBasicInfo(
+              asset.networkId,
+              asset.mintedAssetAddress
+            );
           })
         );
 
@@ -70,7 +75,7 @@ export default function Page({
             uniqueInitialItems.add(item);
           }
         });
-        debugger;
+
         setCuratedItems(uniqueInitialItems);
         setCurrentLoadIndex(itemsPerLoad); // Update index after initial load
       } catch (error) {
@@ -92,7 +97,7 @@ export default function Page({
     const newItems = await Promise.all(
       currentAddresses.map(async (asset: any, index: number) => {
         await delay(index * 200); // Delay each call by 200ms multiplied by its index
-        return getAssetBasicInfo(asset.networkId, asset.mintedAssets);
+        return getAssetBasicInfo(asset.networkId, asset.mintedAssetAddress);
       })
     );
 

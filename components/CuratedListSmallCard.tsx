@@ -1,4 +1,4 @@
-import { Badge, Box, Flex, Grid, Image, Stack, Text } from '@chakra-ui/react';
+import { Badge, Box, Flex, Image, Stack, Text } from '@chakra-ui/react';
 import React from 'react';
 import { ILSP8Asset } from '../types/lsp8Data';
 import { getNetwork } from '@/utils/utils';
@@ -11,7 +11,6 @@ interface CuratedListSmallCardProps {
 export const CuratedListSmallCard: React.FC<CuratedListSmallCardProps> = ({
   item,
 }) => {
-  debugger;
   const router = useRouter();
   const currentNetwork = getNetwork(item.networkId as number);
 

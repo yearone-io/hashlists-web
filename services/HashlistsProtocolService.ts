@@ -224,7 +224,7 @@ export const getAllNetworksUserAssets = async (walletAddress: string) => {
       for (const asset of mintedAssets) {
         allAssets.push({
           networkId: parseInt(networkId),
-          mintedAssets: asset,
+          mintedAssetAddress: asset,
         });
       }
     } catch (error) {
