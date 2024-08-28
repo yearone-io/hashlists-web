@@ -30,6 +30,9 @@ export default function Page({
   const [currentLoadIndex, setCurrentLoadIndex] = useState<number>(0);
   const { address } = useWeb3ModalAccount();
 
+  // Utility function to introduce a delay
+  const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
+
   // get all the curated lists addresses for the user
   useEffect(() => {
     const getUserCuratedLists = async () => {
@@ -54,7 +57,8 @@ export default function Page({
         const initialAddresses = curatedListAddresses.slice(0, itemsPerLoad);
         // No matter the network fetch the metadata of each asset
         const initialItems = await Promise.all(
-          initialAddresses.map(async (asset: any) => {
+          initialAddresses.map(async (asset: any, index: number) => {
+            await delay(index * 200); // Delay each call by 200ms multiplied by its index
             return await getAssetBasicInfo(asset.networkId, asset.mintedAssets);
           })
         );
@@ -85,23 +89,23 @@ export default function Page({
     const start = currentLoadIndex;
     const end = start + itemsPerLoad;
     const currentAddresses = curatedListAddresses.slice(start, end);
-    // const newItems = await Promise.all(
-    //   currentAddresses.map(async (address, index) => {
-    //     await delay(index * 200); // Delay each call by 200ms multiplied by its index
-    //     return await getAssetBasicInfo(networkId, address);
-    //   })
-    // );
+    const newItems = await Promise.all(
+      currentAddresses.map(async (asset: any, index: number) => {
+        await delay(index * 200); // Delay each call by 200ms multiplied by its index
+        return getAssetBasicInfo(asset.networkId, asset.mintedAssets);
+      })
+    );
 
     // // Add items to the Set to avoid duplicates
-    // const updatedItems = new Set(curatedItems);
-    // newItems.forEach(item => {
-    //   if (item) {
-    //     updatedItems.add(item);
-    //   }
-    // });
+    const updatedItems = new Set(curatedItems);
+    newItems.forEach(item => {
+      if (item) {
+        updatedItems.add(item);
+      }
+    });
 
-    // setCuratedItems(updatedItems);
-    // setCurrentLoadIndex(end);
+    setCuratedItems(updatedItems);
+    setCurrentLoadIndex(end);
   };
 
   if (loading && address) {
