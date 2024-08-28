@@ -12,7 +12,6 @@ import {
   Textarea,
   HStack,
   VStack,
-  useToast,
   Flex,
 } from '@chakra-ui/react';
 import { formatAddress } from '@/utils/utils';
@@ -23,11 +22,13 @@ import MainImageUpload from '@/components/MainImageUpload';
 interface CreateLSP8CollectionProps {
   onSubmit: (data: CreateFormData) => void;
   initialData: CreateFormData;
+  networkId: number;
 }
 
 const CreateLSP8Collection: React.FC<CreateLSP8CollectionProps> = ({
   onSubmit,
   initialData,
+  networkId,
 }) => {
   const {
     handleSubmit,
@@ -35,8 +36,7 @@ const CreateLSP8Collection: React.FC<CreateLSP8CollectionProps> = ({
     formState: { errors, isSubmitting },
     setValue,
   } = useForm<CreateFormData>({ defaultValues: initialData, mode: 'onBlur' });
-  const { address } = useWeb3ModalAccount();
-  const toast = useToast();
+  const { address, chainId: walletNetworkId } = useWeb3ModalAccount();
   const [urls, setUrls] = useState<Url[]>([]);
   //const [tags, setTags] = useState<string[]>(initialData.tags || []);
   //const [tagInput, setTagInput] = useState<string>('');
@@ -233,17 +233,20 @@ const CreateLSP8Collection: React.FC<CreateLSP8CollectionProps> = ({
               </FormErrorMessage>
             </FormControl>
             <HStack spacing={4}>
-              <Button variant="outline" border="1px solid #053241">
-                Cancel
-              </Button>
-              <Button
-                bg="#2C5765"
-                color="white"
-                isLoading={isSubmitting}
-                type="submit"
-              >
-                Submit
-              </Button>
+              {walletNetworkId === networkId ? (
+                <Button
+                  bg="#2C5765"
+                  color="white"
+                  isLoading={isSubmitting}
+                  type="submit"
+                >
+                  Publish
+                </Button>
+              ) : (
+                <Button bg="#2C5765" color="white">
+                  Wrong Network!
+                </Button>
+              )}
             </HStack>
           </Flex>
         </HStack>

@@ -13,8 +13,8 @@ import {
 import lsp3ProfileSchema from '@erc725/erc725.js/schemas/LSP3ProfileMetadata.json' assert { type: 'json' };
 import { ERC725, ERC725JSONSchema } from '@erc725/erc725.js';
 
-import supportedNetworks from '@/constants/SupportedNetworks.json';
 import { getImageFromIPFS } from '@/utils/ipfs';
+import { supportedNetworks } from '@/constants/supportedNetworks';
 
 interface Profile {
   name: string;
@@ -136,9 +136,7 @@ export function ProfileProvider({
       }
 
       // Get the current network properties from the list of supported networks
-      const currentNetwork = supportedNetworks.find(
-        net => Number(net.chainId) === chainId
-      );
+      const currentNetwork = supportedNetworks[chainId];
 
       if (!currentNetwork || currentNetwork.hasUPSupport === false) {
         setProfile(null);

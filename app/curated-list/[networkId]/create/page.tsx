@@ -1,5 +1,5 @@
 'use client';
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { CreateFormData } from '@/types/create';
 import { Box, Flex, Heading, useToast } from '@chakra-ui/react';
@@ -13,15 +13,19 @@ import SignInBox from '@/components/SignInBox';
 import { createNewCuratedList } from '@/services/HashlistsProtocolService';
 import { BrowserProvider, Eip1193Provider } from 'ethers';
 import { pinFileToIPFS } from '@/utils/ipfs';
-import { creationSteps, getNetwork, validNetworkIds } from '@/utils/utils';
+import { creationSteps, getNetwork } from '@/utils/utils';
 import { useProfile } from '@/contexts/ProfileContext';
 import { registerAssets } from '@/services/AssetRegistrationService';
-import Error from 'next/error';
+import WalletNetworkSelectorButton from '@/components/AppNetworSelectorDropdown';
 
 export default function Page({ params }: { params: { networkId: string } }) {
   // initiate toast
   const toast = useToast({ position: 'bottom-left' });
-  const { address, chainId, isConnected } = useWeb3ModalAccount();
+  const {
+    address,
+    chainId: walletNetworkId,
+    isConnected,
+  } = useWeb3ModalAccount();
   const { walletProvider } = useWeb3ModalProvider();
   const { issuedAssets, setIssuedAssets } = useProfile();
   const [collectionData, setCollectionData] = useState<CreateFormData>({
@@ -41,8 +45,6 @@ export default function Page({ params }: { params: { networkId: string } }) {
   });
 
   const router = useRouter();
-  const urlNetworkId = parseInt(params.networkId as string);
-
   const setIpfsData = async (data: CreateFormData) => {
     try {
       let iconIpfsHash;
@@ -149,13 +151,17 @@ export default function Page({ params }: { params: { networkId: string } }) {
     if (!isConnected) alert('User disconnected');
     const provider = new BrowserProvider(walletProvider as Eip1193Provider);
     await setIpfsData(data);
-    if (provider && chainId) {
-      const curatedListAddress = await createList(provider, chainId, data);
+    if (provider && walletNetworkId) {
+      const curatedListAddress = await createList(
+        provider,
+        walletNetworkId,
+        data
+      );
       const creatorAddress = address;
       console.log('Registering assets...', curatedListAddress);
       await registerCuratedListAssets(
         provider,
-        chainId,
+        walletNetworkId,
         curatedListAddress,
         issuedAssets,
         creatorAddress as string
@@ -163,24 +169,8 @@ export default function Page({ params }: { params: { networkId: string } }) {
     }
   };
 
-  if (
-    (urlNetworkId && !validNetworkIds.includes(urlNetworkId)) ||
-    (params.networkId === '0' && address)
-  ) {
-    return <div>Select Valid Network Button</div>;
-  }
-
-  return !address ? (
-    <Flex
-      height="100%"
-      w="100%"
-      alignContent="center"
-      justifyContent="center"
-      pt={4}
-    >
-      <SignInBox boxText={'Sign in to create a new hashlist'} />
-    </Flex>
-  ) : (
+  // create button appears when user is connected to valid network
+  return address ? (
     <Flex
       display="flex"
       w={'100%'}
@@ -192,21 +182,35 @@ export default function Page({ params }: { params: { networkId: string } }) {
     >
       <Flex flexDir={'column'} w={'100%'} maxWidth="230px" gap={3}>
         <Heading
-          size={'md'}
+          fontSize={'lg'}
           fontWeight={600}
           fontFamily={'Tomorrow'}
           color={'#053241'}
         >
-          Curate a hashlist
+          Curate a hashlist on
         </Heading>
+        <WalletNetworkSelectorButton
+          currentNetwork={parseInt(params.networkId)}
+        />
         <FormStepper steps={creationSteps} activeStep={0} />
       </Flex>
       <Box flex="1" w={'100%'} maxWidth="800px">
         <CreateLSP8Collection
           onSubmit={handleCreateCollection}
           initialData={collectionData}
+          networkId={parseInt(params.networkId)}
         />
       </Box>
+    </Flex>
+  ) : (
+    <Flex
+      height="100%"
+      w="100%"
+      alignContent="center"
+      justifyContent="center"
+      pt={4}
+    >
+      <SignInBox boxText={'Sign in to create a new hashlist'} />
     </Flex>
   );
 }
