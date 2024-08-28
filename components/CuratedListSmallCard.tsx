@@ -5,16 +5,15 @@ import { getNetwork } from '@/utils/utils';
 import { useRouter } from 'next/navigation';
 
 interface CuratedListSmallCardProps {
-  curatedItems: ILSP8Asset[];
-  networkId: number;
+  item: ILSP8Asset;
 }
 
 export const CuratedListSmallCard: React.FC<CuratedListSmallCardProps> = ({
-  curatedItems,
-  networkId,
+  item,
 }) => {
+  debugger;
   const router = useRouter();
-  const currentNetwork = getNetwork(networkId);
+  const currentNetwork = getNetwork(item.networkId as number);
 
   const extractImageUrl = (item: ILSP8Asset) => {
     const gatewayUrl = currentNetwork.ipfsGateway;
@@ -76,69 +75,57 @@ export const CuratedListSmallCard: React.FC<CuratedListSmallCardProps> = ({
   };
 
   return (
-    <Grid
-      templateColumns={{
-        base: '1fr',
-        sm: 'repeat(2, 1fr)',
-        md: 'repeat(3, 1fr)',
-        lg: 'repeat(4, 1fr)',
-      }}
-      gap={6}
+    <Box
+      key={item.address}
+      maxW="sm"
+      borderWidth="1px"
+      borderRadius="lg"
+      overflow="hidden"
+      _hover={{ shadow: 'md', cursor: 'pointer' }}
+      onClick={() => handleBoxClick(item.networkId as number, item.address)}
     >
-      {curatedItems.map(item => (
-        <Box
-          key={item.address}
-          maxW="sm"
-          borderWidth="1px"
-          borderRadius="lg"
-          overflow="hidden"
-          _hover={{ shadow: 'md', cursor: 'pointer' }}
-          onClick={() => handleBoxClick(networkId, item.address)}
-        >
-          {extractIconUrl(item)}
-          {extractImageUrl(item)}
-          <Box p="6">
-            <Stack spacing={3}>
-              <Text fontSize="xl" fontWeight="bold">
-                {item.name}
-              </Text>
+      {extractIconUrl(item)}
+      {extractImageUrl(item)}
+      <Box p="6">
+        <Stack spacing={3}>
+          <Text fontSize="xl" fontWeight="bold">
+            {item.name}
+          </Text>
 
-              <Flex alignItems="center">
-                <Badge colorScheme="teal" mr={2}>
-                  {item.symbol}
-                </Badge>
-              </Flex>
-              <Box>
-                <Text fontWeight="medium">Creators:</Text>
-                {item.creators.length > 0 ? (
-                  item.creators.map(creator => (
-                    <Text key={creator} color="gray.600">
-                      {creator}
-                    </Text>
-                  ))
-                ) : (
-                  <Text color="gray.500">No creators listed</Text>
-                )}
-              </Box>
-              <Box>{item.metadata?.description}</Box>
-              <Box>
-                {item.metadata?.links && item.metadata?.links.length > 0 ? (
-                  item.metadata?.links.map(link => (
-                    <Box key={link.url}>
-                      <a href={link.url} target="_blank" rel="noreferrer">
-                        {link.title}
-                      </a>
-                    </Box>
-                  ))
-                ) : (
-                  <Text color="gray.500">No links available</Text>
-                )}
-              </Box>
-            </Stack>
+          <Flex alignItems="center">
+            <Badge colorScheme="teal" mr={2}>
+              {item.symbol}
+            </Badge>
+          </Flex>
+          <Box>
+            <Text fontWeight="medium">Creators:</Text>
+            {item.creators.length > 0 ? (
+              item.creators.map(creator => (
+                <Text key={creator} color="gray.600">
+                  {creator}
+                </Text>
+              ))
+            ) : (
+              <Text color="gray.500">No creators listed</Text>
+            )}
           </Box>
-        </Box>
-      ))}
-    </Grid>
+          <Box>{item.metadata?.description}</Box>
+          <Box>
+            {item.metadata?.links && item.metadata?.links.length > 0 ? (
+              item.metadata?.links.map(link => (
+                <Box key={link.url}>
+                  <a href={link.url} target="_blank" rel="noreferrer">
+                    {link.title}
+                  </a>
+                </Box>
+              ))
+            ) : (
+              <Text color="gray.500">No links available</Text>
+            )}
+          </Box>
+        </Stack>
+      </Box>
+    </Box>
   );
 };
 

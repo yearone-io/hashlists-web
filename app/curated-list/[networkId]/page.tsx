@@ -1,6 +1,6 @@
 'use client';
 import React, { useEffect, useState } from 'react';
-import { Box, Center, Heading, Spinner, Button } from '@chakra-ui/react';
+import { Box, Center, Heading, Spinner, Button, Grid } from '@chakra-ui/react';
 import CuratedListSmallCard from '../../../components/CuratedListSmallCard';
 import {
   fetchAllMintedCuratedLists,
@@ -97,10 +97,19 @@ export default function Page({
       <Heading as="h1" mb="6">
         Latest
       </Heading>
-      <CuratedListSmallCard
-        curatedItems={Array.from(curatedItems)}
-        networkId={networkId}
-      />
+      <Grid
+        templateColumns={{
+          base: '1fr',
+          sm: 'repeat(2, 1fr)',
+          md: 'repeat(3, 1fr)',
+          lg: 'repeat(4, 1fr)',
+        }}
+        gap={6}
+      >
+        {Array.from(curatedItems).map(item => (
+          <CuratedListSmallCard key={item.address} item={item} />
+        ))}
+      </Grid>
       {currentLoadIndex < curatedListAddresses.length && (
         <Center>
           <Button onClick={loadMoreItems} mt="4">

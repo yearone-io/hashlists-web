@@ -2,10 +2,19 @@
 import CuratedListSmallCard from '@/components/CuratedListSmallCard';
 import SignInBox from '@/components/SignInBox';
 import {
+  getAllNetworksUserAssets,
   getAssetBasicInfo,
   getIssuedAssetsPerWallet,
 } from '@/services/HashlistsProtocolService';
-import { Box, Button, Center, Flex, Heading, Spinner } from '@chakra-ui/react';
+import {
+  Box,
+  Button,
+  Center,
+  Flex,
+  Grid,
+  Heading,
+  Spinner,
+} from '@chakra-ui/react';
 import { useWeb3ModalAccount } from '@web3modal/ethers/react';
 import React, { use, useEffect, useState } from 'react';
 
@@ -16,23 +25,17 @@ export default function Page({
 }) {
   const [loading, setLoading] = useState<boolean>(true);
   const itemsPerLoad = 8;
-  const [curatedListAddresses, setCuratedListAddresses] = useState<string[]>(
-    []
-  );
+  const [curatedListAddresses, setCuratedListAddresses] = useState<any>([]);
   const [curatedItems, setCuratedItems] = useState<Set<any>>(new Set()); // Use a Set to avoid duplicates
   const [currentLoadIndex, setCurrentLoadIndex] = useState<number>(0);
   const { address } = useWeb3ModalAccount();
-
-  const networkId = 4201; // todo
 
   // get all the curated lists addresses for the user
   useEffect(() => {
     const getUserCuratedLists = async () => {
       try {
-        const listAddresses = await getIssuedAssetsPerWallet(
-          networkId,
-          address as string
-        );
+        const listAddresses = await getAllNetworksUserAssets(address as string);
+        // add to state an array of objects with all the curated list with the network id
         setCuratedListAddresses(listAddresses);
       } catch (error) {
         console.error('Error fetching curated lists', error);
@@ -49,9 +52,10 @@ export default function Page({
     const fetchInitialData = async () => {
       try {
         const initialAddresses = curatedListAddresses.slice(0, itemsPerLoad);
+        // No matter the network fetch the metadata of each asset
         const initialItems = await Promise.all(
-          initialAddresses.map(async (address: string, index: number) => {
-            return await getAssetBasicInfo(networkId, address);
+          initialAddresses.map(async (asset: any) => {
+            return await getAssetBasicInfo(asset.networkId, asset.mintedAssets);
           })
         );
 
@@ -62,7 +66,7 @@ export default function Page({
             uniqueInitialItems.add(item);
           }
         });
-
+        debugger;
         setCuratedItems(uniqueInitialItems);
         setCurrentLoadIndex(itemsPerLoad); // Update index after initial load
       } catch (error) {
@@ -100,7 +104,7 @@ export default function Page({
     // setCurrentLoadIndex(end);
   };
 
-  if (loading) {
+  if (loading && address) {
     return (
       <Center>
         <Spinner size="xl" />
@@ -127,10 +131,19 @@ export default function Page({
       <Heading as="h1" mb="6">
         Your Curated Lists
       </Heading>
-      <CuratedListSmallCard
-        curatedItems={Array.from(curatedItems)}
-        networkId={networkId}
-      />
+      <Grid
+        templateColumns={{
+          base: '1fr',
+          sm: 'repeat(2, 1fr)',
+          md: 'repeat(3, 1fr)',
+          lg: 'repeat(4, 1fr)',
+        }}
+        gap={6}
+      >
+        {Array.from(curatedItems).map(item => (
+          <CuratedListSmallCard key={item.address} item={item} />
+        ))}
+      </Grid>
       {currentLoadIndex < curatedListAddresses.length && (
         <Center>
           <Button onClick={loadMoreItems} mt="4">

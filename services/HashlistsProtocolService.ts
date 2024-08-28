@@ -10,6 +10,7 @@ import { getNetwork } from '@/utils/utils';
 import { generateLSP4JSON, Image } from '@lukso/lsp-utils';
 import { hashData } from '@erc725/erc725.js/build/main/src/lib/utils';
 import { bytes32ToAddress } from '@/utils/fieldValidations';
+import supportedNetworks from '@/constants/SupportedNetworks.json';
 
 async function createMetadata(erc725: ERC725, data: CreateFormData) {
   const icons: Image[] = [];
@@ -177,6 +178,7 @@ export const getAssetBasicInfo = async (
       address: assetAddress,
       metadata: metadata ? metadata.LSP4Metadata : null,
       creators,
+      networkId: chainId,
     } as ILSP8Asset;
   } catch (error) {
     console.error('error getting metadata', error);
@@ -204,6 +206,32 @@ export const fetchAllMintedCuratedLists = async (chainId: number) => {
   const mintedAddresses =
     await hashlistsContract.batchCalls.staticCall(batchStaticCalls);
   return mintedAddresses.map((address: string) => bytes32ToAddress(address));
+};
+
+/**
+ * For each network, fetch all the assets minted by the user, and store the address of the asset and the network id
+ */
+export const getAllNetworksUserAssets = async (walletAddress: string) => {
+  const networksIds = supportedNetworks.map(network => network.chainId);
+
+  const allAssets = [];
+  for (const networkId of networksIds) {
+    try {
+      const mintedAssets = await getIssuedAssetsPerWallet(
+        parseInt(networkId),
+        walletAddress
+      );
+      for (const asset of mintedAssets) {
+        allAssets.push({
+          networkId: parseInt(networkId),
+          mintedAssets: asset,
+        });
+      }
+    } catch (error) {
+      console.error('Error fetching assets for network', networkId, error);
+    }
+  }
+  return allAssets;
 };
 
 export const getIssuedAssetsPerWallet = async (
