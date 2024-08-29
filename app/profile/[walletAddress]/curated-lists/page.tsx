@@ -85,12 +85,14 @@ export default function Page({
     const end = start + itemsPerLoad;
     const currentAddresses = curatedListAddresses.slice(start, end);
     const newItems = await Promise.all(
-      currentAddresses.map(
-        async (asset: IInitialCuratedList, index: number) => {
-          await delay(index * 200); // Delay each call by 200ms multiplied by its index
-          return getAssetBasicInfo(asset.networkId, asset.mintedAssetAddress);
-        }
-      )
+      currentAddresses.map(async (asset, index) => {
+        await delay(index * 200); // Delay each call by 200ms multiplied by its index
+        const listBasicInfo = await getAssetBasicInfo(
+          asset.networkId,
+          asset.mintedAssetAddress
+        );
+        return listBasicInfo ? listBasicInfo : ({} as ILSP8Asset);
+      })
     );
 
     setCuratedItems((prevItems: ILSP8Asset[]) => {
