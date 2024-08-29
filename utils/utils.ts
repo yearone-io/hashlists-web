@@ -27,3 +27,10 @@ export const formatAddress = (address: string | null) => {
   if (address.length < 10) return address; // '0x' is an address
   return `${address.slice(0, 5)}...${address.slice(-4)}`;
 };
+
+export const truncateText = (text: string, maxLength: number) => {
+  if (text.length <= maxLength) {
+    return text;
+  }
+  return text.slice(0, maxLength - 3) + '...';
+};
