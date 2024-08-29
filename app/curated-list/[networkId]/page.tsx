@@ -71,13 +71,15 @@ export default function Page({
     const end = start + itemsPerLoad;
     const currentAddresses = curatedListAddresses.slice(start, end);
     const newItems = await Promise.all(
-      currentAddresses.map(async (asset: any, index: number) => {
-        await delay(index * 200); // Delay each call by 200ms multiplied by its index
-        return await getAssetBasicInfo(
-          asset.networkId,
-          asset.mintedAssetAddress
-        );
-      })
+      currentAddresses.map(
+        async (asset: IInitialCuratedList, index: number) => {
+          await delay(index * 200); // Delay each call by 200ms multiplied by its index
+          return await getAssetBasicInfo(
+            asset.networkId,
+            asset.mintedAssetAddress
+          );
+        }
+      )
     );
 
     // Add items to the Set to avoid duplicates

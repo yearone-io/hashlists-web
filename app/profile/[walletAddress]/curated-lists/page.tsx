@@ -21,17 +21,16 @@ import React, { useEffect, useState } from 'react';
 export default function Page({
   params,
 }: {
-  params: { networkId: string; curatedListAddress: string };
+  params: { walletAddress: string };
 }) {
   const [loading, setLoading] = useState<boolean>(true);
   const itemsPerLoad = 8;
   const [curatedListAddresses, setCuratedListAddresses] = useState<
     IInitialCuratedList[]
   >([]); //we need to keep address and networkId
-  const [curatedItems, setCuratedItems] = useState<Set<ILSP8Asset>>(new Set()); // Use a Set to avoid duplicates
+  const [curatedItems, setCuratedItems] = useState<ILSP8Asset[]>([]);
   const [currentLoadIndex, setCurrentLoadIndex] = useState<number>(0);
-  const { address } = useWeb3ModalAccount();
-
+  const address = params.walletAddress;
   // Utility function to introduce a delay
   const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
@@ -68,15 +67,13 @@ export default function Page({
           })
         );
 
-        // Add items to the Set to avoid duplicates
-        const uniqueInitialItems = new Set(curatedItems);
-        initialItems.forEach(item => {
-          if (item) {
-            uniqueInitialItems.add(item);
-          }
+        setCuratedItems((prevItems: ILSP8Asset[]) => {
+          const newItems = [...prevItems, ...initialItems];
+          return newItems.filter(
+            (item, index, self) =>
+              index === self.findIndex(t => t.address === item.address)
+          );
         });
-
-        setCuratedItems(uniqueInitialItems);
         setCurrentLoadIndex(itemsPerLoad); // Update index after initial load
       } catch (error) {
         console.error('Error fetching curated lists', error);
@@ -95,10 +92,12 @@ export default function Page({
     const end = start + itemsPerLoad;
     const currentAddresses = curatedListAddresses.slice(start, end);
     const newItems = await Promise.all(
-      currentAddresses.map(async (asset: any, index: number) => {
-        await delay(index * 200); // Delay each call by 200ms multiplied by its index
-        return getAssetBasicInfo(asset.networkId, asset.mintedAssetAddress);
-      })
+      currentAddresses.map(
+        async (asset: IInitialCuratedList, index: number) => {
+          await delay(index * 200); // Delay each call by 200ms multiplied by its index
+          return getAssetBasicInfo(asset.networkId, asset.mintedAssetAddress);
+        }
+      )
     );
 
     // // Add items to the Set to avoid duplicates
@@ -113,25 +112,11 @@ export default function Page({
     setCurrentLoadIndex(end);
   };
 
-  if (loading && address) {
+  if (loading) {
     return (
       <Center>
         <Spinner size="xl" />
       </Center>
-    );
-  }
-
-  if (!address) {
-    return (
-      <Flex
-        height="100%"
-        w="100%"
-        alignContent="center"
-        justifyContent="center"
-        pt={4}
-      >
-        <SignInBox boxText={'Sign in to see your Curated Lists'} />
-      </Flex>
     );
   }
 
