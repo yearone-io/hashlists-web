@@ -5,15 +5,7 @@ import {
   getAssetBasicInfo,
 } from '@/services/HashlistsProtocolService';
 import { IInitialCuratedList, ILSP8Asset } from '@/types/lsp8Data';
-import {
-  Box,
-  Button,
-  Center,
-  Grid,
-  Heading,
-  list,
-  Spinner,
-} from '@chakra-ui/react';
+import { Box, Button, Center, Grid, Heading, Spinner } from '@chakra-ui/react';
 import React, { useEffect, useState } from 'react';
 
 export default function Page({
