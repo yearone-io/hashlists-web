@@ -4,9 +4,6 @@ import { useWeb3Modal, useWeb3ModalAccount } from '@web3modal/ethers/react';
 import { supportedNetworks } from '@/constants/supportedNetworks';
 import { Image, Button } from '@chakra-ui/react';
 
-/**
- * Provides a top navigation bar including links to all pages.
- */
 const NetworkSelectorButton = () => {
   const { open } = useWeb3Modal();
   const { chainId } = useWeb3ModalAccount();

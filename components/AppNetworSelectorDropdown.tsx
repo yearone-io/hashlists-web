@@ -3,9 +3,6 @@ import React from 'react';
 import { supportedNetworks } from '@/constants/supportedNetworks';
 import { Flex, Select, Image } from '@chakra-ui/react';
 
-/**
- * Provides a top navigation bar including links to all pages.
- */
 const WalletNetworkSelectorButton = ({
   currentNetwork,
   urlTemplate,

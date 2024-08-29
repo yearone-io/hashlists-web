@@ -276,7 +276,6 @@ export default function Page({
     if (isLoadingCuratedList) {
       return <Box>Loading...</Box>;
     } else if (asset) {
-      console.log('asset', asset);
       return <CuratedListCard asset={asset} chainId={urlNetworkId} />;
     } else {
       return <Box>Curated list not found</Box>;
