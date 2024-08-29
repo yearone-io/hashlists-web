@@ -191,6 +191,9 @@ export default function Page({ params }: { params: { networkId: string } }) {
         </Heading>
         <WalletNetworkSelectorButton
           currentNetwork={parseInt(params.networkId)}
+          urlTemplate={(networkId: number): string =>
+            `/curated-list/${networkId}/create`
+          }
         />
         <FormStepper steps={creationSteps} activeStep={0} />
       </Flex>

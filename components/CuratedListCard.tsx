@@ -18,6 +18,9 @@ interface AssetCardProps {
 }
 
 const CuratedListCard: React.FC<AssetCardProps> = ({ asset, chainId }) => {
+  if (!asset.metadata) {
+    return null;
+  }
   const urlNetwork = getNetwork(chainId);
   const { name, description, images, links, attributes } =
     asset.metadata as ILSP8Metadata;

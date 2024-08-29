@@ -100,15 +100,17 @@ export function ProfileProvider({
 
   useEffect(() => {
     if (profile && profile.profileImage && profile.profileImage.length > 0) {
-      getImageFromIPFS(profile.profileImage[0].url, chainId).then(imageUrl => {
-        // @ts-ignore
-        setProfile(prevProfile => {
-          return {
-            ...prevProfile,
-            mainImage: imageUrl,
-          };
-        });
-      });
+      getImageFromIPFS(profile.profileImage[0].url, chainId as number).then(
+        imageUrl => {
+          // @ts-ignore
+          setProfile(prevProfile => {
+            return {
+              ...prevProfile,
+              mainImage: imageUrl,
+            };
+          });
+        }
+      );
     }
   }, [profile?.profileImage, chainId]);
 
@@ -120,7 +122,7 @@ export function ProfileProvider({
         JSON.stringify({ address, data: profile })
       );
     }
-  }, [profile, address]);
+  }, [profile, address, chainId]);
 
   // Fetch and update profile data from blockchain
   useEffect(() => {

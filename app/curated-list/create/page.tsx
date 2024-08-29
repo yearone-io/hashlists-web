@@ -10,11 +10,7 @@ import { supportedNetworks } from '@/constants/supportedNetworks';
 // allows to redirect to their network post sign in or network change
 
 export default function Page() {
-  const {
-    address,
-    chainId: walletNetworkId,
-    isConnected,
-  } = useWeb3ModalAccount();
+  const { address, chainId: walletNetworkId } = useWeb3ModalAccount();
   const { open } = useWeb3Modal();
 
   const router = useRouter();
@@ -25,7 +21,7 @@ export default function Page() {
     if (address && !walletNetworkId) {
       open({ view: 'Networks' });
     }
-  }, [address, walletNetworkId]);
+  }, [address, walletNetworkId, open, router]);
 
   // create button appears when user is connected to valid network
   return (

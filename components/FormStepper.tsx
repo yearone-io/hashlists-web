@@ -39,8 +39,8 @@ const FormStepper: React.FC<FormStepperProps> = ({
             >
               <StepTitle
                 style={{
-                  color: 'hashlists.grey',
-                  fontWeight: '500',
+                  color: '#053241',
+                  fontWeight: '600',
                   width: '100%',
                   fontFamily: 'Montserrat',
                   letterSpacing: '10%',

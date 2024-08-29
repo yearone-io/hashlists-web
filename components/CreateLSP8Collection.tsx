@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useWeb3ModalAccount } from '@web3modal/ethers/react';
+import { useWeb3ModalAccount, useSwitchNetwork } from '@web3modal/ethers/react';
 import { useForm } from 'react-hook-form';
 import { CreateFormData } from '@/types/create';
 import {
@@ -10,8 +10,6 @@ import {
   FormErrorMessage,
   Input,
   Textarea,
-  HStack,
-  VStack,
   Flex,
 } from '@chakra-ui/react';
 import { formatAddress } from '@/utils/utils';
@@ -37,6 +35,7 @@ const CreateLSP8Collection: React.FC<CreateLSP8CollectionProps> = ({
     setValue,
   } = useForm<CreateFormData>({ defaultValues: initialData, mode: 'onBlur' });
   const { address, chainId: walletNetworkId } = useWeb3ModalAccount();
+  const { switchNetwork } = useSwitchNetwork();
   const [urls, setUrls] = useState<Url[]>([]);
   //const [tags, setTags] = useState<string[]>(initialData.tags || []);
   //const [tagInput, setTagInput] = useState<string>('');
@@ -72,90 +71,88 @@ const CreateLSP8Collection: React.FC<CreateLSP8CollectionProps> = ({
 
   return (
     <form onSubmit={handleSubmit(onSubmit)}>
-      <VStack spacing={4} align="stretch">
-        <HStack alignItems={'start'}>
-          <FormControl>
-            <IconUpload
-              onFileChanged={({ file, width, height }) => {
-                setValue('icon', file);
-                setValue('iconWidth', width);
-                setValue('iconHeight', height);
-              }}
-            />
+      <Flex flexDirection={'row'} gap={8}>
+        <IconUpload
+          onFileChanged={({ file, width, height }) => {
+            setValue('icon', file);
+            setValue('iconWidth', width);
+            setValue('iconHeight', height);
+          }}
+        />
+
+        <Flex width={'100%'} gap={3} flexDirection={'column'}>
+          <FormControl isInvalid={!!errors.title} isRequired>
+            <Box display="flex" alignItems="center">
+              <FormLabel
+                htmlFor="title"
+                mb="0"
+                mr="4"
+                color={'#053241'}
+                fontSize={'xl'}
+                fontWeight={600}
+                fontFamily={'Tomorrow'}
+              >
+                Title
+              </FormLabel>
+              <Input
+                id="title"
+                placeholder="Enter curated list title"
+                variant="flushed"
+                type="text"
+                {...register('title', { required: 'A title is required' })}
+              />
+            </Box>
+            <FormErrorMessage>
+              {errors.title && errors.title.message}
+            </FormErrorMessage>
           </FormControl>
-          <Flex width={'100%'} gap={3} flexDirection={'column'}>
-            <FormControl isInvalid={!!errors.title} isRequired>
-              <Box display="flex" alignItems="center">
-                <FormLabel
-                  htmlFor="title"
-                  mb="0"
-                  mr="4"
-                  color={'#053241'}
-                  fontSize={'xl'}
-                  fontWeight={600}
-                  fontFamily={'Tomorrow'}
-                >
-                  Title
-                </FormLabel>
-                <Input
-                  id="title"
-                  placeholder="Enter curated list title"
-                  variant="flushed"
-                  type="text"
-                  {...register('title', { required: 'A title is required' })}
-                />
-              </Box>
-              <FormErrorMessage>
-                {errors.title && errors.title.message}
-              </FormErrorMessage>
-            </FormControl>
 
-            <FormControl isInvalid={!!errors.ticker} isRequired>
-              <Box display="flex" alignItems="center">
-                <FormLabel
-                  htmlFor="ticker"
-                  mb="0"
-                  mr="4"
-                  color={'#053241'}
-                  fontSize={'lg'}
-                  fontWeight={600}
-                  fontFamily={'Tomorrow'}
-                >
-                  Ticker
-                </FormLabel>
-                <Input
-                  id="ticker"
-                  placeholder="Enter ticker symbol (ex: CRT)"
-                  variant="flushed"
-                  type="text"
-                  {...register('ticker', {
-                    required: true,
-                    pattern: /^[A-Z]+$/i,
-                  })}
-                />
-              </Box>
-              <FormErrorMessage>
-                {errors.ticker && 'Ticker must be up to 6 letters long'}
-              </FormErrorMessage>
-            </FormControl>
+          <FormControl isInvalid={!!errors.ticker} isRequired>
+            <Box display="flex" alignItems="center">
+              <FormLabel
+                htmlFor="ticker"
+                mb="0"
+                mr="4"
+                color={'#053241'}
+                fontSize={'lg'}
+                fontWeight={600}
+                fontFamily={'Tomorrow'}
+              >
+                Ticker
+              </FormLabel>
+              <Input
+                id="ticker"
+                placeholder="Enter ticker symbol (ex: CRT)"
+                variant="flushed"
+                type="text"
+                {...register('ticker', {
+                  required: true,
+                  pattern: /^[A-Z]+$/i,
+                })}
+              />
+            </Box>
+            <FormErrorMessage>
+              {errors.ticker && 'Ticker must be up to 6 letters long'}
+            </FormErrorMessage>
+          </FormControl>
 
-            <FormControl id="by">
-              <Box display="flex" alignItems="center">
-                <FormLabel
-                  mb="0"
-                  mr="4"
-                  color={'#053241'}
-                  fontSize={'lg'}
-                  fontWeight={600}
-                  fontFamily={'Tomorrow'}
-                >
-                  By
-                </FormLabel>
-                <Box>{formatAddress(address as string)}</Box>
-              </Box>
-            </FormControl>
+          <FormControl id="by">
+            <Box display="flex" alignItems="center">
+              <FormLabel
+                mb="0"
+                mr="4"
+                color={'#053241'}
+                fontSize={'lg'}
+                fontWeight={600}
+                fontFamily={'Tomorrow'}
+              >
+                By
+              </FormLabel>
+              <Box>{formatAddress(address as string)}</Box>
+            </Box>
+          </FormControl>
 
-            {/*
+          {/*
             <FormControl id="type" >
               <Box display="flex" alignItems="center">
                 <FormLabel mb="0" mr="4">Type</FormLabel>
@@ -168,7 +165,7 @@ const CreateLSP8Collection: React.FC<CreateLSP8CollectionProps> = ({
             </FormControl>
             */}
 
-            {/*
+          {/*
               <FormControl id="tags">
                 <Box display="flex" alignItems="center">
                   <FormLabel mb="0" mr="4">Tags</FormLabel>
@@ -199,58 +196,66 @@ const CreateLSP8Collection: React.FC<CreateLSP8CollectionProps> = ({
               </FormControl>
               */}
 
-            <LinksInput urls={urls} addUrl={addUrl} removeUrl={removeUrl} />
+          <LinksInput urls={urls} addUrl={addUrl} removeUrl={removeUrl} />
 
-            <MainImageUpload
-              onFileChanged={({ file, width, height }) => {
-                setValue('image', file);
-                setValue('imageWidth', width);
-                setValue('imageHeight', height);
-              }}
+          <MainImageUpload
+            onFileChanged={({ file, width, height }) => {
+              setValue('image', file);
+              setValue('imageWidth', width);
+              setValue('imageHeight', height);
+            }}
+          />
+          <FormControl isInvalid={!!errors.description} isRequired>
+            <FormLabel
+              htmlFor="description"
+              mb="0"
+              mr="4"
+              color={'#053241'}
+              fontSize={'xl'}
+              fontWeight={600}
+              fontFamily={'Tomorrow'}
+            >
+              Description
+            </FormLabel>
+            <Textarea
+              id="description"
+              placeholder="Enter curated list description"
+              variant="flushed"
+              {...register('description', {
+                required: 'A description is required',
+              })}
             />
-            <FormControl isInvalid={!!errors.description} isRequired>
-              <FormLabel
-                htmlFor="description"
-                mb="0"
-                mr="4"
-                color={'#053241'}
-                fontSize={'xl'}
-                fontWeight={600}
-                fontFamily={'Tomorrow'}
+            <FormErrorMessage>
+              {errors.description && errors.description.message}
+            </FormErrorMessage>
+          </FormControl>
+          <Flex width={'100%'} justifyContent={'flex-end'}>
+            {walletNetworkId === networkId ? (
+              <Button
+                bg="#2C5765"
+                color="white"
+                isLoading={isSubmitting}
+                type="submit"
               >
-                Description
-              </FormLabel>
-              <Textarea
-                id="description"
-                placeholder="Enter curated list description"
-                variant="flushed"
-                {...register('description', {
-                  required: 'A description is required',
-                })}
-              />
-              <FormErrorMessage>
-                {errors.description && errors.description.message}
-              </FormErrorMessage>
-            </FormControl>
-            <HStack spacing={4}>
-              {walletNetworkId === networkId ? (
+                Publish
+              </Button>
+            ) : (
+              <Flex flexDirection={'column'} maxWidth={'180px'} gap={2}>
                 <Button
                   bg="#2C5765"
                   color="white"
-                  isLoading={isSubmitting}
-                  type="submit"
+                  onClick={() => switchNetwork(networkId)}
                 >
-                  Publish
+                  Switch Network!
                 </Button>
-              ) : (
-                <Button bg="#2C5765" color="white">
-                  Wrong Network!
-                </Button>
-              )}
-            </HStack>
+                <Box fontWeight={500} fontSize={'xs'} ml={2} color="red.500">
+                  Wrong network! Please switch.
+                </Box>
+              </Flex>
+            )}
           </Flex>
-        </HStack>
-      </VStack>
+        </Flex>
+      </Flex>
     </form>
   );
 };

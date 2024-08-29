@@ -26,7 +26,7 @@ const NavBar = () => {
             <Image src="/logo.svg" alt="Hashlists logo" />
           </Link>
         </Box>
-        <Flex gap={3}>
+        <Flex gap={2}>
           <Flex>
             <WalletNetworkSelectorButton />
           </Flex>

@@ -22,7 +22,11 @@ const NetworkSelectorButton = () => {
       width={'min-content'}
       paddingX={'0'}
     >
-      <Image height={'30px'} src={supportedNetworks[chainId].icon} />
+      <Image
+        height={'30px'}
+        src={supportedNetworks[chainId].icon}
+        alt={supportedNetworks[chainId].name}
+      />
     </Button>
   ) : null;
 };
