@@ -1,11 +1,13 @@
 'use client';
 import React, { useEffect, useState } from 'react';
-import { Box, Center, Heading, Spinner, Button } from '@chakra-ui/react';
+import { Center, Heading, Spinner, Button, Flex } from '@chakra-ui/react';
 import CuratedListSmallCard from '../../../components/CuratedListSmallCard';
 import {
   fetchAllMintedCuratedLists,
   getAssetBasicInfo,
 } from '../../../services/HashlistsProtocolService';
+import { ILSP8Asset } from '@/types/lsp8Data';
+import WalletNetworkSelectorButton from '@/components/AppNetworSelectorDropdown';
 
 export default function Page({
   params,
@@ -15,7 +17,7 @@ export default function Page({
   const [curatedListAddresses, setCuratedListAddresses] = useState<string[]>(
     []
   );
-  const [curatedItems, setCuratedItems] = useState<Set<any>>(new Set()); // Use a Set to avoid duplicates
+  const [curatedItems, setCuratedItems] = useState<ILSP8Asset[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const networkId = parseInt(params.networkId);
   const itemsPerLoad = 8;
@@ -29,7 +31,6 @@ export default function Page({
     const fetchInitialData = async () => {
       try {
         const addresses = await fetchAllMintedCuratedLists(networkId);
-        console.log('All addresses', addresses);
         setCuratedListAddresses(addresses);
 
         // Load the first items directly here
@@ -37,19 +38,18 @@ export default function Page({
         const initialItems = await Promise.all(
           initialAddresses.map(async (address: string, index: number) => {
             await delay(index * 200); // Delay each call by 200ms multiplied by its index
-            return await getAssetBasicInfo(networkId, address);
+            const listBasicInfo = await getAssetBasicInfo(networkId, address);
+            return listBasicInfo ? listBasicInfo : ({} as ILSP8Asset);
           })
         );
-
-        // Add items to the Set to avoid duplicates
-        const uniqueInitialItems = new Set(curatedItems);
-        initialItems.forEach(item => {
-          if (item) {
-            uniqueInitialItems.add(item);
-          }
+        setCuratedItems((prevItems: ILSP8Asset[]) => {
+          const newItems = [...prevItems, ...initialItems];
+          // remove duplicate objects if address matches
+          return newItems.filter(
+            (item, index, self) =>
+              index === self.findIndex(t => t.address === item.address)
+          );
         });
-
-        setCuratedItems(uniqueInitialItems);
         setCurrentLoadIndex(itemsPerLoad); // Update index after initial load
       } catch (error) {
         console.error('Error fetching curated lists', error);
@@ -68,19 +68,20 @@ export default function Page({
     const newItems = await Promise.all(
       currentAddresses.map(async (address, index) => {
         await delay(index * 200); // Delay each call by 200ms multiplied by its index
-        return await getAssetBasicInfo(networkId, address);
+        const listBasicInfo = await getAssetBasicInfo(networkId, address);
+        return listBasicInfo ? listBasicInfo : ({} as ILSP8Asset);
       })
     );
 
     // Add items to the Set to avoid duplicates
-    const updatedItems = new Set(curatedItems);
-    newItems.forEach(item => {
-      if (item) {
-        updatedItems.add(item);
-      }
+    setCuratedItems((prevItems: ILSP8Asset[]) => {
+      const items = [...prevItems, ...newItems];
+      // remove duplicate objects if address matches
+      return items.filter(
+        (item, index, self) =>
+          index === self.findIndex(t => t.address === item.address)
+      );
     });
-
-    setCuratedItems(updatedItems);
     setCurrentLoadIndex(end);
   };
 
@@ -93,10 +94,30 @@ export default function Page({
   }
 
   return (
-    <Box p="8">
-      <Heading as="h1" mb="6">
-        Latest
-      </Heading>
+    <Flex
+      display="flex"
+      w={'100%'}
+      py={6}
+      px={'50px'}
+      flexDirection={'column'}
+      gap={3}
+    >
+      <Flex flexDir={'row'} w={'100%'} gap={3} alignItems={'center'}>
+        <Heading
+          fontSize={'lg'}
+          fontWeight={600}
+          fontFamily={'Tomorrow'}
+          color={'#053241'}
+        >
+          Viewing lists on
+        </Heading>
+        <WalletNetworkSelectorButton
+          currentNetwork={parseInt(params.networkId)}
+          urlTemplate={(networkId: number): string =>
+            `/curated-list/${networkId}`
+          }
+        />
+      </Flex>
       <CuratedListSmallCard
         curatedItems={Array.from(curatedItems)}
         networkId={networkId}
@@ -108,6 +129,6 @@ export default function Page({
           </Button>
         </Center>
       )}
-    </Box>
+    </Flex>
   );
 }

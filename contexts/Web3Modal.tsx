@@ -1,7 +1,7 @@
 'use client';
 import { createWeb3Modal, defaultConfig } from '@web3modal/ethers/react';
-import supportedNetworks from '@/constants/SupportedNetworks.json';
-import { chainImages, config } from '@/constants/config';
+import { config } from '@/constants/config';
+import { supportedNetworks } from '@/constants/supportedNetworks';
 
 // Wallet Connect: Metadata Setup
 const metadata = {
@@ -17,7 +17,7 @@ const ethersConfig = defaultConfig({
 });
 
 // Wallet Connect: Chain Data
-const chains = supportedNetworks.map(network => ({
+const chains = Object.values(supportedNetworks).map(network => ({
   chainId: parseInt(network.chainId, 10),
   name: network.name,
   currency: network.token,
@@ -26,7 +26,10 @@ const chains = supportedNetworks.map(network => ({
 }));
 
 // Wallet Connect: Chain Images
-const walletConnectChainImages = chainImages;
+const walletConnectChainImages: Record<number, string> = {};
+Object.values(supportedNetworks).forEach(network => {
+  walletConnectChainImages[parseInt(network.chainId)] = network.icon;
+});
 
 // WalletConnect: Web3 Modal Instance
 createWeb3Modal({

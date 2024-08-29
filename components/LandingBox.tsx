@@ -3,6 +3,7 @@ import React from 'react';
 import { Button, Flex, Image, Text, VStack } from '@chakra-ui/react';
 import { useWeb3ModalAccount } from '@web3modal/ethers/react';
 import Link from 'next/link';
+import { supportedNetworks } from '@/constants/supportedNetworks';
 
 const LandingBox = () => {
   const { chainId } = useWeb3ModalAccount();
@@ -54,7 +55,9 @@ const LandingBox = () => {
             fontFamily={'Montserrat'}
             fontWeight={500}
           >
-            <Link href={`/curated-list/${chainId ? chainId : 0}/create`}>
+            <Link
+              href={`/curated-list/${chainId && !!supportedNetworks[Number(chainId)] ? chainId + '/' : ''}/create`}
+            >
               Create Curation
             </Link>
           </Button>

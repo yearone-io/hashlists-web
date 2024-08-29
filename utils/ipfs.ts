@@ -1,4 +1,5 @@
-import supportedNetworks from '@/constants/SupportedNetworks.json';
+import { supportedNetworks } from '@/constants/supportedNetworks';
+
 const axios = require('axios');
 const FormData = require('form-data');
 const PINATA_API_KEY = process.env.NEXT_PUBLIC_PINATA_API_KEY;
@@ -50,12 +51,10 @@ export const pintJsonToIpfs = async (data: string) => {
 
 export async function getImageFromIPFS(
   ipfsUrl: string,
-  chainId: number | undefined
+  chainId: number
 ): Promise<string> {
   // Replace the 'ipfs://' prefix with the IPFS gateway URL
-  const currentNetwork = supportedNetworks.find(
-    net => Number(net.chainId) === chainId
-  );
+  const currentNetwork = supportedNetworks[chainId];
   const gatewayUrl = ipfsUrl.replace(
     'ipfs://',
     currentNetwork ? `${currentNetwork.ipfsGateway}/` : 'https://ipfs.io/ipfs/'

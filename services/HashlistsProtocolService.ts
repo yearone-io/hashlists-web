@@ -143,7 +143,7 @@ export type CuratedListData = {
 export const getAssetBasicInfo = async (
   chainId: number,
   assetAddress: string
-): Promise<any> => {
+): Promise<ILSP8Asset | null> => {
   try {
     const network = getNetwork(chainId);
     const rpcUrl = network.rpcUrl;
@@ -180,6 +180,7 @@ export const getAssetBasicInfo = async (
     } as ILSP8Asset;
   } catch (error) {
     console.error('error getting metadata', error);
+    return null;
   }
 };
 

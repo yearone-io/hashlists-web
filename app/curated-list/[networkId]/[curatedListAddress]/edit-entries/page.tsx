@@ -1,11 +1,10 @@
 'use client';
 import React, { useState, useEffect, useCallback } from 'react';
-import { Box, Flex, Heading, useToast } from '@chakra-ui/react';
+import { Box, Flex, Heading, useToast, Image } from '@chakra-ui/react';
 import Error from 'next/error';
-import UniversalProfileArtifact from '@lukso/lsp-smart-contracts/artifacts/UniversalProfile.json';
 import CuratedListABI from '@/abis/CuratedListABI.json';
 import { getAssetBasicInfo } from '@/services/HashlistsProtocolService';
-import { createEntry, getEntries } from '@/services/CuratedListService';
+import { getEntries } from '@/services/CuratedListService';
 import FormStepper from '@/components/FormStepper';
 import CuratedListCard from '@/components/CuratedListCard';
 import { ICuratedListEntry, ILSP8Asset } from '@/types/lsp8Data';
@@ -15,6 +14,7 @@ import { BrowserProvider, Contract, Eip1193Provider } from 'ethers';
 import { useWeb3ModalProvider } from '@web3modal/ethers/react';
 import { addressToBytes32, bytes32ToAddress } from '@/utils/fieldValidations';
 import { OPERATION_TYPES } from '@lukso/lsp-smart-contracts';
+import { supportedNetworks } from '@/constants/supportedNetworks';
 
 export default function Page({
   params,
@@ -298,14 +298,21 @@ export default function Page({
     >
       <Flex gap={90} flexDir={['column', 'column', 'row']}>
         <Flex flexDir={'column'} w={'100%'} maxWidth="230px" gap={3}>
-          <Heading
-            size={'md'}
-            fontWeight={600}
-            fontFamily={'Tomorrow'}
-            color={'#053241'}
-          >
-            Curate a hashlist
-          </Heading>
+          <Flex flexDir={'row'} w={'100%'} gap={3} alignItems={'center'}>
+            <Heading
+              fontSize={'lg'}
+              fontWeight={600}
+              fontFamily={'Tomorrow'}
+              color={'#053241'}
+            >
+              Add list entries
+            </Heading>
+            <Image
+              height={'30px'}
+              src={supportedNetworks[params.networkId].icon}
+              alt={supportedNetworks[params.networkId].name}
+            />
+          </Flex>
           <FormStepper steps={creationSteps} activeStep={1} />
         </Flex>
         {renderCuratedList()}

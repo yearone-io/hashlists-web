@@ -50,7 +50,7 @@ const IconUpload = ({
   };
 
   return (
-    <Flex margin="0px 6px" flexDirection={'column'} alignItems={'center'}>
+    <Flex flexDirection={'column'} alignItems={'center'}>
       <ImageComp
         borderRadius="full"
         boxSize="100px"
