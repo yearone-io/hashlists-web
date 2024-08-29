@@ -77,7 +77,9 @@ export const CuratedListSmallCard: React.FC<CuratedListSmallCardProps> = ({
               ))}
           </Flex>
           <Flex>
-            <Box mr="10px">🔗:</Box>
+            {item.metadata?.links && item.metadata?.links.length > 0 && (
+              <Box mr="10px">🔗:</Box>
+            )}
 
             {item.metadata?.links &&
               item.metadata?.links.length > 0 &&
