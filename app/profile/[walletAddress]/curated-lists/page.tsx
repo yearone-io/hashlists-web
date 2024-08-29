@@ -5,7 +5,15 @@ import {
   getAssetBasicInfo,
 } from '@/services/HashlistsProtocolService';
 import { IInitialCuratedList, ILSP8Asset } from '@/types/lsp8Data';
-import { Box, Button, Center, Grid, Heading, Spinner } from '@chakra-ui/react';
+import {
+  Box,
+  Button,
+  Center,
+  Grid,
+  Heading,
+  list,
+  Spinner,
+} from '@chakra-ui/react';
 import React, { useEffect, useState } from 'react';
 
 export default function Page({
@@ -29,8 +37,10 @@ export default function Page({
     const getUserCuratedLists = async () => {
       try {
         const listAddresses = await getAllNetworksUserAssets(address as string);
-        // add to state an array of objects with all the curated list with the network id
         setCuratedListAddresses(listAddresses);
+        if (listAddresses.length === 0) {
+          setLoading(false);
+        }
       } catch (error) {
         console.error('Error fetching curated lists', error);
         setLoading(false);
@@ -74,7 +84,6 @@ export default function Page({
         setLoading(false);
       }
     };
-
     if (curatedListAddresses.length > 0) {
       fetchInitialData();
     }
@@ -108,9 +117,24 @@ export default function Page({
 
   if (loading) {
     return (
-      <Center>
-        <Spinner size="xl" />
-      </Center>
+      <Box p="8">
+        <Center>
+          <Spinner size="xl" />
+        </Center>
+      </Box>
+    );
+  }
+
+  if (!loading && curatedListAddresses.length === 0) {
+    return (
+      <Box p="8">
+        <Heading as="h1" mb="6">
+          Your Curated Lists
+        </Heading>
+        <Center>
+          <Box fontSize="xl">No curated lists found.</Box>
+        </Center>
+      </Box>
     );
   }
 

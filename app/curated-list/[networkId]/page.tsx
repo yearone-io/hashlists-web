@@ -1,6 +1,14 @@
 'use client';
 import React, { useEffect, useState } from 'react';
-import { Center, Heading, Flex, Spinner, Button, Grid } from '@chakra-ui/react';
+import {
+  Center,
+  Heading,
+  Flex,
+  Spinner,
+  Button,
+  Grid,
+  Box,
+} from '@chakra-ui/react';
 import CuratedListSmallCard from '../../../components/CuratedListSmallCard';
 import {
   fetchAllMintedCuratedLists,
@@ -31,12 +39,15 @@ export default function Page({
   useEffect(() => {
     const fetchInitialData = async () => {
       try {
-        const listAddresss = (await fetchAllMintedCuratedLists(
+        const listAddresses = (await fetchAllMintedCuratedLists(
           networkId
         )) as IInitialCuratedList[];
-        console.log('All addresses', listAddresss);
+        console.log('All addresses', listAddresses);
+        if (listAddresses.length === 0) {
+          setLoading(false);
+        }
         setCuratedListAddresses(
-          listAddresss.map((list: IInitialCuratedList) => {
+          listAddresses.map((list: IInitialCuratedList) => {
             return {
               mintedAssetAddress: list.mintedAssetAddress,
               networkId: list.networkId,
@@ -45,7 +56,7 @@ export default function Page({
         );
 
         // Load the first items directly here
-        const initialAddresses = listAddresss.slice(0, itemsPerLoad);
+        const initialAddresses = listAddresses.slice(0, itemsPerLoad);
         const initialItems = await Promise.all(
           initialAddresses.map(
             async (list: IInitialCuratedList, index: number) => {
@@ -104,11 +115,41 @@ export default function Page({
     setCurrentLoadIndex(end);
   };
 
+  const displayGrid = () => {
+    if (!loading && curatedListAddresses.length === 0) {
+      return (
+        <Box p="8">
+          <Center>
+            <Box fontSize="xl">No curated lists found.</Box>
+          </Center>
+        </Box>
+      );
+    } else {
+      return (
+        <Grid
+          templateColumns={{
+            base: '1fr',
+            sm: 'repeat(2, 1fr)',
+            md: 'repeat(3, 1fr)',
+            lg: 'repeat(4, 1fr)',
+          }}
+          gap={6}
+        >
+          {Array.from(curatedItems).map(item => (
+            <CuratedListSmallCard key={item.address} item={item} />
+          ))}
+        </Grid>
+      );
+    }
+  };
+
   if (loading) {
     return (
-      <Center>
-        <Spinner size="xl" />
-      </Center>
+      <Box p="8">
+        <Center>
+          <Spinner size="xl" />
+        </Center>
+      </Box>
     );
   }
 
@@ -137,19 +178,7 @@ export default function Page({
           }
         />
       </Flex>
-      <Grid
-        templateColumns={{
-          base: '1fr',
-          sm: 'repeat(2, 1fr)',
-          md: 'repeat(3, 1fr)',
-          lg: 'repeat(4, 1fr)',
-        }}
-        gap={6}
-      >
-        {Array.from(curatedItems).map(item => (
-          <CuratedListSmallCard key={item.address} item={item} />
-        ))}
-      </Grid>
+      {displayGrid()}
       {currentLoadIndex < curatedListAddresses.length && (
         <Center>
           <Button onClick={loadMoreItems} mt="4">
