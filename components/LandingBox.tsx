@@ -56,7 +56,7 @@ const LandingBox = () => {
             fontWeight={500}
           >
             <Link
-              href={`/curated-list/${chainId && !!supportedNetworks[Number(chainId)] ? chainId + '/' : ''}/create`}
+              href={`/curated-list/${chainId && !!supportedNetworks[Number(chainId)] ? chainId + '/' : ''}create`}
             >
               Create Curation
             </Link>

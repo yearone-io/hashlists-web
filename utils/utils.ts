@@ -3,7 +3,7 @@ import { supportedNetworks } from '@/constants/supportedNetworks';
 export const creationSteps = [
   { title: 'Set list details', complete: false },
   {
-    title: 'Add list items',
+    title: 'Add entries',
     complete: false,
   },
 ];

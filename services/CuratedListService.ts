@@ -3,9 +3,6 @@ import CuratedListABI from '../abis/CuratedListABI.json';
 import { getNetwork } from '@/utils/utils';
 import { ICuratedListEntry } from '@/types/lsp8Data';
 
-/**
- * Create a new curated list entry
- */
 export const getEntries = async (
   chainId: number,
   curatedListAddress: string
@@ -14,19 +11,23 @@ export const getEntries = async (
   const rpcUrl = network.rpcUrl;
   const provider = new ethers.JsonRpcProvider(rpcUrl);
 
-  const curatedListcontract = new ethers.Contract(
+  const curatedListContract = new ethers.Contract(
     curatedListAddress,
     CuratedListABI,
     provider
   );
 
-  const totalSupply = await curatedListcontract.totalSupply();
+  const totalSupply = await curatedListContract.totalSupply();
   const entries: ICuratedListEntry[] = [];
-
+  const getIdsPayload = [];
   for (let i = 0; i < totalSupply; i++) {
-    const tokenId = await curatedListcontract.tokenAt(i);
-    entries.push({ addressOfEntry: tokenId, curatorNote: '' });
+    getIdsPayload.push(curatedListContract.interface.encodeFunctionData('tokenAt', [i]));
   }
+  const result = await curatedListContract.batchCalls.staticCall(getIdsPayload);
+  for (let i = 0; i < getIdsPayload.length; i++) {
+    entries.push({ addressOfEntry: result[i], curatorNote: '' });
+  }
+  // todo: getDataBatchForTokenIds(tokenIds, ...) in order to get the curator notes
   return entries;
 };
 
@@ -41,15 +42,15 @@ export const createEntry = async (
   if (!signer) {
     throw new Error('Signer could not be obtained from provider.');
   }
-  const curatedListcontract = new ethers.Contract(
+  const curatedListContract = new ethers.Contract(
     curatedListAddress,
     CuratedListABI,
     signer
   );
 
-  curatedListcontract.interface.encodeFunctionData('mint(bytes32)', [
+  curatedListContract.interface.encodeFunctionData('mint(bytes32)', [
     addressOfEntry,
   ]);
 
-  return await curatedListcontract.mint(addressOfEntry);
+  return await curatedListContract.mint(addressOfEntry);
 };

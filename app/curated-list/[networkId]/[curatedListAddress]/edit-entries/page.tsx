@@ -13,7 +13,6 @@ import MetaTable, { ICuratedListMetaTableEntry } from '@/components/MetaTable';
 import { BrowserProvider, Contract, Eip1193Provider } from 'ethers';
 import { useWeb3ModalProvider } from '@web3modal/ethers/react';
 import { addressToBytes32, bytes32ToAddress } from '@/utils/fieldValidations';
-import { OPERATION_TYPES } from '@lukso/lsp-smart-contracts';
 import { supportedNetworks } from '@/constants/supportedNetworks';
 
 export default function Page({
@@ -41,7 +40,7 @@ export default function Page({
   const urlNetworkId = parseInt(params.networkId as string);
   const toast = useToast();
 
-  const fetchTokenIds = useCallback(async () => {
+  const fetchListEntries = useCallback(async () => {
     setIsLoadingEntries(true);
     if (params.curatedListAddress && !isLoadingCuratedList) {
       try {
@@ -89,9 +88,9 @@ export default function Page({
 
   // Fetch list entry ids
   useEffect(() => {
-    fetchTokenIds();
+    fetchListEntries();
   }, [
-    fetchTokenIds,
+    fetchListEntries,
     urlNetworkId,
     params.curatedListAddress,
     isLoadingCuratedList,
@@ -192,9 +191,8 @@ export default function Page({
       }
       // if UP, execute batch call for all updates at once
       const signer = await provider.getSigner();
-      const operationTypes = [];
       const payloads = [];
-      const curatedListcontract = new Contract(
+      const curatedListContract = new Contract(
         params.curatedListAddress,
         CuratedListABI,
         signer
@@ -202,24 +200,22 @@ export default function Page({
       for (const entry of entriesDelta) {
         // 1. create new entries
         if (entry.publishStatus === 'new') {
-          operationTypes.push(OPERATION_TYPES.CALL);
           payloads.push(
-            curatedListcontract.interface.encodeFunctionData('mint(bytes32)', [
+            curatedListContract.interface.encodeFunctionData('mint(bytes32)', [
               addressToBytes32(entry.data.addressOfEntry),
             ])
           );
         } else if (entry.publishStatus === 'deleted') {
           // 2. delete entries
-          operationTypes.push(OPERATION_TYPES.CALL);
           payloads.push(
-            curatedListcontract.interface.encodeFunctionData('burn', [
+            curatedListContract.interface.encodeFunctionData('burn', [
               addressToBytes32(entry.data.addressOfEntry),
               '0x',
             ])
           );
         }
       }
-      const tx = await curatedListcontract.batchCalls([...payloads]);
+      const tx = await curatedListContract.batchCalls([...payloads]);
       await tx.wait();
       toast({
         title: 'List successfully published',
@@ -229,7 +225,7 @@ export default function Page({
         isClosable: true,
       });
       // reload entries
-      fetchTokenIds();
+      fetchListEntries();
     } catch (error: any) {
       console.error('Error publishing entries', error);
       toast({
@@ -305,7 +301,7 @@ export default function Page({
               fontFamily={'Tomorrow'}
               color={'#053241'}
             >
-              Add list entries
+              Add curation entries
             </Heading>
             <Image
               height={'30px'}

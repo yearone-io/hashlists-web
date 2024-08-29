@@ -12,7 +12,7 @@ import {
   useBreakpointValue,
 } from '@chakra-ui/react';
 import { useEffect, useState } from 'react';
-import { FaCheckCircle, FaTrash } from 'react-icons/fa';
+import { FaCheckCircle, FaTimes, FaTimesCircle, FaPlus, FaTrash } from 'react-icons/fa';
 import { bytes32ToAddress, isValidEVMAddress } from '@/utils/fieldValidations';
 import { ICuratedListEntry } from '@/types/lsp8Data';
 
@@ -140,20 +140,20 @@ const MetaTable = ({
       >
         <Thead>
           <Tr>
-            <Th border="1px solid var(--chakra-colors-hashlists-grey)">
+            <Th border="1px solid var(--chakra-colors-hashlists-grey)" textTransform={"none"}>
               Address
             </Th>
-            <Th border="1px solid var(--chakra-colors-hashlists-grey)">
+            <Th border="1px solid var(--chakra-colors-hashlists-grey)" textTransform={"none"}>
               Curator Note
             </Th>
-            <Th border="1px solid var(--chakra-colors-hashlists-grey)">
+            <Th border="1px solid var(--chakra-colors-hashlists-grey)" textTransform={"none"}>
               Extracted Metadata
             </Th>
-            <Th border="1px solid var(--chakra-colors-hashlists-grey)" w="50px">
+            <Th border="1px solid var(--chakra-colors-hashlists-grey)" w="50px" textTransform={"none"}>
               Status
             </Th>
             <Th
-              border="1px solid var(--chakra-colors-hashlists-grey)"
+              border="1px solid white"
               w="50px"
             ></Th>
           </Tr>
@@ -163,6 +163,7 @@ const MetaTable = ({
             <Tr key={`${index}`}>
               <Td border="1px solid var(--chakra-colors-hashlists-grey)">
                 <Input
+                  color="hashlists.grey"
                   name="addressOfEntry"
                   value={entry.data.addressOfEntry}
                   onChange={e => handleInputChange(e, index)}
@@ -175,6 +176,7 @@ const MetaTable = ({
               </Td>
               <Td border="1px solid var(--chakra-colors-hashlists-grey)">
                 <Input
+                  color="hashlists.grey"
                   name="curatorNote"
                   value={entry.data.curatorNote}
                   onChange={e => handleInputChange(e, index)}
@@ -183,30 +185,35 @@ const MetaTable = ({
                   isDisabled={isPublishing}
                 />
               </Td>
-              <Td border="1px solid var(--chakra-colors-hashlists-grey)">
+              <Td color="hashlists.grey" border="1px solid var(--chakra-colors-hashlists-grey)">
                 todo: this will be its own component
               </Td>
               <Td
                 border="1px solid var(--chakra-colors-hashlists-grey)"
                 w="50px"
               >
+                <Flex justifyContent={"center"} w="50px">
                 {entry.error.status === false ? (
-                  <FaCheckCircle />
+                  <FaCheckCircle color="var(--chakra-colors-hashlists-grey)" />
                 ) : (
-                  entry.error.message
+                  <Box color="red">
+                    {entry.error.message}
+                  </Box>
                 )}
+                </Flex>
               </Td>
               <Td
-                border="1px solid var(--chakra-colors-hashlists-grey)"
+                border="1px solid white"
                 w="50px"
               >
                 <Button
                   size="sm"
                   onClick={() => handleRemoveItem(index)}
-                  variant="ghost"
-                  colorScheme="red"
+                  variant="outline"
+                  colorScheme="blue"
+                  borderColor="white"
                 >
-                  <FaTrash />
+                  <FaTrash color="var(--chakra-colors-hashlists-grey)"/>
                 </Button>
               </Td>
             </Tr>
@@ -222,20 +229,22 @@ const MetaTable = ({
           backgroundColor={'white'}
           mt={4}
           onClick={handleAddNewItem}
+          size={"sm"}
         >
-          Add Entry
+          <Flex flexDirection={"row"} gap={2} alignItems={"center"}>
+            <Box color="hashlists.grey">Add entry</Box>
+            <FaPlus size={"12px"} color="var(--chakra-colors-hashlists-grey)"/>
+          </Flex>
         </Button>
       </Flex>
       <Flex justifyContent="center" w="100%" mt={4}>
         <Button
-          border="1px solid var(--chakra-colors-hashlists-grey)"
-          borderRadius="10px"
-          fontFamily={'Montserrat'}
-          fontWeight={700}
-          backgroundColor={'white'}
+          bg="#2C5765"
+          color="white"
           onClick={handlePublishEntries}
           isDisabled={!readyToPublish}
           isLoading={isPublishing}
+          borderRadius="10px"
         >
           Publish Changes
         </Button>
