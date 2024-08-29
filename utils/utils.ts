@@ -1,4 +1,4 @@
-import supportedNetworks from '@/constants/SupportedNetworks.json';
+import { supportedNetworks } from '@/constants/supportedNetworks';
 
 export const creationSteps = [
   { title: 'Set list details', complete: false },
@@ -8,14 +8,12 @@ export const creationSteps = [
   },
 ];
 
-export const validNetworkIds = supportedNetworks.map(network =>
-  parseInt(network.chainId)
+export const validNetworkIds = Object.keys(supportedNetworks).map(networkId =>
+  parseInt(networkId)
 );
 
 export const getNetwork = (chainId: number) => {
-  const network = supportedNetworks.find(
-    network => network.chainId === chainId.toString()
-  );
+  const network = supportedNetworks[chainId];
   if (!network) {
     throw new Error('Network not supported');
   }

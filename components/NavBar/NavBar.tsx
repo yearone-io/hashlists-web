@@ -3,7 +3,7 @@ import React from 'react';
 import Link from 'next/link';
 import { Box, Flex, Image } from '@chakra-ui/react';
 import WalletConnectButton from '@/components/WalletConnectButton';
-import NetworkSelectorButton from '@/components/NetworSelectorButton';
+import WalletNetworkSelectorButton from '@/components/WalletNetworSelectorButton';
 
 /**
  * Provides a top navigation bar including links to all pages.
@@ -26,9 +26,9 @@ const NavBar = () => {
             <Image src="/logo.svg" alt="Hashlists logo" />
           </Link>
         </Box>
-        <Flex gap={3}>
+        <Flex gap={2}>
           <Flex>
-            <NetworkSelectorButton />
+            <WalletNetworkSelectorButton />
           </Flex>
           <Flex alignItems="center">
             <WalletConnectButton />

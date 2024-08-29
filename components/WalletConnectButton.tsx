@@ -5,9 +5,6 @@ import { useWeb3Modal, useWeb3ModalAccount } from '@web3modal/ethers/react';
 import { formatAddress } from '@/utils/utils';
 import { useProfile } from '@/contexts/ProfileContext';
 
-/**
- * Provides a top navigation bar including links to all pages.
- */
 const WalletConnectButton = () => {
   const { open } = useWeb3Modal();
   const { address, isConnected } = useWeb3ModalAccount();

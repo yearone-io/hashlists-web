@@ -1,21 +1,11 @@
 'use client';
 import CuratedListSmallCard from '@/components/CuratedListSmallCard';
-import SignInBox from '@/components/SignInBox';
 import {
   getAllNetworksUserAssets,
   getAssetBasicInfo,
 } from '@/services/HashlistsProtocolService';
 import { IInitialCuratedList, ILSP8Asset } from '@/types/lsp8Data';
-import {
-  Box,
-  Button,
-  Center,
-  Flex,
-  Grid,
-  Heading,
-  Spinner,
-} from '@chakra-ui/react';
-import { useWeb3ModalAccount } from '@web3modal/ethers/react';
+import { Box, Button, Center, Grid, Heading, Spinner } from '@chakra-ui/react';
 import React, { useEffect, useState } from 'react';
 
 export default function Page({
@@ -57,14 +47,17 @@ export default function Page({
       try {
         const initialAddresses = curatedListAddresses.slice(0, itemsPerLoad);
         // No matter the network fetch the metadata of each asset
-        const initialItems = await Promise.all(
-          initialAddresses.map(async (asset: any, index: number) => {
-            await delay(index * 200); // Delay each call by 200ms multiplied by its index
-            return await getAssetBasicInfo(
-              asset.networkId,
-              asset.mintedAssetAddress
-            );
-          })
+        let initialItems = await Promise.all(
+          initialAddresses.map(
+            async (asset: IInitialCuratedList, index: number) => {
+              await delay(index * 200); // Delay each call by 200ms multiplied by its index
+              const listBasicInfo = await getAssetBasicInfo(
+                asset.networkId,
+                asset.mintedAssetAddress
+              );
+              return listBasicInfo ? listBasicInfo : ({} as ILSP8Asset);
+            }
+          )
         );
 
         setCuratedItems((prevItems: ILSP8Asset[]) => {
@@ -100,15 +93,14 @@ export default function Page({
       )
     );
 
-    // // Add items to the Set to avoid duplicates
-    const updatedItems = new Set(curatedItems);
-    newItems.forEach(item => {
-      if (item) {
-        updatedItems.add(item);
-      }
+    setCuratedItems((prevItems: ILSP8Asset[]) => {
+      const items = [...prevItems, ...newItems];
+      // remove duplicate objects if address matches
+      return items.filter(
+        (item, index, self) =>
+          index === self.findIndex(t => t.address === item.address)
+      );
     });
-
-    setCuratedItems(updatedItems);
     setCurrentLoadIndex(end);
   };
 

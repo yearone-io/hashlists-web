@@ -1,12 +1,14 @@
 'use client';
 import React, { useEffect, useState } from 'react';
-import { Box, Center, Heading, Spinner, Button, Grid } from '@chakra-ui/react';
+import { Center, Heading, Flex, Spinner, Button, Grid } from '@chakra-ui/react';
 import CuratedListSmallCard from '../../../components/CuratedListSmallCard';
 import {
   fetchAllMintedCuratedLists,
   getAssetBasicInfo,
 } from '../../../services/HashlistsProtocolService';
 import { IInitialCuratedList } from '@/types/lsp8Data';
+import { ILSP8Asset } from '@/types/lsp8Data';
+import WalletNetworkSelectorButton from '@/components/AppNetworSelectorDropdown';
 
 export default function Page({
   params,
@@ -16,7 +18,7 @@ export default function Page({
   const [curatedListAddresses, setCuratedListAddresses] = useState<
     IInitialCuratedList[]
   >([]);
-  const [curatedItems, setCuratedItems] = useState<Set<any>>(new Set()); // Use a Set to avoid duplicates
+  const [curatedItems, setCuratedItems] = useState<ILSP8Asset[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const networkId = parseInt(params.networkId);
   const itemsPerLoad = 8;
@@ -29,32 +31,41 @@ export default function Page({
   useEffect(() => {
     const fetchInitialData = async () => {
       try {
-        const addresses = await fetchAllMintedCuratedLists(networkId);
-        console.log('All addresses', addresses);
+        const listAddresss = (await fetchAllMintedCuratedLists(
+          networkId
+        )) as IInitialCuratedList[];
+        console.log('All addresses', listAddresss);
         setCuratedListAddresses(
-          addresses.map((address: string) => {
-            return { mintedAssetAddress: address, networkId: networkId };
+          listAddresss.map((list: IInitialCuratedList) => {
+            return {
+              mintedAssetAddress: list.mintedAssetAddress,
+              networkId: list.networkId,
+            };
           })
         );
 
         // Load the first items directly here
-        const initialAddresses = addresses.slice(0, itemsPerLoad);
+        const initialAddresses = listAddresss.slice(0, itemsPerLoad);
         const initialItems = await Promise.all(
-          initialAddresses.map(async (address: string, index: number) => {
-            await delay(index * 200); // Delay each call by 200ms multiplied by its index
-            return await getAssetBasicInfo(networkId, address);
-          })
+          initialAddresses.map(
+            async (list: IInitialCuratedList, index: number) => {
+              await delay(index * 200); // Delay each call by 200ms multiplied by its index
+              const listBasicInfo = await getAssetBasicInfo(
+                list.networkId,
+                list.mintedAssetAddress
+              );
+              return listBasicInfo ? listBasicInfo : ({} as ILSP8Asset);
+            }
+          )
         );
-
-        // Add items to the Set to avoid duplicates
-        const uniqueInitialItems = new Set(curatedItems);
-        initialItems.forEach(item => {
-          if (item) {
-            uniqueInitialItems.add(item);
-          }
+        setCuratedItems((prevItems: ILSP8Asset[]) => {
+          const newItems = [...prevItems, ...initialItems];
+          // remove duplicate objects if address matches
+          return newItems.filter(
+            (item, index, self) =>
+              index === self.findIndex(t => t.address === item.address)
+          );
         });
-
-        setCuratedItems(uniqueInitialItems);
         setCurrentLoadIndex(itemsPerLoad); // Update index after initial load
       } catch (error) {
         console.error('Error fetching curated lists', error);
@@ -71,26 +82,25 @@ export default function Page({
     const end = start + itemsPerLoad;
     const currentAddresses = curatedListAddresses.slice(start, end);
     const newItems = await Promise.all(
-      currentAddresses.map(
-        async (asset: IInitialCuratedList, index: number) => {
-          await delay(index * 200); // Delay each call by 200ms multiplied by its index
-          return await getAssetBasicInfo(
-            asset.networkId,
-            asset.mintedAssetAddress
-          );
-        }
-      )
+      currentAddresses.map(async (asset, index) => {
+        await delay(index * 200); // Delay each call by 200ms multiplied by its index
+        const listBasicInfo = await getAssetBasicInfo(
+          asset.networkId,
+          asset.mintedAssetAddress
+        );
+        return listBasicInfo ? listBasicInfo : ({} as ILSP8Asset);
+      })
     );
 
     // Add items to the Set to avoid duplicates
-    const updatedItems = new Set(curatedItems);
-    newItems.forEach(item => {
-      if (item) {
-        updatedItems.add(item);
-      }
+    setCuratedItems((prevItems: ILSP8Asset[]) => {
+      const items = [...prevItems, ...newItems];
+      // remove duplicate objects if address matches
+      return items.filter(
+        (item, index, self) =>
+          index === self.findIndex(t => t.address === item.address)
+      );
     });
-
-    setCuratedItems(updatedItems);
     setCurrentLoadIndex(end);
   };
 
@@ -103,10 +113,30 @@ export default function Page({
   }
 
   return (
-    <Box p="8">
-      <Heading as="h1" mb="6">
-        Latest
-      </Heading>
+    <Flex
+      display="flex"
+      w={'100%'}
+      py={6}
+      px={'50px'}
+      flexDirection={'column'}
+      gap={3}
+    >
+      <Flex flexDir={'row'} w={'100%'} gap={3} alignItems={'center'}>
+        <Heading
+          fontSize={'lg'}
+          fontWeight={600}
+          fontFamily={'Tomorrow'}
+          color={'#053241'}
+        >
+          Viewing lists on
+        </Heading>
+        <WalletNetworkSelectorButton
+          currentNetwork={parseInt(params.networkId)}
+          urlTemplate={(networkId: number): string =>
+            `/curated-list/${networkId}`
+          }
+        />
+      </Flex>
       <Grid
         templateColumns={{
           base: '1fr',
@@ -127,6 +157,6 @@ export default function Page({
           </Button>
         </Center>
       )}
-    </Box>
+    </Flex>
   );
 }
