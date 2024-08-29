@@ -1,11 +1,12 @@
 'use client';
 import React, { useEffect, useState } from 'react';
-import { Center, Heading, Spinner, Button, Flex } from '@chakra-ui/react';
+import { Center, Heading, Flex, Spinner, Button, Grid } from '@chakra-ui/react';
 import CuratedListSmallCard from '../../../components/CuratedListSmallCard';
 import {
   fetchAllMintedCuratedLists,
   getAssetBasicInfo,
 } from '../../../services/HashlistsProtocolService';
+import { IInitialCuratedList } from '@/types/lsp8Data';
 import { ILSP8Asset } from '@/types/lsp8Data';
 import WalletNetworkSelectorButton from '@/components/AppNetworSelectorDropdown';
 
@@ -14,9 +15,9 @@ export default function Page({
 }: {
   params: { networkId: string; curatedListAddress: string };
 }) {
-  const [curatedListAddresses, setCuratedListAddresses] = useState<string[]>(
-    []
-  );
+  const [curatedListAddresses, setCuratedListAddresses] = useState<
+    IInitialCuratedList[]
+  >([]);
   const [curatedItems, setCuratedItems] = useState<ILSP8Asset[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const networkId = parseInt(params.networkId);
@@ -30,17 +31,32 @@ export default function Page({
   useEffect(() => {
     const fetchInitialData = async () => {
       try {
-        const addresses = await fetchAllMintedCuratedLists(networkId);
-        setCuratedListAddresses(addresses);
+        const listAddresss = (await fetchAllMintedCuratedLists(
+          networkId
+        )) as IInitialCuratedList[];
+        console.log('All addresses', listAddresss);
+        setCuratedListAddresses(
+          listAddresss.map((list: IInitialCuratedList) => {
+            return {
+              mintedAssetAddress: list.mintedAssetAddress,
+              networkId: list.networkId,
+            };
+          })
+        );
 
         // Load the first items directly here
-        const initialAddresses = addresses.slice(0, itemsPerLoad);
+        const initialAddresses = listAddresss.slice(0, itemsPerLoad);
         const initialItems = await Promise.all(
-          initialAddresses.map(async (address: string, index: number) => {
-            await delay(index * 200); // Delay each call by 200ms multiplied by its index
-            const listBasicInfo = await getAssetBasicInfo(networkId, address);
-            return listBasicInfo ? listBasicInfo : ({} as ILSP8Asset);
-          })
+          initialAddresses.map(
+            async (list: IInitialCuratedList, index: number) => {
+              await delay(index * 200); // Delay each call by 200ms multiplied by its index
+              const listBasicInfo = await getAssetBasicInfo(
+                list.networkId,
+                list.mintedAssetAddress
+              );
+              return listBasicInfo ? listBasicInfo : ({} as ILSP8Asset);
+            }
+          )
         );
         setCuratedItems((prevItems: ILSP8Asset[]) => {
           const newItems = [...prevItems, ...initialItems];
@@ -66,9 +82,12 @@ export default function Page({
     const end = start + itemsPerLoad;
     const currentAddresses = curatedListAddresses.slice(start, end);
     const newItems = await Promise.all(
-      currentAddresses.map(async (address, index) => {
+      currentAddresses.map(async (asset, index) => {
         await delay(index * 200); // Delay each call by 200ms multiplied by its index
-        const listBasicInfo = await getAssetBasicInfo(networkId, address);
+        const listBasicInfo = await getAssetBasicInfo(
+          asset.networkId,
+          asset.mintedAssetAddress
+        );
         return listBasicInfo ? listBasicInfo : ({} as ILSP8Asset);
       })
     );
@@ -118,10 +137,19 @@ export default function Page({
           }
         />
       </Flex>
-      <CuratedListSmallCard
-        curatedItems={Array.from(curatedItems)}
-        networkId={networkId}
-      />
+      <Grid
+        templateColumns={{
+          base: '1fr',
+          sm: 'repeat(2, 1fr)',
+          md: 'repeat(3, 1fr)',
+          lg: 'repeat(4, 1fr)',
+        }}
+        gap={6}
+      >
+        {Array.from(curatedItems).map(item => (
+          <CuratedListSmallCard key={item.address} item={item} />
+        ))}
+      </Grid>
       {currentLoadIndex < curatedListAddresses.length && (
         <Center>
           <Button onClick={loadMoreItems} mt="4">

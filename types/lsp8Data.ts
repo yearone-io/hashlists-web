@@ -19,9 +19,15 @@ export interface ILSP8Asset {
   address: string;
   metadata?: ILSP8Metadata;
   creators: string[];
+  networkId?: number;
 }
 
 export interface ICuratedListEntry {
   readonly addressOfEntry: string;
   readonly curatorNote: string;
+}
+
+export interface IInitialCuratedList {
+  networkId: number;
+  mintedAssetAddress: string;
 }
