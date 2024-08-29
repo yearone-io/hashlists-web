@@ -21,7 +21,9 @@ export const getEntries = async (
   const entries: ICuratedListEntry[] = [];
   const getIdsPayload = [];
   for (let i = 0; i < totalSupply; i++) {
-    getIdsPayload.push(curatedListContract.interface.encodeFunctionData('tokenAt', [i]));
+    getIdsPayload.push(
+      curatedListContract.interface.encodeFunctionData('tokenAt', [i])
+    );
   }
   const result = await curatedListContract.batchCalls.staticCall(getIdsPayload);
   for (let i = 0; i < getIdsPayload.length; i++) {

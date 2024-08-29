@@ -12,7 +12,13 @@ import {
   useBreakpointValue,
 } from '@chakra-ui/react';
 import { useEffect, useState } from 'react';
-import { FaCheckCircle, FaTimes, FaTimesCircle, FaPlus, FaTrash } from 'react-icons/fa';
+import {
+  FaCheckCircle,
+  FaTimes,
+  FaTimesCircle,
+  FaPlus,
+  FaTrash,
+} from 'react-icons/fa';
 import { bytes32ToAddress, isValidEVMAddress } from '@/utils/fieldValidations';
 import { ICuratedListEntry } from '@/types/lsp8Data';
 
@@ -140,22 +146,32 @@ const MetaTable = ({
       >
         <Thead>
           <Tr>
-            <Th border="1px solid var(--chakra-colors-hashlists-grey)" textTransform={"none"}>
+            <Th
+              border="1px solid var(--chakra-colors-hashlists-grey)"
+              textTransform={'none'}
+            >
               Address
             </Th>
-            <Th border="1px solid var(--chakra-colors-hashlists-grey)" textTransform={"none"}>
+            <Th
+              border="1px solid var(--chakra-colors-hashlists-grey)"
+              textTransform={'none'}
+            >
               Curator Note
             </Th>
-            <Th border="1px solid var(--chakra-colors-hashlists-grey)" textTransform={"none"}>
+            <Th
+              border="1px solid var(--chakra-colors-hashlists-grey)"
+              textTransform={'none'}
+            >
               Extracted Metadata
             </Th>
-            <Th border="1px solid var(--chakra-colors-hashlists-grey)" w="50px" textTransform={"none"}>
+            <Th
+              border="1px solid var(--chakra-colors-hashlists-grey)"
+              w="50px"
+              textTransform={'none'}
+            >
               Status
             </Th>
-            <Th
-              border="1px solid white"
-              w="50px"
-            ></Th>
+            <Th border="1px solid white" w="50px"></Th>
           </Tr>
         </Thead>
         <Tbody>
@@ -185,27 +201,25 @@ const MetaTable = ({
                   isDisabled={isPublishing}
                 />
               </Td>
-              <Td color="hashlists.grey" border="1px solid var(--chakra-colors-hashlists-grey)">
+              <Td
+                color="hashlists.grey"
+                border="1px solid var(--chakra-colors-hashlists-grey)"
+              >
                 todo: this will be its own component
               </Td>
               <Td
                 border="1px solid var(--chakra-colors-hashlists-grey)"
                 w="50px"
               >
-                <Flex justifyContent={"center"} w="50px">
-                {entry.error.status === false ? (
-                  <FaCheckCircle color="var(--chakra-colors-hashlists-grey)" />
-                ) : (
-                  <Box color="red">
-                    {entry.error.message}
-                  </Box>
-                )}
+                <Flex justifyContent={'center'} w="50px">
+                  {entry.error.status === false ? (
+                    <FaCheckCircle color="var(--chakra-colors-hashlists-grey)" />
+                  ) : (
+                    <Box color="red">{entry.error.message}</Box>
+                  )}
                 </Flex>
               </Td>
-              <Td
-                border="1px solid white"
-                w="50px"
-              >
+              <Td border="1px solid white" w="50px">
                 <Button
                   size="sm"
                   onClick={() => handleRemoveItem(index)}
@@ -213,7 +227,7 @@ const MetaTable = ({
                   colorScheme="blue"
                   borderColor="white"
                 >
-                  <FaTrash color="var(--chakra-colors-hashlists-grey)"/>
+                  <FaTrash color="var(--chakra-colors-hashlists-grey)" />
                 </Button>
               </Td>
             </Tr>
@@ -229,11 +243,11 @@ const MetaTable = ({
           backgroundColor={'white'}
           mt={4}
           onClick={handleAddNewItem}
-          size={"sm"}
+          size={'sm'}
         >
-          <Flex flexDirection={"row"} gap={2} alignItems={"center"}>
+          <Flex flexDirection={'row'} gap={2} alignItems={'center'}>
             <Box color="hashlists.grey">Add entry</Box>
-            <FaPlus size={"12px"} color="var(--chakra-colors-hashlists-grey)"/>
+            <FaPlus size={'12px'} color="var(--chakra-colors-hashlists-grey)" />
           </Flex>
         </Button>
       </Flex>
