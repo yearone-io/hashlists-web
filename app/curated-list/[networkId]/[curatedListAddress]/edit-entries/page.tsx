@@ -15,6 +15,32 @@ import { addressToBytes32, bytes32ToAddress } from '@/utils/fieldValidations';
 import { supportedNetworks } from '@/constants/supportedNetworks';
 import EntriesEdit, { IEntryEdit } from '@/components/CurationEntries';
 
+/**
+ * Page Component
+ *
+ * This React component manages a curated list of entries.
+ *
+ * Key Concepts:
+ *
+ * 1. **Curated List**: A list of assets or entries that have been selected or approved by a curator.
+ *    In this context, it's a list stored on the blockchain, where entries can be added, modified, or removed.
+ *
+ * 2. **Entries Delta**: The term "Delta" here refers to the difference between the current state of
+ *    the curated list entries (as seen by the user) and the published state on the blockchain.
+ *    This component calculates these differences (new, modified, or deleted entries)
+ *    and prepares them for publishing (i.e., updating the blockchain).
+ *
+ * 3. **EntriesEdit Component**: This is a child component used to edit the list of entries.
+ *    The entries can have different statuses such as 'new', 'modified', or 'deleted'.
+ *
+ * 4. **Publishing**: Refers to the process of updating the curated list on the blockchain.
+ *    This involves creating, modifying, or deleting entries in a batch process.
+ *
+ * 5. **Error Handling**: The component includes logic to detect errors in the entries,
+ *    such as invalid addresses or duplicate entries, and prevents publishing if errors are present.
+ *
+ */
+
 export default function Page({
   params,
 }: {
@@ -46,29 +72,9 @@ export default function Page({
           urlNetworkId,
           params.curatedListAddress as string
         );
-        const initialTableEntries: IEntryEdit[] = entries.map(
-          (entry: ICuratedListEntry): IEntryEdit => ({
-            data: {
-              ...entry,
-              addressOfEntry: bytes32ToAddress(
-                entry.addressOfEntry
-              ).toLowerCase(),
-            },
-            publishStatus: 'published',
-            error: { status: false, message: '' },
-          })
-        );
-        setPublishedEntries(
-          entries.map(
-            (entry: ICuratedListEntry): ICuratedListEntry => ({
-              ...entry,
-              addressOfEntry: bytes32ToAddress(
-                entry.addressOfEntry
-              ).toLowerCase(),
-            })
-          )
-        );
-        setCurrentTableEntries(initialTableEntries);
+
+        updatePublishedEntries(entries);
+        setInitialCurrentTableEntries(entries);
       } catch (error: any) {
         console.error('Error fetching token IDs', error);
         toast({
@@ -95,7 +101,8 @@ export default function Page({
     toast,
   ]);
 
-  // if no errors in table get delta of entries based on differences between currentTableEntries and publishedEntries around addressOfEntry
+  // if no errors in table get delta of entries based on differences
+  // between currentTableEntries and publishedEntries around addressOfEntry
   useEffect(() => {
     if (!tableHasErrors) {
       const newEntries = currentTableEntries
@@ -265,6 +272,31 @@ export default function Page({
 
     fetchCuratedList();
   }, [urlNetworkId, params.curatedListAddress, toast]);
+
+  const updatePublishedEntries = (entries: ICuratedListEntry[]) => {
+    setPublishedEntries(
+      entries.map(
+        (entry: ICuratedListEntry): ICuratedListEntry => ({
+          ...entry,
+          addressOfEntry: bytes32ToAddress(entry.addressOfEntry).toLowerCase(),
+        })
+      )
+    );
+  };
+
+  const setInitialCurrentTableEntries = (entries: ICuratedListEntry[]) => {
+    const initialTableEntries: IEntryEdit[] = entries.map(
+      (entry: ICuratedListEntry): IEntryEdit => ({
+        data: {
+          ...entry,
+          addressOfEntry: bytes32ToAddress(entry.addressOfEntry).toLowerCase(),
+        },
+        publishStatus: 'published',
+        error: { status: false, message: '' },
+      })
+    );
+    setCurrentTableEntries(initialTableEntries);
+  };
 
   const renderCuratedList = () => {
     if (isLoadingCuratedList) {
