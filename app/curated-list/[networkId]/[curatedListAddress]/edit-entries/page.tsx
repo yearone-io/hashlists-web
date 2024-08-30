@@ -2,16 +2,15 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Box, Flex, Heading, useToast, Image } from '@chakra-ui/react';
 import Error from 'next/error';
-import CuratedListABI from '@/abis/CuratedListABI.json';
 import { getAssetBasicInfo } from '@/services/HashlistsProtocolService';
-import { getEntries } from '@/services/CuratedListService';
+import { getEntries, updateEntries } from '@/services/CuratedListService';
 import FormStepper from '@/components/FormStepper';
 import CuratedListCard from '@/components/CuratedListCard';
 import { ICuratedListEntry, ILSP8Asset } from '@/types/lsp8Data';
 import { creationSteps, validNetworkIds } from '@/utils/utils';
 import { BrowserProvider, Contract, Eip1193Provider } from 'ethers';
 import { useWeb3ModalProvider } from '@web3modal/ethers/react';
-import { addressToBytes32, bytes32ToAddress } from '@/utils/fieldValidations';
+import { bytes32ToAddress } from '@/utils/fieldValidations';
 import { supportedNetworks } from '@/constants/supportedNetworks';
 import EntriesEdit, { IEntryEdit } from '@/components/CurationEntries';
 
@@ -73,7 +72,7 @@ export default function Page({
           params.curatedListAddress as string
         );
 
-        updatePublishedEntries(entries);
+        updateInitialPublishedEntries(entries);
         setInitialCurrentTableEntries(entries);
       } catch (error: any) {
         console.error('Error fetching token IDs', error);
@@ -105,40 +104,19 @@ export default function Page({
   // between currentTableEntries and publishedEntries around addressOfEntry
   useEffect(() => {
     if (!tableHasErrors) {
-      const newEntries = currentTableEntries
-        .filter(entry => {
-          const address = entry.data.addressOfEntry;
-          return !publishedEntries.some(
-            publishedEntry => publishedEntry.addressOfEntry === address
-          );
-        })
-        .map(
-          (entry): IEntryEdit => ({
-            data: entry.data,
-            publishStatus: 'new',
-            error: { ...entry.error },
-          })
-        );
-      const deletedEntries = publishedEntries.filter(entry => {
-        const address = entry.addressOfEntry;
-        return !currentTableEntries.some(
-          currentEntry => currentEntry.data.addressOfEntry === address
-        );
-      });
-      const modifiedEntries = currentTableEntries.filter(entry => {
-        const address = entry.data.addressOfEntry;
-        return publishedEntries.some(
-          publishedEntry =>
-            publishedEntry.addressOfEntry === address &&
-            entry.data.curatorNote !== publishedEntry.curatorNote
-        );
-      });
-      const deltas = newEntries.concat(modifiedEntries).concat(
-        deletedEntries.map(entry => ({
-          data: entry,
-          publishStatus: 'deleted',
-          error: { status: false, message: '' },
-        }))
+      const newEntries = pickNewEntries(currentTableEntries, publishedEntries);
+      const deletedEntries = pickDeletedEntries(
+        currentTableEntries,
+        publishedEntries
+      );
+      const modifiedEntries = pickModifiedEntries(
+        currentTableEntries,
+        publishedEntries
+      );
+      const deltas = pickDeltaEntries(
+        newEntries,
+        modifiedEntries,
+        deletedEntries
       );
       setEntriesDelta(deltas);
     }
@@ -170,63 +148,6 @@ export default function Page({
     }
   };
 
-  const publishEntries = async (): Promise<void> => {
-    setIsPublishingEntries(true);
-    // todo: update modified entries (relevant once curator notes are added)
-    try {
-      const provider = new BrowserProvider(walletProvider as Eip1193Provider);
-      handlePublishRequirements(provider);
-      // if UP, execute batch call for all updates at once
-      const signer = await provider.getSigner();
-      const payloads = [];
-      const curatedListContract = new Contract(
-        params.curatedListAddress,
-        CuratedListABI,
-        signer
-      );
-      for (const entry of entriesDelta) {
-        // 1. create new entries
-        if (entry.publishStatus === 'new') {
-          payloads.push(
-            curatedListContract.interface.encodeFunctionData('mint(bytes32)', [
-              addressToBytes32(entry.data.addressOfEntry),
-            ])
-          );
-        } else if (entry.publishStatus === 'deleted') {
-          // 2. delete entries
-          payloads.push(
-            curatedListContract.interface.encodeFunctionData('burn', [
-              addressToBytes32(entry.data.addressOfEntry),
-              '0x',
-            ])
-          );
-        }
-      }
-      const tx = await curatedListContract.batchCalls([...payloads]);
-      await tx.wait();
-      toast({
-        title: 'List successfully published',
-        description: `${payloads.length} entries updated`,
-        status: 'success',
-        duration: 9000,
-        isClosable: true,
-      });
-      // reload entries
-      fetchListEntries();
-    } catch (error: any) {
-      console.error('Error publishing entries', error);
-      toast({
-        title: 'Error publishing entries',
-        description: error.message,
-        status: 'error',
-        duration: 9000,
-        isClosable: true,
-      });
-    } finally {
-      setIsPublishingEntries(false);
-    }
-  };
-
   useEffect(() => {
     const fetchCuratedList = async () => {
       setIsLoadingCuratedList(true);
@@ -255,6 +176,42 @@ export default function Page({
     fetchCuratedList();
   }, [urlNetworkId, params.curatedListAddress, toast]);
 
+  const publishEntries = async (): Promise<void> => {
+    setIsPublishingEntries(true);
+    // todo: update modified entries (relevant once curator notes are added)
+    try {
+      const provider = new BrowserProvider(walletProvider as Eip1193Provider);
+      handlePublishRequirements(provider);
+      const result = await updateEntries(
+        provider,
+        entriesDelta,
+        params.curatedListAddress as string
+      );
+      const tx = result.transaction;
+      await tx.wait();
+      toast({
+        title: 'List successfully published',
+        description: `${result.payloadLength} entries updated`,
+        status: 'success',
+        duration: 9000,
+        isClosable: true,
+      });
+      // reload entries
+      fetchListEntries();
+    } catch (error: any) {
+      console.error('Error publishing entries', error);
+      toast({
+        title: 'Error publishing entries',
+        description: error.message,
+        status: 'error',
+        duration: 9000,
+        isClosable: true,
+      });
+    } finally {
+      setIsPublishingEntries(false);
+    }
+  };
+
   const handlePublishRequirements = (provider: BrowserProvider | undefined) => {
     if (!provider) {
       toast({
@@ -277,7 +234,7 @@ export default function Page({
     }
   };
 
-  const updatePublishedEntries = (entries: ICuratedListEntry[]) => {
+  const updateInitialPublishedEntries = (entries: ICuratedListEntry[]) => {
     setPublishedEntries(
       entries.map(
         (entry: ICuratedListEntry): ICuratedListEntry => ({
@@ -300,6 +257,66 @@ export default function Page({
       })
     );
     setCurrentTableEntries(initialTableEntries);
+  };
+
+  const pickNewEntries = (
+    currentTableEntries: IEntryEdit[],
+    publishedEntries: ICuratedListEntry[]
+  ) => {
+    return currentTableEntries
+      .filter(entry => {
+        const address = entry.data.addressOfEntry;
+        return !publishedEntries.some(
+          publishedEntry => publishedEntry.addressOfEntry === address
+        );
+      })
+      .map(
+        (entry): IEntryEdit => ({
+          data: entry.data,
+          publishStatus: 'new',
+          error: { ...entry.error },
+        })
+      );
+  };
+
+  const pickDeletedEntries = (
+    currentTableEntries: IEntryEdit[],
+    publishedEntries: ICuratedListEntry[]
+  ) => {
+    return publishedEntries.filter(entry => {
+      const address = entry.addressOfEntry;
+      return !currentTableEntries.some(
+        currentEntry => currentEntry.data.addressOfEntry === address
+      );
+    });
+  };
+
+  const pickModifiedEntries = (
+    currentTableEntries: IEntryEdit[],
+    publishedEntries: ICuratedListEntry[]
+  ) => {
+    return currentTableEntries.filter(entry => {
+      const address = entry.data.addressOfEntry;
+      return publishedEntries.some(
+        publishedEntry =>
+          publishedEntry.addressOfEntry === address &&
+          entry.data.curatorNote !== publishedEntry.curatorNote
+      );
+    });
+  };
+
+  const pickDeltaEntries = (
+    newEntries: IEntryEdit[],
+    modifiedEntries: IEntryEdit[],
+    deletedEntries: ICuratedListEntry[]
+  ) => {
+    return newEntries.concat(modifiedEntries).concat(
+      deletedEntries.map(entry => ({
+        data: entry,
+        publishStatus: 'deleted',
+        error: { status: false, message: '' },
+      }))
+    );
   };
 
   const renderCuratedList = () => {

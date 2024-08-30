@@ -1,7 +1,9 @@
-import { ethers } from 'ethers';
 import CuratedListABI from '../abis/CuratedListABI.json';
 import { getNetwork } from '@/utils/utils';
 import { ICuratedListEntry } from '@/types/lsp8Data';
+import { ethers, Contract } from 'ethers';
+import { addressToBytes32 } from '@/utils/fieldValidations';
+import { IEntryEdit } from '@/components/CurationEntries';
 
 export const getEntries = async (
   chainId: number,
@@ -33,26 +35,41 @@ export const getEntries = async (
   return entries;
 };
 
-export const createEntry = async (
-  addressOfEntry: string,
-  curatedListAddress: string,
-  provider: ethers.BrowserProvider
+export const updateEntries = async (
+  provider: ethers.BrowserProvider,
+  entriesDelta: IEntryEdit[],
+  curatedListAddress: string
 ) => {
-  // TODO validate the URL network ID is the same as the connected chain ID
-  // TODO validate the addressOfEntry is a valid byte32
-  const signer = await provider?.getSigner();
-  if (!signer) {
-    throw new Error('Signer could not be obtained from provider.');
-  }
-  const curatedListContract = new ethers.Contract(
+  const signer = await provider.getSigner();
+  const payloads = [];
+  const curatedListContract = new Contract(
     curatedListAddress,
     CuratedListABI,
     signer
   );
 
-  curatedListContract.interface.encodeFunctionData('mint(bytes32)', [
-    addressOfEntry,
-  ]);
+  for (const entry of entriesDelta) {
+    // 1. create new entries
+    if (entry.publishStatus === 'new') {
+      payloads.push(
+        curatedListContract.interface.encodeFunctionData('mint(bytes32)', [
+          addressToBytes32(entry.data.addressOfEntry),
+        ])
+      );
+    } else if (entry.publishStatus === 'deleted') {
+      // 2. delete entries
+      payloads.push(
+        curatedListContract.interface.encodeFunctionData('burn', [
+          addressToBytes32(entry.data.addressOfEntry),
+          '0x',
+        ])
+      );
+    }
+  }
+  const transaction = await curatedListContract.batchCalls([...payloads]);
 
-  return await curatedListContract.mint(addressOfEntry);
+  return {
+    transaction,
+    payloadLength: payloads.length,
+  };
 };
