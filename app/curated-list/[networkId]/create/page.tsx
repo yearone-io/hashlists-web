@@ -31,7 +31,7 @@ export default function Page({ params }: { params: { networkId: string } }) {
   const [collectionData, setCollectionData] = useState<CreateFormData>({
     title: '',
     ticker: '',
-    urls: null,
+    urls: [],
     description: '',
     icon: null,
     iconWidth: null,

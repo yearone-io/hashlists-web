@@ -3,7 +3,7 @@ export interface CreateFormData {
   ticker: string;
   //type: string;
   //tags: string[];
-  urls: string[] | null;
+  urls: { title: string; url: string }[];
   description: string;
   icon: File | null;
   iconWidth: number | null;

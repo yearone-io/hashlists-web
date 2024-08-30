@@ -12,7 +12,7 @@ import { hashData } from '@erc725/erc725.js/build/main/src/lib/utils';
 import { bytes32ToAddress } from '@/utils/fieldValidations';
 import { supportedNetworks } from '@/constants/supportedNetworks';
 
-async function createMetadata(erc725: ERC725, data: CreateFormData) {
+async function createMetadata(data: CreateFormData) {
   const icons: Image[] = [];
   if (data.icon && data.iconIpfsHash) {
     const iconDataStream = (await data.icon.stream().getReader().read()).value!;
@@ -46,12 +46,7 @@ async function createMetadata(erc725: ERC725, data: CreateFormData) {
   return generateLSP4JSON(
     data.title,
     data.description,
-    [
-      {
-        title: 'Website',
-        url: 'https://yearone.io/portfolio/',
-      },
-    ],
+    data.urls,
     [],
     {
       lsp7icons: [],
@@ -90,7 +85,7 @@ export const createNewCuratedList = async (
     signer
   );
   const erc725 = new ERC725(LSP4DigitalAsset, '', '', {});
-  const metadata = await createMetadata(erc725, data);
+  const metadata = await createMetadata(data);
   const lsp8CollectionMetadataIpfsHash = await pintJsonToIpfs(metadata);
   console.log('✨ Minting new NFT...', lsp8CollectionMetadataIpfsHash);
   const curatedListEncodeMetadata = erc725.encodeData([

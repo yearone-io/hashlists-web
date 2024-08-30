@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useWeb3ModalAccount, useSwitchNetwork } from '@web3modal/ethers/react';
 import { useForm } from 'react-hook-form';
 import { CreateFormData } from '@/types/create';
@@ -68,6 +68,13 @@ const CreateLSP8Collection: React.FC<CreateLSP8CollectionProps> = ({
       )
     );
   };
+
+  useEffect(() => {
+    setValue(
+      'urls',
+      urls.map(entry => ({ title: entry.name, url: entry.value }))
+    );
+  }, [urls]);
 
   return (
     <form onSubmit={handleSubmit(onSubmit)}>
