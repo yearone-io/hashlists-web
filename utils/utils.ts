@@ -1,5 +1,4 @@
 import { supportedNetworks } from '@/constants/supportedNetworks';
-import { UseToastOptions } from '@chakra-ui/react';
 
 export const creationSteps = [
   { title: 'Set list details', complete: false },
