@@ -175,25 +175,7 @@ export default function Page({
     // todo: update modified entries (relevant once curator notes are added)
     try {
       const provider = new BrowserProvider(walletProvider as Eip1193Provider);
-      if (!provider) {
-        toast({
-          title: 'Provider error',
-          description: 'Make sure you are connected to a wallet provider',
-          status: 'error',
-          duration: 9000,
-          isClosable: true,
-        });
-        return;
-      }
-      if (tableHasErrors || !entriesDelta.length) {
-        toast({
-          title: 'Entries are invalid',
-          description: 'Make sure entries have valid addresses and are unique',
-          status: 'error',
-          duration: 9000,
-          isClosable: true,
-        });
-      }
+      handlePublishRequirements(provider);
       // if UP, execute batch call for all updates at once
       const signer = await provider.getSigner();
       const payloads = [];
@@ -272,6 +254,28 @@ export default function Page({
 
     fetchCuratedList();
   }, [urlNetworkId, params.curatedListAddress, toast]);
+
+  const handlePublishRequirements = (provider: BrowserProvider | undefined) => {
+    if (!provider) {
+      toast({
+        title: 'Provider error',
+        description: 'Make sure you are connected to a wallet provider',
+        status: 'error',
+        duration: 9000,
+        isClosable: true,
+      });
+      return;
+    }
+    if (tableHasErrors || !entriesDelta.length) {
+      toast({
+        title: 'Entries are invalid',
+        description: 'Make sure entries have valid addresses and are unique',
+        status: 'error',
+        duration: 9000,
+        isClosable: true,
+      });
+    }
+  };
 
   const updatePublishedEntries = (entries: ICuratedListEntry[]) => {
     setPublishedEntries(
