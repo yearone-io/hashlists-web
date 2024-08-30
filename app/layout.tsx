@@ -4,7 +4,7 @@ import Footer from '@/components/Footer';
 import { Providers } from './providers';
 import './globals.css';
 
-const title = 'Hashlists Protocol';
+const title = 'Hashlists';
 const description = '';
 
 export const metadata: Metadata = {

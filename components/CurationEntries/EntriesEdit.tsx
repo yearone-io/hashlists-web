@@ -11,45 +11,35 @@ import {
   Tr,
   useBreakpointValue,
 } from '@chakra-ui/react';
-import { useEffect, useState } from 'react';
-import {
-  FaCheckCircle,
-  FaTimes,
-  FaTimesCircle,
-  FaPlus,
-  FaTrash,
-} from 'react-icons/fa';
-import { bytes32ToAddress, isValidEVMAddress } from '@/utils/fieldValidations';
+import { FaCheckCircle, FaPlus, FaTrash } from 'react-icons/fa';
+import { isValidEVMAddress } from '@/utils/fieldValidations';
 import { ICuratedListEntry } from '@/types/lsp8Data';
 
 export type PublishStatus = 'new' | 'modified' | 'published' | 'deleted';
 
-export interface ICuratedListMetaTableEntry {
+export interface IEntryEdit {
   data: ICuratedListEntry;
   error: { message: string; status: boolean };
   publishStatus: PublishStatus; // edits and new entries same processing
 }
 
-export interface ICuratedListMetaTable {
-  readonly entries: ICuratedListMetaTableEntry[];
+export interface ICuratedListEdit {
+  readonly entries: IEntryEdit[];
   readonly onPublishEntries: () => Promise<void>;
-  readonly onEditEntry: (
-    entry: ICuratedListMetaTableEntry,
-    index: number
-  ) => void;
+  readonly onEditEntry: (entry: IEntryEdit, index: number) => void;
   readonly readyToPublish: boolean;
   readonly isLoading: boolean;
   readonly isPublishing: boolean;
 }
 
-const MetaTable = ({
+const EntriesEdit = ({
   entries,
   onEditEntry,
   onPublishEntries,
   readyToPublish,
   isLoading,
   isPublishing,
-}: ICuratedListMetaTable) => {
+}: ICuratedListEdit) => {
   const handleInputChange = (
     e: React.ChangeEvent<HTMLInputElement>,
     index: number
@@ -267,4 +257,4 @@ const MetaTable = ({
   );
 };
 
-export default MetaTable;
+export default EntriesEdit;

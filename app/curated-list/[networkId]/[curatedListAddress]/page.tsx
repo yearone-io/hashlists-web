@@ -1,0 +1,147 @@
+'use client';
+import React, { useCallback, useEffect, useState } from 'react';
+import Error from 'next/error';
+import { Box, Flex, Heading, useToast, Image } from '@chakra-ui/react';
+import { supportedNetworks } from '@/constants/supportedNetworks';
+import { getEntries } from '@/services/CuratedListService';
+import { ICuratedListEntry, ILSP8Asset } from '@/types/lsp8Data';
+import { bytes32ToAddress } from '@/utils/fieldValidations';
+import { getAssetBasicInfo } from '@/services/HashlistsProtocolService';
+import CuratedListCard from '@/components/CuratedListCard';
+import { validNetworkIds } from '@/utils/utils';
+import Entries from '@/components/CurationEntries/Entries';
+
+export default function CuratedList({
+  params,
+}: {
+  params: { networkId: string; curatedListAddress: string };
+}) {
+  const toast = useToast();
+  const [isLoadingCuratedList, setIsLoadingCuratedList] =
+    useState<boolean>(true);
+  const [isLoadingEntries, setIsLoadingEntries] = useState<boolean>(true);
+  const [asset, setAsset] = useState<ILSP8Asset | null>(null);
+  const [currentTableEntries, setCurrentTableEntries] = useState<
+    ICuratedListEntry[]
+  >([]);
+  const urlNetworkId = parseInt(params.networkId as string);
+
+  const fetchListEntries = useCallback(async () => {
+    setIsLoadingEntries(true);
+    if (params.curatedListAddress && !isLoadingCuratedList) {
+      try {
+        const entries = await getEntries(
+          urlNetworkId,
+          params.curatedListAddress as string
+        );
+        const initialTableEntries: ICuratedListEntry[] = entries.map(
+          (entry: ICuratedListEntry): ICuratedListEntry => ({
+            ...entry,
+            addressOfEntry: bytes32ToAddress(
+              entry.addressOfEntry
+            ).toLowerCase(),
+          })
+        );
+        setCurrentTableEntries(initialTableEntries);
+      } catch (error: any) {
+        console.error('Error fetching token IDs', error);
+        toast({
+          title: 'Error fetching token IDs',
+          description: error.message,
+          status: 'error',
+          duration: 9000,
+          isClosable: true,
+        });
+      } finally {
+        setIsLoadingEntries(false);
+      }
+    }
+  }, [toast, params.curatedListAddress, isLoadingCuratedList, urlNetworkId]);
+
+  // Fetch list entry ids
+  useEffect(() => {
+    fetchListEntries();
+  }, [
+    fetchListEntries,
+    urlNetworkId,
+    params.curatedListAddress,
+    isLoadingCuratedList,
+    toast,
+  ]);
+
+  useEffect(() => {
+    const fetchCuratedList = async () => {
+      setIsLoadingCuratedList(true);
+      if (urlNetworkId && params.curatedListAddress) {
+        try {
+          const curatedListData = await getAssetBasicInfo(
+            urlNetworkId,
+            params.curatedListAddress as string
+          );
+          setAsset(curatedListData);
+          setIsLoadingCuratedList(false);
+        } catch (error: any) {
+          console.error('Error fetching curated list', error);
+          setIsLoadingCuratedList(false);
+          toast({
+            title: 'Error fetching curated list',
+            description: error.message,
+            status: 'error',
+            duration: 9000,
+            isClosable: true,
+          });
+        }
+      }
+    };
+
+    fetchCuratedList();
+  }, [urlNetworkId, params.curatedListAddress, toast]);
+
+  const renderCuratedList = () => {
+    if (isLoadingCuratedList) {
+      return <Box>Loading...</Box>;
+    } else if (asset) {
+      return <CuratedListCard asset={asset} chainId={urlNetworkId} />;
+    } else {
+      return <Box>Curated list not found</Box>;
+    }
+  };
+
+  if (urlNetworkId && !validNetworkIds.includes(urlNetworkId)) {
+    return <Error statusCode={404} />;
+  }
+
+  return (
+    <Flex
+      display="flex"
+      w={'100%'}
+      py={6}
+      px={'50px'}
+      flexDirection={'column'}
+      flexWrap={'wrap'}
+      gap={16}
+    >
+      <Flex gap={90} flexDir={['column', 'column', 'row']}>
+        <Flex flexDir={'column'} w={'100%'} maxWidth="230px" gap={3}>
+          <Flex flexDir={'row'} w={'100%'} gap={3} alignItems={'center'}>
+            <Heading
+              fontSize={'lg'}
+              fontWeight={600}
+              fontFamily={'Tomorrow'}
+              color={'#053241'}
+            >
+              Curated list
+            </Heading>
+            <Image
+              height={'30px'}
+              src={supportedNetworks[params.networkId].icon}
+              alt={supportedNetworks[params.networkId].name}
+            />
+          </Flex>
+        </Flex>
+        {renderCuratedList()}
+      </Flex>
+      <Entries entries={currentTableEntries} isLoading={isLoadingEntries} />
+    </Flex>
+  );
+}
