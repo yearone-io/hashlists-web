@@ -1,5 +1,5 @@
 'use client';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from "react";
 import { useRouter } from 'next/navigation';
 import { CreateFormData } from '@/types/create';
 import { Box, Flex, Heading, useToast } from '@chakra-ui/react';
@@ -28,6 +28,7 @@ export default function Page({ params }: { params: { networkId: string } }) {
   } = useWeb3ModalAccount();
   const { walletProvider } = useWeb3ModalProvider();
   const { issuedAssets, setIssuedAssets } = useProfile();
+  const [isUserConnected, setIsUserConnected] = useState<boolean>(false);
   const [collectionData, setCollectionData] = useState<CreateFormData>({
     title: '',
     ticker: '',
@@ -169,8 +170,13 @@ export default function Page({ params }: { params: { networkId: string } }) {
     }
   };
 
+  useEffect(() => {
+    if(address) {
+      setIsUserConnected(true);
+    }
+  }, []);
   // create button appears when user is connected to valid network
-  return address ? (
+  return isUserConnected ? (
     <Flex
       display="flex"
       w={'100%'}
