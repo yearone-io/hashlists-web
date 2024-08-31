@@ -74,7 +74,7 @@ const CreateLSP8Collection: React.FC<CreateLSP8CollectionProps> = ({
       'urls',
       urls.map(entry => ({ title: entry.name, url: entry.value }))
     );
-  }, [urls]);
+  }, [urls, setValue]);
 
   return (
     <form onSubmit={handleSubmit(onSubmit)}>

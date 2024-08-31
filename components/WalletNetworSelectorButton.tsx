@@ -1,5 +1,5 @@
 'use client';
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState } from 'react';
 import { useWeb3Modal, useWeb3ModalAccount } from '@web3modal/ethers/react';
 import { supportedNetworks } from '@/constants/supportedNetworks';
 import { Image, Button } from '@chakra-ui/react';
