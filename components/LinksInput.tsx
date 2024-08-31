@@ -12,6 +12,7 @@ import {
   Tag,
   TagCloseButton,
   TagLabel,
+  Text,
 } from '@chakra-ui/react';
 import { useState } from 'react';
 
@@ -26,15 +27,36 @@ export interface LinksInputProps {
   removeUrl: (url: Url) => void;
 }
 
-const LinksInput: React.FC<LinksInputProps> = ({ urls, addUrl, removeUrl }) => {
+function isValidUrl(url: string) {
+  try {
+    new URL(url);
+    return true;
+  } catch (err) {
+    return false;
+  }
+}
+
+export default function LinksInput({
+  urls,
+  addUrl,
+  removeUrl,
+}: LinksInputProps) {
+  const [error, setError] = useState<string>();
   const [linkName, setLinkName] = useState<string>('');
   const [linkValue, setLinkValue] = useState<string>('');
 
   const handleAddUrl = () => {
     if (linkName && linkValue) {
-      addUrl({ name: linkName, value: linkValue });
-      setLinkName('');
-      setLinkValue('');
+      if (isValidUrl(linkValue)) {
+        addUrl({ name: linkName, value: linkValue });
+        setLinkName('');
+        setLinkValue('');
+        setError(undefined);
+      } else {
+        setError('Please enter a valid URL');
+      }
+    } else {
+      setError('Please enter a name and a URL');
     }
   };
 
@@ -91,8 +113,7 @@ const LinksInput: React.FC<LinksInputProps> = ({ urls, addUrl, removeUrl }) => {
           </Tag>
         ))}
       </HStack>
+      {error && <Text color={'red'}>{error}</Text>}
     </FormControl>
   );
-};
-
-export default LinksInput;
+}

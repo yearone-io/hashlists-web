@@ -83,17 +83,19 @@ export const CuratedListSmallCard: React.FC<CuratedListSmallCardProps> = ({
 
             {item.metadata?.links &&
               item.metadata?.links.length > 0 &&
-              item.metadata?.links.map(link => (
-                <Box
-                  key={link.url}
-                  fontWeight="bold"
-                  fontSize="md"
-                  color="hashlists.grey"
-                >
-                  <a href={link.url} target="_blank" rel="noreferrer">
-                    {link.title}
-                  </a>
-                </Box>
+              item.metadata?.links.map((link, index) => (
+                <React.Fragment key={link.url}>
+                  <Box fontWeight="bold" fontSize="md" color="hashlists.grey">
+                    <a href={link.url} target="_blank" rel="noreferrer">
+                      {link.title}
+                    </a>
+                  </Box>
+                  {index < item.metadata!.links.length - 1 && (
+                    <Text as="span" mx={2} color="hashlists.grey">
+                      |
+                    </Text>
+                  )}
+                </React.Fragment>
               ))}
           </Flex>
           {extractImageUrl(item)}

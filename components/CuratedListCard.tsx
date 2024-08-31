@@ -62,12 +62,14 @@ const CuratedListCard: React.FC<AssetCardProps> = ({ asset, chainId }) => {
             <strong>By:</strong> {formatAddress(asset.creators[0])}
           </Text>
           <HStack spacing={2} wrap="wrap">
+            {links.length > 0 && <Box mr="10px">🔗:</Box>}
             {links.map((link, index) => (
-              <Link key={link.url} href={link.url} isExternal>
-                {index > 0 && ' | '}
-                {link.title}
-                {index === links.length - 1 && links.length > 1 && ' | '}
-              </Link>
+              <React.Fragment key={link.url}>
+                <Link href={link.url} isExternal>
+                  {link.title}
+                </Link>
+                {index < links.length - 1 && <Text as="span">|</Text>}
+              </React.Fragment>
             ))}
           </HStack>
           <HStack spacing={2} mt={2} wrap="wrap">

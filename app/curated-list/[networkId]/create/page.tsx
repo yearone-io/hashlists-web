@@ -1,5 +1,5 @@
 'use client';
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { CreateFormData } from '@/types/create';
 import { Box, Flex, Heading, useToast } from '@chakra-ui/react';
@@ -32,7 +32,7 @@ export default function Page({ params }: { params: { networkId: string } }) {
   const [collectionData, setCollectionData] = useState<CreateFormData>({
     title: '',
     ticker: '',
-    urls: null,
+    urls: [],
     description: '',
     icon: null,
     iconWidth: null,
@@ -171,10 +171,10 @@ export default function Page({ params }: { params: { networkId: string } }) {
   };
 
   useEffect(() => {
-    if(address) {
+    if (address) {
       setIsUserConnected(true);
     }
-  }, []);
+  }, [address]);
   // create button appears when user is connected to valid network
   return isUserConnected ? (
     <Flex

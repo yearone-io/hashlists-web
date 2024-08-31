@@ -31,7 +31,13 @@ const FormStepper: React.FC<FormStepperProps> = ({
     >
       {steps.map(
         (step: { title: string; complete: boolean }, index: number) => (
-          <Step key={index} as={Flex} alignItems={'center'} width="100%">
+          <Step
+            key={index}
+            as={Flex}
+            alignItems={'center'}
+            width="100%"
+            opacity={activeStep === index ? 1 : 0.4}
+          >
             <Flex
               alignItems="center"
               justifyContent="space-between"
@@ -48,7 +54,7 @@ const FormStepper: React.FC<FormStepperProps> = ({
               >
                 {index + 1}. {step.title}
               </StepTitle>
-              <Box opacity={step.complete || index <= activeStep ? 1 : 0.4}>
+              <Box>
                 <FaCheckCircle />
               </Box>
             </Flex>
