@@ -1,5 +1,5 @@
 'use client';
-import React from 'react';
+import React, { useEffect, useState } from "react";
 import { useWeb3Modal, useWeb3ModalAccount } from '@web3modal/ethers/react';
 import { supportedNetworks } from '@/constants/supportedNetworks';
 import { Image, Button } from '@chakra-ui/react';
@@ -7,8 +7,17 @@ import { Image, Button } from '@chakra-ui/react';
 const NetworkSelectorButton = () => {
   const { open } = useWeb3Modal();
   const { chainId } = useWeb3ModalAccount();
+  const [supportedNetwork, setSupportNetwork] = useState(false);
 
-  return chainId && supportedNetworks[chainId] ? (
+  useEffect(() => {
+    if (chainId && supportedNetworks[chainId]) {
+      setSupportNetwork(true);
+    } else {
+      setSupportNetwork(false);
+    }
+  }, [chainId]);
+
+  return supportedNetwork ? (
     <Button
       style={{
         fontFamily: 'Montserrat',
@@ -21,8 +30,8 @@ const NetworkSelectorButton = () => {
     >
       <Image
         height={'30px'}
-        src={supportedNetworks[chainId].icon}
-        alt={supportedNetworks[chainId].name}
+        src={supportedNetworks[chainId!].icon}
+        alt={supportedNetworks[chainId!].name}
       />
     </Button>
   ) : null;
