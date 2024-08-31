@@ -202,9 +202,9 @@ export const fetchAllMintedCuratedLists = async (chainId: number) => {
   const mintedAddresses =
     await hashlistsContract.batchCalls.staticCall(batchStaticCalls);
   const allAssets = [];
-  const addresses = mintedAddresses.map((address: string) =>
-    bytes32ToAddress(address)
-  );
+  const addresses = mintedAddresses
+    .map((address: string) => bytes32ToAddress(address))
+    .reverse();
   for (const asset of addresses) {
     allAssets.push({
       networkId: chainId,
