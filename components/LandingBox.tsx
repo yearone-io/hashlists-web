@@ -61,7 +61,7 @@ const LandingBox = () => {
               Create Curation
             </Button>
           </Link>
-          <Link href={`/curated-list}`}>
+          <Link href={`/curated-list`}>
             <Button
               backgroundColor={'#2C5765'}
               color={'white'}
