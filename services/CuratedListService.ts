@@ -28,11 +28,74 @@ export const getEntries = async (
     );
   }
   const result = await curatedListContract.batchCalls.staticCall(getIdsPayload);
+
+  // get metadata
+  const metadataKey = ethers.keccak256(ethers.toUtf8Bytes('LSP4Metadata'));
+  const keys = new Array(result.length).fill(metadataKey);
+  const curatorNotes = await await curatedListContract.getDataBatchForTokenIds(
+    result.map((r: string) => r),
+    keys
+  );
+
+  const notes = curatorNotes.map((note: string) => {
+    try {
+      return JSON.parse(ethers.toUtf8String(note));
+    } catch (error) {
+      return null;
+    }
+  });
+
   for (let i = 0; i < getIdsPayload.length; i++) {
-    entries.push({ addressOfEntry: result[i], curatorNote: '' });
+    const note = notes[i] ? notes[i].LSP4Metadata.attributes[0].value : '';
+    entries.push({ addressOfEntry: result[i], curatorNote: note });
   }
-  // todo: getDataBatchForTokenIds(tokenIds, ...) in order to get the curator notes
+
   return entries;
+};
+
+export const setEntriesData = async (
+  provider: ethers.BrowserProvider,
+  entriesDelta: IEntryEdit[],
+  curatedListAddress: string
+) => {
+  const signer = await provider.getSigner();
+  const curatedListContract = new Contract(
+    curatedListAddress,
+    CuratedListABI,
+    signer
+  );
+  const ids = [];
+  const payloadValues = [];
+  const metadataKey = ethers.keccak256(ethers.toUtf8Bytes('LSP4Metadata'));
+
+  for (const entry of entriesDelta) {
+    // todo for modified, only if the curator note is different
+    if (entry.publishStatus === 'new' || entry.publishStatus === 'modified') {
+      ids.push(addressToBytes32(entry.data.addressOfEntry));
+      payloadValues.push(
+        ethers.toUtf8Bytes(
+          JSON.stringify({
+            LSP4Metadata: {
+              attributes: [
+                {
+                  key: 'curatorNote',
+                  value: entry.data.curatorNote,
+                },
+              ],
+            },
+          })
+        )
+      );
+    }
+  }
+
+  const payloadKeys = new Array(ids.length).fill(metadataKey);
+
+  return await curatedListContract.setDataBatchForTokenIds(
+    ids,
+    payloadKeys,
+    payloadValues
+  );
 };
 
 export const updateEntries = async (
@@ -67,7 +130,6 @@ export const updateEntries = async (
     }
   }
   const transaction = await curatedListContract.batchCalls([...payloads]);
-
   return {
     transaction,
     payloadLength: payloads.length,
