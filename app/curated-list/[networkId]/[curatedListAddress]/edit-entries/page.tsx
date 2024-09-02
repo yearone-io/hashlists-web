@@ -194,15 +194,12 @@ export default function Page({
       const tx = result.transaction;
       await tx.wait();
 
-      ///
-      //todo? extract from here?
       const x = await setEntriesData(
         provider,
         entriesDelta,
         params.curatedListAddress as string
       );
-
-      debugger;
+      await x.wait();
 
       ////
 

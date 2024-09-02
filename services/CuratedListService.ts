@@ -65,24 +65,30 @@ export const setEntriesData = async (
     signer
   );
   const ids = [];
+  const payloadValues = [];
   const metadataKey = ethers.keccak256(ethers.toUtf8Bytes('LSP4Metadata'));
-  const value = ethers.toUtf8Bytes(
-    JSON.stringify({
-      LSP4Metadata: {
-        attributes: [{ trait_type: 'Curator Note', value: 'bla bla bla' }],
-      },
-    })
-  );
 
   for (const entry of entriesDelta) {
     // todo for modified, only if the curator note is different
     if (entry.publishStatus === 'new' || entry.publishStatus === 'modified') {
-      debugger;
       ids.push(addressToBytes32(entry.data.addressOfEntry));
+      payloadValues.push(
+        ethers.toUtf8Bytes(
+          JSON.stringify({
+            LSP4Metadata: {
+              attributes: [
+                {
+                  key: 'curatorNote',
+                  value: entry.data.curatorNote,
+                },
+              ],
+            },
+          })
+        )
+      );
     }
   }
 
-  const payloadValues = new Array(ids.length).fill(value);
   const payloadKeys = new Array(ids.length).fill(metadataKey);
 
   return await curatedListContract.setDataBatchForTokenIds(
@@ -129,34 +135,3 @@ export const updateEntries = async (
     payloadLength: payloads.length,
   };
 };
-
-// get
-// const metadataKey = ethers.keccak256(ethers.toUtf8Bytes('LSP4Metadata'));
-// const storedMetadata = await token.getData(metadataKey);
-// const retrievedJsonMetadata = JSON.parse(ethers.toUtf8String(storedMetadata));
-
-// set
-// const tokenId = '0x1234...'; // your token ID in bytes32 format
-// const metadataKey = ethers.keccak256(ethers.toUtf8Bytes('LSP4Metadata'));
-// const metadataValue = ethers.toUtf8Bytes(JSON.stringify({
-//     // Your token-specific metadata here
-// }));
-
-// await token.setDataForTokenId(tokenId, metadataKey, metadataValue);
-
-// // Retrieving token-specific metadata
-// const storedMetadata = await token.getDataForTokenId(tokenId, metadataKey);
-// const retrievedJsonMetadata = JSON.parse(ethers.toUtf8String(storedMetadata));
-
-// const attributesJson = {
-//   LSP4Metadata: {
-//     attributes: [
-//       // {
-//       //     key: 'Artist',
-//       //     value: 'Jane Doe',
-//       //     type: "string"
-//       // },
-//       { trait_type: 'Curator Note', value: 'Bla bla bla' },
-//     ],
-//   },
-// };
