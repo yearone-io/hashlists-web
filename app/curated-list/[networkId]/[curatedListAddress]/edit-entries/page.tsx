@@ -194,12 +194,12 @@ export default function Page({
       const tx = result.transaction;
       await tx.wait();
 
-      const x = await setEntriesData(
+      const txNote = await setEntriesData(
         provider,
         entriesDelta,
         params.curatedListAddress as string
       );
-      await x.wait();
+      await txNote.wait();
  
       toast({
         title: 'List successfully published',
