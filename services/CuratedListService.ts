@@ -29,34 +29,16 @@ export const getEntries = async (
   }
   const result = await curatedListContract.batchCalls.staticCall(getIdsPayload);
 
-  // todo: getDataBatchForTokenIds(tokenIds, ...) in order to get the curator notes
-  //const metadataKey = ethers.keccak256(ethers.toUtf8Bytes('LSP4Metadata'));
-
-  // const a = await curatedListContract.getDataBatchForTokenIds(
-  //   getIdsPayload,
-  //   curatedListContract.interface.encodeFunctionData(
-  //     'LSP4Metadata',
-
-  //   )
-  // )
-  ///////
-  // const payloads =[]
-  // for (const entry of getIdsPayload) {
-  //  payloads.push(
-  //       curatedListContract.interface.encodeFunctionData('LSP4Metadata', [
-  //         addressToBytes32(entry)
-  //       ])
-  //     )
-  // }
-  // debugger
-  // const resultb = await await curatedListContract.getDataBatchForTokenIds(
-  //   getIdsPayload,
-  //   payloads
-  // )
-  // debugger
+  // get metadata
+  const metadataKey = ethers.keccak256(ethers.toUtf8Bytes('LSP4Metadata'));
+  const keys = new Array(result.length).fill(metadataKey);
+  const curatorNotes = await await curatedListContract.getDataBatchForTokenIds(
+    result.map((r: string) => r),
+    keys
+  );
 
   for (let i = 0; i < getIdsPayload.length; i++) {
-    entries.push({ addressOfEntry: result[i], curatorNote: '' });
+    entries.push({ addressOfEntry: result[i], curatorNote: curatorNotes[i] });
   }
 
   return entries;
@@ -93,7 +75,7 @@ export const setEntriesData = async (
 
   const payloadValues = new Array(ids.length).fill(value);
   const payloadKeys = new Array(ids.length).fill(metadataKey);
-  debugger;
+
   return await curatedListContract.setDataBatchForTokenIds(
     ids,
     payloadKeys,
