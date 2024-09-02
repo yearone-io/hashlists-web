@@ -17,11 +17,10 @@ const Footer: React.FC = () => {
       >
         <Flex alignItems="center">
           <Flex display={displayMobileDesktop}>
-            <Text fontSize="md" fontWeight={400} letterSpacing={1.5}>
-              SC: {'XXxxx'}
-            </Text>
-            <Link href={'#'} isExternal ml="5px" size="14px" mt="4px">
-              <FaExternalLinkAlt />
+            <Link href={'/contracts'}>
+              <Text fontSize="md" fontWeight={400} letterSpacing={1.5}>
+                Protocol Contracts
+              </Text>
             </Link>
             <Link
               href="https://github.com/yearone-io/hashlists-protocol"
