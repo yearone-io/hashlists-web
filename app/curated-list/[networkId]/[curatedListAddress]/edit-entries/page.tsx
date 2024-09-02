@@ -1,6 +1,6 @@
 'use client';
 import React, { useState, useEffect, useCallback } from 'react';
-import { Box, Flex, Heading, useToast, Image } from '@chakra-ui/react';
+import { Box, Flex, Heading, useToast, Image, Center, Text } from "@chakra-ui/react";
 import Error from 'next/error';
 import { getAssetBasicInfo } from '@/services/HashlistsProtocolService';
 import {
@@ -53,6 +53,7 @@ export default function Page({
   const [isLoadingCuratedList, setIsLoadingCuratedList] =
     useState<boolean>(true);
   const [isLoadingEntries, setIsLoadingEntries] = useState<boolean>(true);
+  const [error, setError] = useState<string>();
   const [isPublishingEntries, setIsPublishingEntries] =
     useState<boolean>(false);
   const [asset, setAsset] = useState<ILSP8Asset | null>(null);
@@ -80,13 +81,7 @@ export default function Page({
         setInitialCurrentTableEntries(entries);
       } catch (error: any) {
         console.error('Error fetching token IDs', error);
-        toast({
-          title: 'Error fetching token IDs',
-          description: error.message,
-          status: 'error',
-          duration: 9000,
-          isClosable: true,
-        });
+        setError(error.message);
       } finally {
         setIsLoadingEntries(false);
       }
@@ -343,6 +338,16 @@ export default function Page({
 
   if (urlNetworkId && !validNetworkIds.includes(urlNetworkId)) {
     return <Error statusCode={404} />;
+  }
+
+  if (error) {
+    return (
+      <Box p="8">
+        <Center>
+          <Text color={"red"}>Error: {error}</Text>
+        </Center>
+      </Box>
+    );
   }
 
   return (
