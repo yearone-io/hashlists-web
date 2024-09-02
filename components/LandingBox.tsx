@@ -61,9 +61,7 @@ const LandingBox = () => {
               Create Curation
             </Button>
           </Link>
-          <Link
-            href={`/curated-list/${chainId && !!supportedNetworks[Number(chainId)] ? chainId : ''}`}
-          >
+          <Link href={`/curated-list}`}>
             <Button
               backgroundColor={'#2C5765'}
               color={'white'}
