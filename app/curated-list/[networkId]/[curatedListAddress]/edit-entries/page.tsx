@@ -200,9 +200,7 @@ export default function Page({
         params.curatedListAddress as string
       );
       await x.wait();
-
-      ////
-
+ 
       toast({
         title: 'List successfully published',
         description: `${result.payloadLength} entries updated`,
