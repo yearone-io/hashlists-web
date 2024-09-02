@@ -37,8 +37,17 @@ export const getEntries = async (
     keys
   );
 
+  const notes = curatorNotes.map((note: string) => {
+    try {
+      return JSON.parse(ethers.toUtf8String(note));
+    } catch (error) {
+      return null;
+    }
+  });
+
   for (let i = 0; i < getIdsPayload.length; i++) {
-    entries.push({ addressOfEntry: result[i], curatorNote: curatorNotes[i] });
+    const note = notes[i] ? notes[i].LSP4Metadata.attributes[0].value : '';
+    entries.push({ addressOfEntry: result[i], curatorNote: note });
   }
 
   return entries;
