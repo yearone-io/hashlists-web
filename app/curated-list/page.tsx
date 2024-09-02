@@ -1,14 +1,5 @@
-'use client';
 import React from 'react';
-import {
-  Card,
-  Button,
-  Image,
-  Heading,
-  SimpleGrid,
-  Flex,
-  Box,
-} from '@chakra-ui/react';
+import { Button, Image, Heading, Flex, Box } from '@chakra-ui/react';
 import { supportedNetworks } from '@/constants/supportedNetworks';
 import Link from 'next/link';
 
