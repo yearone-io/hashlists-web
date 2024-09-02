@@ -6,8 +6,9 @@ import {
   HStack,
   Text,
   Image,
-  SimpleGrid, VStack, Stack
-} from "@chakra-ui/react";
+  SimpleGrid,
+  Stack,
+} from '@chakra-ui/react';
 import { supportedNetworks } from '@/constants/supportedNetworks';
 import Link from 'next/link';
 
@@ -26,7 +27,7 @@ export default function Contracts() {
                 alt={supportedNetworks[networkId].name}
                 boxSize="xs"
               />
-              <Stack mt={4} mb={4}  spacing='4'>
+              <Stack mt={4} mb={4} spacing="4">
                 <Heading size="md">{supportedNetworks[networkId].name}</Heading>
                 <Text>
                   {supportedNetworks[networkId].hashlistsProtocolAddress}
