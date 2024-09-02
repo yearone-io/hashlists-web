@@ -17,7 +17,7 @@ interface AssetCardProps {
   chainId: number;
 }
 
-const CuratedListCard: React.FC<AssetCardProps> = ({ asset, chainId }) => {
+export default function CuratedListCard({ asset, chainId }: AssetCardProps) {
   if (!asset.metadata) {
     return null;
   }
@@ -32,10 +32,11 @@ const CuratedListCard: React.FC<AssetCardProps> = ({ asset, chainId }) => {
       p={4}
       bg="white"
       boxShadow="sm"
+      width={'100%'}
     >
       {/*TODO figure out why images come back with nested array */}
       <Flex direction={['column', 'column', 'row']} alignItems="center">
-        {images.length > 0 && images[0].length && (
+        {images.length > 0 && images[0].length > 0 && (
           <Image
             src={images[0][0].url.replace(
               'ipfs://',
@@ -59,7 +60,11 @@ const CuratedListCard: React.FC<AssetCardProps> = ({ asset, chainId }) => {
             {name}, ${asset.symbol}
           </Text>
           <Text fontSize={['xs', 'sm']} color={'hashlists.grey'}>
-            <strong>By:</strong> {formatAddress(asset.creators[0])}
+            <Link
+              href={`${urlNetwork.hashlistsProtocolAddress}address/${asset.creators[0]}`}
+            >
+              <strong>By:</strong> {formatAddress(asset.creators[0])}
+            </Link>
           </Text>
           <HStack spacing={2} wrap="wrap">
             {links.length > 0 && <Box mr="10px">🔗:</Box>}
@@ -88,6 +93,4 @@ const CuratedListCard: React.FC<AssetCardProps> = ({ asset, chainId }) => {
       </Flex>
     </Box>
   );
-};
-
-export default CuratedListCard;
+}
