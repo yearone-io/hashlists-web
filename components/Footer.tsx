@@ -16,19 +16,18 @@ const Footer: React.FC = () => {
         mx={8}
       >
         <Flex alignItems="center">
-          <Flex display={displayMobileDesktop}>
-            <Link href={'/contracts'}>
-              <Text fontSize="md" fontWeight={400} letterSpacing={1.5}>
-                Protocol Contracts
-              </Text>
-            </Link>
+          <Flex display={displayMobileDesktop} gap={'20px'}>
             <Link
               href="https://github.com/yearone-io/hashlists-protocol"
               isExternal
-              ml="20px"
               fontSize="24px"
             >
               <FaSquareGithub />
+            </Link>
+            <Link href={'/contracts'}>
+              <Text fontSize="md" fontWeight={400} letterSpacing={1.5}>
+                Deployed Contracts
+              </Text>
             </Link>
           </Flex>
         </Flex>
