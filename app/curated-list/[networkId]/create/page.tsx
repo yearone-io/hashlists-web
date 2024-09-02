@@ -185,7 +185,7 @@ export default function Page({ params }: { params: { networkId: string } }) {
     }
   }, [address]);
   // create button appears when user is connected to valid network
-  return walletNetworkId &&isUserConnected ? (
+  return walletNetworkId && isUserConnected ? (
     <VStack>
       <Breadcrumb separator="-">
         <BreadcrumbItem>
