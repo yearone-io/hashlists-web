@@ -2,7 +2,16 @@
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { CreateFormData } from '@/types/create';
-import { Box, Flex, Heading, useToast } from '@chakra-ui/react';
+import {
+  Box,
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  Flex,
+  Heading,
+  useToast,
+  VStack,
+} from '@chakra-ui/react';
 import CreateLSP8Collection from '@/components/CreateLSP8Collection';
 import {
   useWeb3ModalAccount,
@@ -177,40 +186,56 @@ export default function Page({ params }: { params: { networkId: string } }) {
   }, [address]);
   // create button appears when user is connected to valid network
   return isUserConnected ? (
-    <Flex
-      display="flex"
-      w={'100%'}
-      py={6}
-      px={'50px'}
-      flexDirection={'row'}
-      flexWrap={'wrap'}
-      gap={16}
-    >
-      <Flex flexDir={'column'} w={'100%'} maxWidth="230px" gap={3}>
-        <Heading
-          fontSize={'lg'}
-          fontWeight={600}
-          fontFamily={'Tomorrow'}
-          color={'#053241'}
-        >
-          Curate a hashlist on
-        </Heading>
-        <WalletNetworkSelectorButton
-          currentNetwork={parseInt(params.networkId)}
-          urlTemplate={(networkId: number): string =>
-            `/curated-list/${networkId}/create`
-          }
-        />
-        <FormStepper steps={creationSteps} activeStep={0} />
+    <VStack>
+      <Breadcrumb separator="-">
+        <BreadcrumbItem>
+          <BreadcrumbLink href="/">Home</BreadcrumbLink>
+        </BreadcrumbItem>
+        <BreadcrumbItem>
+          <BreadcrumbLink href="/about">
+            {getNetwork(walletNetworkId).name}
+          </BreadcrumbLink>
+        </BreadcrumbItem>
+
+        <BreadcrumbItem isCurrentPage>
+          <BreadcrumbLink href="/contact">create</BreadcrumbLink>
+        </BreadcrumbItem>
+      </Breadcrumb>
+      <Flex
+        display="flex"
+        w={'100%'}
+        py={6}
+        px={'50px'}
+        flexDirection={'row'}
+        flexWrap={'wrap'}
+        gap={16}
+      >
+        <Flex flexDir={'column'} w={'100%'} maxWidth="230px" gap={3}>
+          <Heading
+            fontSize={'lg'}
+            fontWeight={600}
+            fontFamily={'Tomorrow'}
+            color={'#053241'}
+          >
+            Curate a hashlist on
+          </Heading>
+          <WalletNetworkSelectorButton
+            currentNetwork={parseInt(params.networkId)}
+            urlTemplate={(networkId: number): string =>
+              `/curated-list/${networkId}/create`
+            }
+          />
+          <FormStepper steps={creationSteps} activeStep={0} />
+        </Flex>
+        <Box flex="1" w={'100%'} maxWidth="800px">
+          <CreateLSP8Collection
+            onSubmit={handleCreateCollection}
+            initialData={collectionData}
+            networkId={parseInt(params.networkId)}
+          />
+        </Box>
       </Flex>
-      <Box flex="1" w={'100%'} maxWidth="800px">
-        <CreateLSP8Collection
-          onSubmit={handleCreateCollection}
-          initialData={collectionData}
-          networkId={parseInt(params.networkId)}
-        />
-      </Box>
-    </Flex>
+    </VStack>
   ) : (
     <Flex
       height="100%"
