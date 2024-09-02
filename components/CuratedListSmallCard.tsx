@@ -1,18 +1,45 @@
-import { Badge, Box, Flex, Image, Stack, Text } from '@chakra-ui/react';
-import React from 'react';
-import { ILSP8Asset } from '../types/lsp8Data';
+import {
+  Avatar,
+  Box,
+  Flex,
+  HStack,
+  Image,
+  Stack,
+  Text,
+  Link,
+} from '@chakra-ui/react';
+import React, { useEffect, useState } from 'react';
+import { ILSP8Asset } from '@/types/lsp8Data';
 import { formatAddress, getNetwork, truncateText } from '@/utils/utils';
 import { useRouter } from 'next/navigation';
+import { getProfileBasicInfo } from '@/utils/universalProfile';
 
 interface CuratedListSmallCardProps {
   item: ILSP8Asset;
 }
 
-export const CuratedListSmallCard: React.FC<CuratedListSmallCardProps> = ({
+export default function CuratedListSmallCard({
   item,
-}) => {
+}: CuratedListSmallCardProps) {
   const router = useRouter();
   const currentNetwork = getNetwork(item.networkId as number);
+
+  const [creatorName, setCreatorName] = useState<string>(
+    formatAddress(item.creators[0])
+  );
+  const [creatorAvatar, setCreatorAvatar] = useState<string | null>();
+  const hasUPSupport = currentNetwork.hasUPSupport;
+
+  useEffect(() => {
+    if (hasUPSupport) {
+      getProfileBasicInfo(item.creators[0], currentNetwork.rpcUrl).then(
+        profileData => {
+          setCreatorName(profileData.upName || formatAddress(item.creators[0]));
+          setCreatorAvatar(profileData.avatar || null);
+        }
+      );
+    }
+  });
 
   const extractImageUrl = (item: ILSP8Asset) => {
     const gatewayUrl = currentNetwork.ipfsGateway;
@@ -68,13 +95,20 @@ export const CuratedListSmallCard: React.FC<CuratedListSmallCardProps> = ({
             {item.name}
           </Text>
           <Flex>
-            <Text fontWeight="bold" mr="10px" color="hashlists.grey">
-              By:
-            </Text>
-            {item.creators.length > 0 &&
-              item.creators.map(creator => (
-                <Text key={creator}>{formatAddress(creator)}</Text>
-              ))}
+            <HStack>
+              <Text fontWeight="bold" color="hashlists.grey">
+                By:
+              </Text>
+              {creatorAvatar ? (
+                <Avatar src={creatorAvatar} height={'20px'} width={'20px'} />
+              ) : null}
+              <Link
+                isExternal={true}
+                href={`${currentNetwork.hashlistsProtocolAddress}address/${item.creators[0]}`}
+              >
+                <Text>{creatorName}</Text>
+              </Link>
+            </HStack>
           </Flex>
           <Flex>
             {item.metadata?.links && item.metadata?.links.length > 0 && (
@@ -86,9 +120,9 @@ export const CuratedListSmallCard: React.FC<CuratedListSmallCardProps> = ({
               item.metadata?.links.map((link, index) => (
                 <React.Fragment key={link.url}>
                   <Box fontWeight="bold" fontSize="md" color="hashlists.grey">
-                    <a href={link.url} target="_blank" rel="noreferrer">
+                    <Link href={link.url} target="_blank" rel="noreferrer">
                       {link.title}
-                    </a>
+                    </Link>
                   </Box>
                   {index < item.metadata!.links.length - 1 && (
                     <Text as="span" mx={2} color="hashlists.grey">
@@ -107,6 +141,4 @@ export const CuratedListSmallCard: React.FC<CuratedListSmallCardProps> = ({
       </Box>
     </Box>
   );
-};
-
-export default CuratedListSmallCard;
+}
