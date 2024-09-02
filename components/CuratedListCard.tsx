@@ -55,7 +55,6 @@ export default function CuratedListCard({ asset, chainId }: AssetCardProps) {
       p={4}
       bg="white"
       boxShadow="sm"
-      width={'100%'}
     >
       {/*TODO figure out why images come back with nested array */}
       <Flex direction={['column', 'column', 'row']} alignItems="center">

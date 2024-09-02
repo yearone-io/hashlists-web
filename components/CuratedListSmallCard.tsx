@@ -99,9 +99,9 @@ export default function CuratedListSmallCard({
               <Text fontWeight="bold" color="hashlists.grey">
                 By:
               </Text>
-              {creatorAvatar ? (
+              {creatorAvatar && (
                 <Avatar src={creatorAvatar} height={'20px'} width={'20px'} />
-              ) : null}
+              )}
               <Link
                 isExternal={true}
                 href={`${currentNetwork.hashlistsProtocolAddress}address/${item.creators[0]}`}

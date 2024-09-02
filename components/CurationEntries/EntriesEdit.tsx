@@ -9,6 +9,7 @@ import {
   Th,
   Thead,
   Tr,
+  useBreakpointValue,
 } from '@chakra-ui/react';
 import { FaCheckCircle, FaPlus, FaTrash } from 'react-icons/fa';
 import { isValidEVMAddress } from '@/utils/fieldValidations';
@@ -118,17 +119,20 @@ const EntriesEdit = ({
     onPublishEntries();
   };
 
+  const tableWidth = useBreakpointValue({ base: '100%', md: 'auto' });
+
   if (isLoading) {
     return <Box>Loading...</Box>;
   }
 
   return (
-    <Box width={'100%'}>
+    <Box overflowX="auto" mr={3}>
       <Table
         variant="simple"
         border="1px solid var(--chakra-colors-hashlists-grey)"
         borderRadius="md"
-        width={'100%'}
+        width={tableWidth}
+        minWidth="100%"
       >
         <Thead>
           <Tr>
@@ -198,7 +202,7 @@ const EntriesEdit = ({
                 w="50px"
               >
                 <Flex justifyContent={'center'} w="50px">
-                  {!entry.error.status ? (
+                  {entry.error.status === false ? (
                     <FaCheckCircle color="var(--chakra-colors-hashlists-grey)" />
                   ) : (
                     <Box color="red">{entry.error.message}</Box>
