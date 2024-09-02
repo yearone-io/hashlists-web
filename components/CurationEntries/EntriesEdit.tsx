@@ -14,6 +14,7 @@ import {
 import { FaCheckCircle, FaPlus, FaTrash } from 'react-icons/fa';
 import { isValidEVMAddress } from '@/utils/fieldValidations';
 import { ICuratedListEntry } from '@/types/lsp8Data';
+import EntryMetadata from './EntryMetadata';
 
 export type PublishStatus = 'new' | 'modified' | 'published' | 'deleted';
 
@@ -30,6 +31,8 @@ export interface ICuratedListEdit {
   readonly readyToPublish: boolean;
   readonly isLoading: boolean;
   readonly isPublishing: boolean;
+  readonly networkId: number;
+  readonly networkProvider: any;
 }
 
 const EntriesEdit = ({
@@ -39,6 +42,8 @@ const EntriesEdit = ({
   readyToPublish,
   isLoading,
   isPublishing,
+  networkId,
+  networkProvider,
 }: ICuratedListEdit) => {
   const handleInputChange = (
     e: React.ChangeEvent<HTMLInputElement>,
@@ -195,7 +200,11 @@ const EntriesEdit = ({
                 color="hashlists.grey"
                 border="1px solid var(--chakra-colors-hashlists-grey)"
               >
-                todo: this will be its own component
+                <EntryMetadata
+                  addressOfEntry={entry.data.addressOfEntry}
+                  networkId={networkId}
+                  networkProvider={networkProvider}
+                />
               </Td>
               <Td
                 border="1px solid var(--chakra-colors-hashlists-grey)"
