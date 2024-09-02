@@ -17,7 +17,7 @@ const NetworkSelectorButton = () => {
     }
   }, [chainId]);
 
-  return supportedNetwork ? (
+  return chainId && supportedNetwork ? (
     <Button
       style={{
         fontFamily: 'Montserrat',

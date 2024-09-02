@@ -47,30 +47,32 @@ const LandingBox = () => {
           through curation
         </Text>
         <Flex gap={6} mt="30px">
-          <Button
-            backgroundColor={'hashlists.yellow'}
-            color={'hashlists.grey'}
-            borderRadius="10px"
-            border="1px solid var(--chakra-colors-hashlists-grey)"
-            fontFamily={'Montserrat'}
-            fontWeight={500}
+          <Link
+            href={`/curated-list/${chainId && !!supportedNetworks[Number(chainId)] ? chainId + '/' : ''}create`}
           >
-            <Link
-              href={`/curated-list/${chainId && !!supportedNetworks[Number(chainId)] ? chainId + '/' : ''}create`}
+            <Button
+              color={'hashlists.grey'}
+              borderRadius="10px"
+              border="1px solid var(--chakra-colors-hashlists-grey)"
+              fontFamily={'Montserrat'}
+              fontWeight={500}
+              backgroundColor={'hashlists.yellow'}
             >
               Create Curation
-            </Link>
-          </Button>
-          <Button
-            backgroundColor={'#2C5765'}
-            color={'white'}
-            borderRadius="10px"
-            border="1px solid var(--chakra-colors-hashlists-grey)"
-            fontFamily={'Montserrat'}
-            fontWeight={500}
-          >
-            Discover Lists
-          </Button>
+            </Button>
+          </Link>
+          <Link href={`/curated-list`}>
+            <Button
+              backgroundColor={'#2C5765'}
+              color={'white'}
+              borderRadius="10px"
+              border="1px solid var(--chakra-colors-hashlists-grey)"
+              fontFamily={'Montserrat'}
+              fontWeight={500}
+            >
+              Discover Lists
+            </Button>
+          </Link>
         </Flex>
       </VStack>
     </Flex>

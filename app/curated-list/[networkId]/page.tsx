@@ -169,7 +169,7 @@ export default function Page({
           fontFamily={'Tomorrow'}
           color={'#053241'}
         >
-          Viewing lists on
+          Viewing curations on
         </Heading>
         <WalletNetworkSelectorButton
           currentNetwork={parseInt(params.networkId)}
