@@ -3,14 +3,14 @@ import React, { useState, useEffect, useCallback } from 'react';
 import {
   Box,
   Flex,
-  Heading,
   useToast,
-  Image,
   Center,
   Text,
   Breadcrumb,
   BreadcrumbItem,
   BreadcrumbLink,
+  Button,
+  VStack,
 } from '@chakra-ui/react';
 import Error from 'next/error';
 import { getAssetBasicInfo } from '@/services/HashlistsProtocolService';
@@ -24,10 +24,15 @@ import CuratedListCard from '@/components/CuratedListCard';
 import { ICuratedListEntry, ILSP8Asset } from '@/types/lsp8Data';
 import { creationSteps, validNetworkIds } from '@/utils/utils';
 import { BrowserProvider, Contract, Eip1193Provider } from 'ethers';
-import { useWeb3ModalProvider } from '@web3modal/ethers/react';
+import {
+  useSwitchNetwork,
+  useWeb3ModalAccount,
+  useWeb3ModalProvider,
+} from '@web3modal/ethers/react';
 import { bytes32ToAddress } from '@/utils/fieldValidations';
 import { supportedNetworks } from '@/constants/supportedNetworks';
 import EntriesEdit, { IEntryEdit } from '@/components/CurationEntries';
+import SignInBox from '@/components/SignInBox';
 
 /**
  * Page Component
@@ -61,6 +66,13 @@ export default function Page({
   params: { networkId: string; curatedListAddress: string };
 }) {
   const { walletProvider } = useWeb3ModalProvider();
+  const {
+    address: walletAddress,
+    chainId: walletNetworkId,
+    isConnected,
+  } = useWeb3ModalAccount();
+  const { switchNetwork } = useSwitchNetwork();
+
   const [isLoadingCuratedList, setIsLoadingCuratedList] =
     useState<boolean>(true);
   const [isLoadingEntries, setIsLoadingEntries] = useState<boolean>(true);
@@ -99,7 +111,7 @@ export default function Page({
         setIsLoadingEntries(false);
       }
     }
-  }, [toast, params.curatedListAddress, isLoadingCuratedList, urlNetworkId]);
+  }, [params.curatedListAddress, isLoadingCuratedList, urlNetworkId]);
 
   // Fetch list entry ids
   useEffect(() => {
@@ -358,6 +370,62 @@ export default function Page({
       <Box p="8">
         <Center>
           <Text color={'red'}>Error: {error}</Text>
+        </Center>
+      </Box>
+    );
+  }
+
+  if (!isConnected) {
+    return (
+      <Flex
+        height="100%"
+        w="100%"
+        alignContent="center"
+        justifyContent="center"
+        pt={4}
+      >
+        <SignInBox boxText={'Sign in to create a new hashlist'} />
+      </Flex>
+    );
+  }
+
+  if (walletNetworkId !== Number(params.networkId)) {
+    console.log('walletNetworkId', walletNetworkId, params.networkId);
+    return (
+      <Flex
+        height="100%"
+        w="100%"
+        alignContent="center"
+        justifyContent="center"
+        pt={4}
+      >
+        <VStack>
+          <Text fontWeight={500} ml={2} color="red.500">
+            Wrong network! Please switch.
+          </Text>
+          <Button
+            bg="#2C5765"
+            color="white"
+            onClick={() => switchNetwork(Number(params.networkId))}
+          >
+            Switch Network!
+          </Button>
+        </VStack>
+      </Flex>
+    );
+  }
+
+  if (
+    curatedListInfo &&
+    curatedListInfo.creators?.length > 0 &&
+    walletAddress !== curatedListInfo.creators[0]
+  ) {
+    return (
+      <Box p="8">
+        <Center>
+          <Text color={'red'}>
+            You don't have permission to modify this curated list
+          </Text>
         </Center>
       </Box>
     );
