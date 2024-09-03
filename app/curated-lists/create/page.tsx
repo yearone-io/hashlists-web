@@ -16,7 +16,7 @@ export default function Page() {
   const router = useRouter();
   useEffect(() => {
     if (address && walletNetworkId && !!supportedNetworks[walletNetworkId]) {
-      router.push(`/curated-list/${walletNetworkId}/create`);
+      router.push(`/curated-lists/${walletNetworkId}/create`);
     }
     if (address && !walletNetworkId) {
       open({ view: 'Networks' });

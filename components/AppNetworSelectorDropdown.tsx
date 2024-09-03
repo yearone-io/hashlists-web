@@ -18,9 +18,10 @@ const WalletNetworkSelectorButton = ({
         height={'30px'}
       />
       <Select
-        border={'1px solid #053241'}
+        border={'1px solid var(--chakra-colors-hashlists-orange)'}
         variant="outline"
         defaultValue={currentNetwork}
+        fontWeight={600}
         onChange={event =>
           (window.location.href = urlTemplate(parseInt(event.target.value)))
         }

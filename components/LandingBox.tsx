@@ -5,9 +5,10 @@ import Link from 'next/link';
 const LandingBox = () => {
   return (
     <Flex
-      height="calc(100vh - 200px)"
-      justifyContent="center"
-      alignItems="center"
+      minHeight={'inherit'}
+      alignItems={'center'}
+      justifyContent={'center'}
+      w={'100%'}
     >
       <VStack textAlign="center" spacing={0}>
         <Text
@@ -42,7 +43,7 @@ const LandingBox = () => {
           through curation
         </Text>
         <Flex gap={6} mt="30px">
-          <Link href={`/curated-list/create`}>
+          <Link href={`/curated-lists/create`}>
             <Button
               color={'hashlists.grey'}
               borderRadius="10px"
@@ -54,7 +55,7 @@ const LandingBox = () => {
               Create Curation
             </Button>
           </Link>
-          <Link href={`/curated-list`}>
+          <Link href={`/curated-lists`}>
             <Button
               backgroundColor={'#2C5765'}
               color={'white'}

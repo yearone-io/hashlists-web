@@ -71,7 +71,7 @@ export default function CuratedListSmallCard({
   };
 
   const handleBoxClick = (networkId: number, address: string) => {
-    router.push(`/curated-list/${networkId}/${address}/edit-entries`);
+    router.push(`/curated-lists/${networkId}/${address}`);
   };
 
   return (
