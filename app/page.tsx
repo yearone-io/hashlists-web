@@ -7,11 +7,5 @@ export const metadata: Metadata = {
 };
 
 export default function Home() {
-  return (
-    <main>
-      <div>
-        <LandingBox />
-      </div>
-    </main>
-  );
+  return <LandingBox />;
 }
