@@ -72,7 +72,7 @@ export default function CuratedListSmallCard({
 
   return (
     <Link
-      href={`/curated-list/${item.networkId}/${item.address}/edit-entries`}
+      href={`/curated-lists/${item.networkId}/${item.address}`}
       _hover={{ textDecoration: "none" }}
     >
       <Box
