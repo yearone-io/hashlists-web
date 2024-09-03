@@ -29,14 +29,10 @@ export default function CuratedListCard({ asset, chainId }: AssetCardProps) {
 
   useEffect(() => {
     if (urlNetwork.hasUPSupport) {
-      getProfileBasicInfo(asset.creators[0], urlNetwork.rpcUrl).then(
-        profileData => {
-          setCreatorName(
-            profileData.upName || formatAddress(asset.creators[0])
-          );
-          setCreatorAvatar(profileData.avatar || null);
-        }
-      );
+      getProfileBasicInfo(chainId, asset.creators[0]).then(profileData => {
+        setCreatorName(profileData.upName || formatAddress(asset.creators[0]));
+        setCreatorAvatar(profileData.avatar || null);
+      });
     }
   });
 

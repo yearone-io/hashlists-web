@@ -32,7 +32,7 @@ export default function CuratedListSmallCard({
 
   useEffect(() => {
     if (hasUPSupport) {
-      getProfileBasicInfo(item.creators[0], currentNetwork.rpcUrl).then(
+      getProfileBasicInfo(item.networkId!, item.creators[0]).then(
         profileData => {
           setCreatorName(profileData.upName || formatAddress(item.creators[0]));
           setCreatorAvatar(profileData.avatar || null);
