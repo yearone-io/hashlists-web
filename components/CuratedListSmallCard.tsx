@@ -13,6 +13,7 @@ import { ILSP8Asset } from '@/types/lsp8Data';
 import { formatAddress, getNetwork, truncateText } from '@/utils/utils';
 import { useRouter } from 'next/navigation';
 import { getProfileBasicInfo } from '@/utils/universalProfile';
+import NextLink from 'next/link';
 
 interface CuratedListSmallCardProps {
   item: ILSP8Asset;
@@ -73,7 +74,8 @@ export default function CuratedListSmallCard({
   return (
     <Link
       href={`/curated-lists/${item.networkId}/${item.address}`}
-      _hover={{ textDecoration: "none" }}
+      _hover={{ textDecoration: 'none' }}
+      as={NextLink}
     >
       <Box
         key={item.address}
