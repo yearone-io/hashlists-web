@@ -84,7 +84,7 @@ export default function Page({
           );
         });
         setCurrentLoadIndex(itemsPerLoad); // Update index after initial load
-      } catch (error) {
+      } catch (error: any) {
         console.error('Error fetching curated lists', error);
         setError(error.message);
       } finally {
