@@ -1,13 +1,8 @@
-'use client';
 import React from 'react';
 import { Button, Flex, Image, Text, VStack } from '@chakra-ui/react';
-import { useWeb3ModalAccount } from '@web3modal/ethers/react';
 import Link from 'next/link';
-import { supportedNetworks } from '@/constants/supportedNetworks';
 
 const LandingBox = () => {
-  const { chainId } = useWeb3ModalAccount();
-
   return (
     <Flex
       minHeight={'inherit'}
@@ -48,9 +43,7 @@ const LandingBox = () => {
           through curation
         </Text>
         <Flex gap={6} mt="30px">
-          <Link
-            href={`/curated-lists/${chainId && !!supportedNetworks[Number(chainId)] ? chainId + '/' : ''}create`}
-          >
+          <Link href={`/curated-lists/create`}>
             <Button
               color={'hashlists.grey'}
               borderRadius="10px"
