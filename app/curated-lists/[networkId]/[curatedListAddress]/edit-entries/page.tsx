@@ -1,6 +1,15 @@
 'use client';
 import React, { useState, useEffect, useCallback } from 'react';
-import { Box, Flex, Heading, useToast, Image } from '@chakra-ui/react';
+import {
+  Box,
+  Flex,
+  Heading,
+  useToast,
+  Image,
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+} from '@chakra-ui/react';
 import Error from 'next/error';
 import { getAssetBasicInfo } from '@/services/HashlistsProtocolService';
 import {
@@ -25,7 +34,7 @@ import EntriesEdit, { IEntryEdit } from '@/components/CurationEntries';
  *
  * Key Concepts:
  *
- * 1. **Curated List**: A list of assets or entries that have been selected or approved by a curator.
+ * 1. **Curated List**: A list of curatedListInfos or entries that have been selected or approved by a curator.
  *    In this context, it's a list stored on the blockchain, where entries can be added, modified, or removed.
  *
  * 2. **Entries Delta**: The term "Delta" here refers to the difference between the current state of
@@ -55,7 +64,9 @@ export default function Page({
   const [isLoadingEntries, setIsLoadingEntries] = useState<boolean>(true);
   const [isPublishingEntries, setIsPublishingEntries] =
     useState<boolean>(false);
-  const [asset, setAsset] = useState<ILSP8Asset | null>(null);
+  const [curatedListInfo, setCuratedListInfo] = useState<ILSP8Asset | null>(
+    null
+  );
   const [publishedEntries, setPublishedEntries] = useState<ICuratedListEntry[]>(
     []
   );
@@ -161,7 +172,7 @@ export default function Page({
             urlNetworkId,
             params.curatedListAddress as string
           );
-          setAsset(curatedListData);
+          setCuratedListInfo(curatedListData);
           setIsLoadingCuratedList(false);
         } catch (error: any) {
           console.error('Error fetching curated list', error);
@@ -334,8 +345,8 @@ export default function Page({
   const renderCuratedList = () => {
     if (isLoadingCuratedList) {
       return <Box>Loading...</Box>;
-    } else if (asset) {
-      return <CuratedListCard asset={asset} chainId={urlNetworkId} />;
+    } else if (curatedListInfo) {
+      return <CuratedListCard asset={curatedListInfo} chainId={urlNetworkId} />;
     } else {
       return <Box>Curated list not found</Box>;
     }
@@ -346,32 +357,43 @@ export default function Page({
   }
 
   return (
-    <Flex
-      display="flex"
-      w={'100%'}
-      py={6}
-      px={'50px'}
-      flexDirection={'column'}
-      flexWrap={'wrap'}
-      gap={16}
-    >
-      <Flex gap={90} flexDir={['column', 'column', 'row']}>
+    <>
+      <Breadcrumb
+        separator="/"
+        color={'hashlists.orange'}
+        fontFamily={'Tomorrow'}
+        fontWeight={600}
+      >
+        <BreadcrumbItem>
+          <BreadcrumbLink href="/">#</BreadcrumbLink>
+        </BreadcrumbItem>
+        <BreadcrumbItem>
+          <BreadcrumbLink href={`/curated-lists/${params.networkId}`}>
+            {`${supportedNetworks[params.networkId].name} Curations`}
+          </BreadcrumbLink>
+        </BreadcrumbItem>
+        <BreadcrumbItem>
+          <BreadcrumbLink
+            href={`/curated-lists/${params.networkId}/${params.curatedListAddress}`}
+          >
+            {curatedListInfo?.name}
+          </BreadcrumbLink>
+        </BreadcrumbItem>
+        <BreadcrumbItem>
+          <BreadcrumbLink href="">Edit</BreadcrumbLink>
+        </BreadcrumbItem>
+        <BreadcrumbItem isCurrentPage>
+          <BreadcrumbLink href="">Entries</BreadcrumbLink>
+        </BreadcrumbItem>
+      </Breadcrumb>
+      <Flex
+        display="flex"
+        w={'100%'}
+        flexDirection={'row'}
+        flexWrap={'wrap'}
+        gap={16}
+      >
         <Flex flexDir={'column'} w={'100%'} maxWidth="230px" gap={3}>
-          <Flex flexDir={'row'} w={'100%'} gap={3} alignItems={'center'}>
-            <Heading
-              fontSize={'lg'}
-              fontWeight={600}
-              fontFamily={'Tomorrow'}
-              color={'#053241'}
-            >
-              Add curation entries
-            </Heading>
-            <Image
-              height={'30px'}
-              src={supportedNetworks[params.networkId].icon}
-              alt={supportedNetworks[params.networkId].name}
-            />
-          </Flex>
           <FormStepper steps={creationSteps} activeStep={1} />
         </Flex>
         {renderCuratedList()}
@@ -384,6 +406,6 @@ export default function Page({
         isLoading={isLoadingEntries}
         isPublishing={isPublishingEntries}
       />
-    </Flex>
+    </>
   );
 }

@@ -5,10 +5,22 @@ import {
   getAssetBasicInfo,
 } from '@/services/HashlistsProtocolService';
 import { IInitialCuratedList, ILSP8Asset } from '@/types/lsp8Data';
-import { Box, Button, Center, Grid, Heading, Spinner } from '@chakra-ui/react';
+import { formatAddress } from '@/utils/utils';
+import {
+  Box,
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  Button,
+  Center,
+  Flex,
+  Grid,
+  Heading,
+  Spinner,
+} from '@chakra-ui/react';
 import React, { useEffect, useState } from 'react';
 
-export default function Page({
+export default function CuratorProfile({
   params,
 }: {
   params: { walletAddress: string };
@@ -119,22 +131,48 @@ export default function Page({
 
   if (!loading && curatedListAddresses.length === 0) {
     return (
-      <Box p="8">
-        <Heading as="h1" mb="6">
-          Your Curated Lists
-        </Heading>
+      <>
+        <Breadcrumb
+          separator="/"
+          color={'hashlists.orange'}
+          fontFamily={'Tomorrow'}
+          fontWeight={600}
+        >
+          <BreadcrumbItem>
+            <BreadcrumbLink href="/">#</BreadcrumbLink>
+          </BreadcrumbItem>
+          <BreadcrumbItem isCurrentPage>
+            <BreadcrumbLink href="">Curators</BreadcrumbLink>
+          </BreadcrumbItem>
+          <BreadcrumbItem isCurrentPage>
+            <BreadcrumbLink href="">{formatAddress(address)}</BreadcrumbLink>
+          </BreadcrumbItem>
+        </Breadcrumb>
         <Center>
           <Box fontSize="xl">No curated lists found.</Box>
         </Center>
-      </Box>
+      </>
     );
   }
 
   return (
-    <Box p="8">
-      <Heading as="h1" mb="6">
-        Your Curated Lists
-      </Heading>
+    <>
+      <Breadcrumb
+        separator="/"
+        color={'hashlists.orange'}
+        fontFamily={'Tomorrow'}
+        fontWeight={600}
+      >
+        <BreadcrumbItem>
+          <BreadcrumbLink href="/">#</BreadcrumbLink>
+        </BreadcrumbItem>
+        <BreadcrumbItem isCurrentPage>
+          <BreadcrumbLink href="">Curators</BreadcrumbLink>
+        </BreadcrumbItem>
+        <BreadcrumbItem isCurrentPage>
+          <BreadcrumbLink href="">{formatAddress(address)}</BreadcrumbLink>
+        </BreadcrumbItem>
+      </Breadcrumb>
       <Grid
         templateColumns={{
           base: '1fr',
@@ -155,6 +193,6 @@ export default function Page({
           </Button>
         </Center>
       )}
-    </Box>
+    </>
   );
 }

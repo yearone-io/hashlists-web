@@ -3,6 +3,7 @@ import NavBar from '@/components/NavBar';
 import Footer from '@/components/Footer';
 import { Providers } from './providers';
 import './globals.css';
+import { Flex } from '@chakra-ui/react';
 
 const title = 'Hashlists';
 const description = '';
@@ -41,11 +42,23 @@ export default function RootLayout({
             style={{
               display: 'flex',
               flexDirection: 'column',
-              minHeight: '100vh',
+              width: '100%',
             }}
           >
             <NavBar />
-            <div style={{ flex: 1 }}>{children}</div>
+            <Flex
+              display="flex"
+              flexDirection={'column'}
+              w={'100%'}
+              my={'30px'}
+              px={'50px'}
+              gap={8}
+              minH="calc(100vh - 230px)"
+              alignItems={'flex-start'}
+              justifyContent={'flex-start'}
+            >
+              {children}
+            </Flex>
             <Footer />
           </div>
         </Providers>
