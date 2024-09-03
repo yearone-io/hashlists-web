@@ -406,7 +406,6 @@ export default function Page({
         isLoading={isLoadingEntries}
         isPublishing={isPublishingEntries}
         networkId={urlNetworkId}
-        networkProvider={walletProvider}
       />
     </>
   );
