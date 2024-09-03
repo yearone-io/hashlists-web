@@ -70,75 +70,72 @@ export default function CuratedListSmallCard({
     );
   };
 
-  const handleBoxClick = (networkId: number, address: string) => {
-    router.push(`/curated-lists/${networkId}/${address}`);
-  };
-
   return (
-    <Box
-      key={item.address}
-      maxW="sm"
-      borderWidth="1px"
-      borderRadius="lg"
-      overflow="hidden"
-      _hover={{ shadow: 'md', cursor: 'pointer' }}
-      onClick={() => handleBoxClick(item.networkId as number, item.address)}
+    <Link
+      href={`/curated-list/${item.networkId}/${item.address}/edit-entries`}
+      _hover={{ textDecoration: "none" }}
     >
-      <Box p="6">
-        <Stack spacing={3}>
-          <Text
-            fontSize="xl"
-            fontWeight="bold"
-            lineHeight="30px"
-            color="hashlists.grey"
-          >
-            {item.name}
-          </Text>
-          <Flex>
-            <HStack>
-              <Text fontWeight="bold" color="hashlists.grey">
-                By:
-              </Text>
-              {creatorAvatar && (
-                <Avatar src={creatorAvatar} height={'20px'} width={'20px'} />
+      <Box
+        key={item.address}
+        maxW="sm"
+        borderWidth="1px"
+        borderRadius="lg"
+        overflow="hidden"
+        _hover={{ shadow: 'md', cursor: 'pointer' }}
+      >
+        <Box p="6">
+          <Stack spacing={3}>
+            <Text
+              fontSize="xl"
+              fontWeight="bold"
+              lineHeight="30px"
+              color="hashlists.grey"
+            >
+              {item.name}
+            </Text>
+            <Flex>
+              <HStack>
+                <Text fontWeight="bold" color="hashlists.grey">
+                  By:
+                </Text>
+                {creatorAvatar && (
+                  <Avatar src={creatorAvatar} height={'20px'} width={'20px'} />
+                )}
+                <Link href={`/curators/${item.creators[0]}/curated-lists`}>
+                  <Text>{creatorName}</Text>
+                </Link>
+              </HStack>
+            </Flex>
+            <Flex>
+              {item.metadata?.links && item.metadata?.links.length > 0 && (
+                <Box mr="10px">🔗:</Box>
               )}
-              <Link
-                isExternal={true}
-                href={`${currentNetwork.hashlistsProtocolAddress}address/${item.creators[0]}`}
-              >
-                <Text>{creatorName}</Text>
-              </Link>
-            </HStack>
-          </Flex>
-          <Flex>
-            {item.metadata?.links && item.metadata?.links.length > 0 && (
-              <Box mr="10px">🔗:</Box>
-            )}
 
-            {item.metadata?.links &&
-              item.metadata?.links.length > 0 &&
-              item.metadata?.links.map((link, index) => (
-                <React.Fragment key={link.url}>
-                  <Box fontWeight="bold" fontSize="md" color="hashlists.grey">
-                    <Link href={link.url} target="_blank" rel="noreferrer">
-                      {link.title}
-                    </Link>
-                  </Box>
-                  {index < item.metadata!.links.length - 1 && (
-                    <Text as="span" mx={2} color="hashlists.grey">
-                      |
-                    </Text>
-                  )}
-                </React.Fragment>
-              ))}
-          </Flex>
-          {extractImageUrl(item)}
-          <Box color="hashlists.grey">
-            {item.metadata?.description &&
-              truncateText(item.metadata?.description, 70)}
-          </Box>
-        </Stack>
+              {item.metadata?.links &&
+                item.metadata?.links.length > 0 &&
+                item.metadata?.links.map((link, index) => (
+                  <React.Fragment key={link.url}>
+                    <Box fontWeight="bold" fontSize="md" color="hashlists.grey">
+                      <Link href={link.url} target="_blank" rel="noreferrer">
+                        {link.title}
+                      </Link>
+                    </Box>
+                    {index < item.metadata!.links.length - 1 && (
+                      <Text as="span" mx={2} color="hashlists.grey">
+                        |
+                      </Text>
+                    )}
+                  </React.Fragment>
+                ))}
+            </Flex>
+            {extractImageUrl(item)}
+            <Box color="hashlists.grey">
+              {item.metadata?.description &&
+                truncateText(item.metadata?.description, 70)}
+            </Box>
+          </Stack>
+        </Box>
       </Box>
-    </Box>
+    </Link>
   );
 }

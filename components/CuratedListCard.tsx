@@ -84,10 +84,7 @@ export default function CuratedListCard({ asset, chainId }: AssetCardProps) {
             {creatorAvatar && (
               <Avatar src={creatorAvatar} height={'20px'} width={'20px'} />
             )}
-            <Link
-              isExternal={true}
-              href={`${urlNetwork.hashlistsProtocolAddress}address/${asset.creators[0]}`}
-            >
+            <Link href={`/curators/${asset.creators[0]}/curated-lists`}>
               {creatorName}
             </Link>
           </HStack>
