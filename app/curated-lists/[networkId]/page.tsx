@@ -8,6 +8,7 @@ import {
   Button,
   Grid,
   Box,
+  Text,
   Breadcrumb,
   BreadcrumbItem,
   BreadcrumbLink,
@@ -16,7 +17,7 @@ import CuratedListSmallCard from '../../../components/CuratedListSmallCard';
 import {
   fetchAllMintedCuratedLists,
   getAssetBasicInfo,
-} from '../../../services/HashlistsProtocolService';
+} from '@/services/HashlistsProtocolService';
 import { IInitialCuratedList } from '@/types/lsp8Data';
 import { ILSP8Asset } from '@/types/lsp8Data';
 import WalletNetworkSelectorButton from '@/components/AppNetworSelectorDropdown';
@@ -32,6 +33,7 @@ export default function Page({
   >([]);
   const [curatedItems, setCuratedItems] = useState<ILSP8Asset[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
+  const [error, setError] = useState<string>();
   const networkId = parseInt(params.networkId);
   const itemsPerLoad = 8;
   const [currentLoadIndex, setCurrentLoadIndex] = useState<number>(0);
@@ -82,8 +84,9 @@ export default function Page({
           );
         });
         setCurrentLoadIndex(itemsPerLoad); // Update index after initial load
-      } catch (error) {
+      } catch (error: any) {
         console.error('Error fetching curated lists', error);
+        setError(error.message);
       } finally {
         setLoading(false);
       }
@@ -154,6 +157,16 @@ export default function Page({
           <Spinner size="xl" />
         </Center>
       </>
+    );
+  }
+
+  if (error) {
+    return (
+      <Box p="8">
+        <Center>
+          <Text color={'red'}>Error: {error}</Text>
+        </Center>
+      </Box>
     );
   }
 
