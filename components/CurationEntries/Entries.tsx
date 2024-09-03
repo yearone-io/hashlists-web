@@ -9,13 +9,15 @@ import {
   useBreakpointValue,
 } from '@chakra-ui/react';
 import { ICuratedListEntry } from '@/types/lsp8Data';
+import EntryMetadata from './EntryMetadata';
 
 export interface ICuratedListView {
   readonly entries: ICuratedListEntry[];
   readonly isLoading: boolean;
+  readonly networkId: number;
 }
 
-const Entries = ({ entries, isLoading }: ICuratedListView) => {
+const Entries = ({ entries, isLoading, networkId }: ICuratedListView) => {
   const tableWidth = useBreakpointValue({ base: '100%', md: 'auto' });
 
   if (isLoading) {
@@ -49,7 +51,7 @@ const Entries = ({ entries, isLoading }: ICuratedListView) => {
               border="1px solid var(--chakra-colors-hashlists-grey)"
               textTransform={'none'}
             >
-              Extracted Metadata
+              Extracted Interfaces
             </Th>
           </Tr>
         </Thead>
@@ -70,7 +72,10 @@ const Entries = ({ entries, isLoading }: ICuratedListView) => {
                 color="hashlists.grey"
                 border="1px solid var(--chakra-colors-hashlists-grey)"
               >
-                todo: this will be its own component
+                <EntryMetadata
+                  addressOfEntry={entry.addressOfEntry}
+                  networkId={networkId}
+                />
               </Td>
             </Tr>
           ))}

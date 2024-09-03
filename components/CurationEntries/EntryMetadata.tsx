@@ -1,53 +1,46 @@
 'use client';
 import React, { useState, useEffect, useCallback } from 'react';
+import { Box } from '@chakra-ui/react';
 import {
-    Box,
-    Table,
-    Tbody,
-    Td,
-    Th,
-    Thead,
-    Tr,
-  } from '@chakra-ui/react';
-import { readInterfaces } from '@/utils/interfaceDetection';
+  getContractLabels,
+  IEntryInterfaces,
+  readInterfaces,
+} from '@/utils/interfaceDetection';
 
-  export interface IEntryMetadata {
-    readonly addressOfEntry: string;
-    readonly networkId: number;
-    readonly networkProvider: any;
-  }
-
-const EntryMetadata = ({
-    addressOfEntry,
-    networkId,
-    networkProvider,
-  }: IEntryMetadata) => {
-    
-    if (!addressOfEntry) {
-        return null;
-    }
-    const [interfaces, setInterfaces] = useState<string[]>([]);
-    const [isLoading, setIsLoading] = useState<boolean>(false);
-
-    const fetchInterfaces = useCallback(async () => {
-        setIsLoading(true);
-        const interfaces = await readInterfaces(addressOfEntry, networkId, networkProvider);
-        console.log("interfaces", interfaces);
-        setInterfaces(interfaces);
-        setIsLoading(false);
-    }, [addressOfEntry, networkId, networkProvider]);
-
-    useEffect(() => {
-        fetchInterfaces();
-    }, [fetchInterfaces]);
-
-    return (
-        <Box>
-            Interface
-            {isLoading && <Box>Loading...</Box>}
-        </Box>
-    );
+export interface IEntryMetadata {
+  readonly addressOfEntry: string;
+  readonly networkId: number;
 }
 
-export default EntryMetadata;
+const EntryMetadata = ({ addressOfEntry, networkId }: IEntryMetadata) => {
+  const [interfaces, setInterfaces] = useState<IEntryInterfaces>({
+    isUknownContract: {
+      status: true,
+      data: [],
+    },
+  });
+  const [isLoading, setIsLoading] = useState<boolean>(false);
 
+  useEffect(() => {
+    const fetchInterfaces = async () => {
+      setIsLoading(true);
+      const interfaces = await readInterfaces(addressOfEntry, networkId);
+      setInterfaces(interfaces);
+      setIsLoading(false);
+    };
+    fetchInterfaces();
+  }, [addressOfEntry, networkId]);
+
+  if (!addressOfEntry) {
+    return null;
+  }
+
+  return (
+    <Box>
+      {getContractLabels(interfaces).join(', ')}
+      {isLoading && <Box>Loading...</Box>}
+    </Box>
+  );
+};
+
+export default EntryMetadata;

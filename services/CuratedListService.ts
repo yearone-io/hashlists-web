@@ -27,7 +27,8 @@ export const getEntries = async (
       curatedListContract.interface.encodeFunctionData('tokenAt', [i])
     );
   }
-  const tokenIds = await curatedListContract.batchCalls.staticCall(getIdsPayload);
+  const tokenIds =
+    await curatedListContract.batchCalls.staticCall(getIdsPayload);
 
   // get metadata
   const metadataKey = ethers.keccak256(ethers.toUtf8Bytes('LSP4Metadata'));

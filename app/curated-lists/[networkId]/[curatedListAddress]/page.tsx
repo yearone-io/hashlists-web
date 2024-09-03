@@ -149,7 +149,11 @@ export default function CuratedList({
       <Flex gap={90} flexDir={['column', 'column', 'row']}>
         {renderCuratedList()}
       </Flex>
-      <Entries entries={currentTableEntries} isLoading={isLoadingEntries} />
+      <Entries
+        networkId={parseInt(params.networkId)}
+        entries={currentTableEntries}
+        isLoading={isLoadingEntries}
+      />
     </>
   );
 }

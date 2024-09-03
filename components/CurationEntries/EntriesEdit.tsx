@@ -32,7 +32,6 @@ export interface ICuratedListEdit {
   readonly isLoading: boolean;
   readonly isPublishing: boolean;
   readonly networkId: number;
-  readonly networkProvider: any;
 }
 
 const EntriesEdit = ({
@@ -43,7 +42,6 @@ const EntriesEdit = ({
   isLoading,
   isPublishing,
   networkId,
-  networkProvider,
 }: ICuratedListEdit) => {
   const handleInputChange = (
     e: React.ChangeEvent<HTMLInputElement>,
@@ -157,7 +155,7 @@ const EntriesEdit = ({
               border="1px solid var(--chakra-colors-hashlists-grey)"
               textTransform={'none'}
             >
-              Extracted Metadata
+              Extracted Interfaces
             </Th>
             <Th
               border="1px solid var(--chakra-colors-hashlists-grey)"
@@ -193,6 +191,7 @@ const EntriesEdit = ({
                   onChange={e => handleInputChange(e, index)}
                   placeholder="Describe the reasoning behind your curation"
                   border="none"
+                  autoComplete="off"
                   isDisabled={isPublishing}
                 />
               </Td>
@@ -203,7 +202,6 @@ const EntriesEdit = ({
                 <EntryMetadata
                   addressOfEntry={entry.data.addressOfEntry}
                   networkId={networkId}
-                  networkProvider={networkProvider}
                 />
               </Td>
               <Td

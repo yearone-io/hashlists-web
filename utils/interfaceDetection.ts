@@ -44,40 +44,64 @@ export async function supportsInterface(
   }
 }
 
-/** 
- * 1) check if address has code stored at it; if not it's EOA
- * 2) if code is stored, check if it supports ERC165 (if yes it's likely a LUKSO smart contract)
- * 
- *
- * @param address to check.
- * @returns array off supported interfaces.
- */
-export async function readInterfaces(address: string, networkId: number, provider: any): Promise<any> {
+export interface IContractInterfaceDetails {
+  status: boolean;
+  data: DecodeDataOutput[];
+}
+
+export interface IEntryInterfaces {
+  readonly isLSP3Profile?: IContractInterfaceDetails;
+  readonly isLP4DigitalAsset?: IContractInterfaceDetails;
+  readonly isLSP9Vault?: IContractInterfaceDetails;
+  readonly isUknownContract?: IContractInterfaceDetails;
+}
+
+export async function readInterfaces(
+  address: string,
+  networkId: number
+): Promise<IEntryInterfaces> {
   let isLSP3Profile = false;
   let isLSP4DigitalAsset = false;
   let isLSP9Vault = false;
   let isUknownContract = false;
   let result: DecodeDataOutput[] = [];
-    const currentNetwork = supportedNetworks[networkId];
-    const erc725js = new ERC725(
-      [...lsp3ProfileMetadataSchema, ...lsp4DigitalAssetSchema, ...lsp9VaultSchema] as ERC725JSONSchema[],
-      address,
-      provider,
-      { ipfsGateway: currentNetwork.ipfsGateway }
-    );
-    result = await erc725js.getData(['SupportedStandards:LSP3Profile', 'SupportedStandards:LSP4DigitalAsset', 'SupportedStandards:LSP9Vault', 'LSP3Profile', 'LSP4TokenName', 'LSP4TokenSymbol', 'LSP4Metadata']);
-    isLSP3Profile = result[0].value == SupportedStandards.LSP3Profile.value;
-    isLSP4DigitalAsset = result[1].value == SupportedStandards.LSP4DigitalAsset.value;
-    isLSP9Vault = result[2].value == SupportedStandards.LSP9Vault.value;
-    isUknownContract = !isLSP3Profile && !isLSP4DigitalAsset && !isLSP9Vault;
+  const currentNetwork = supportedNetworks[networkId];
+  const erc725js = new ERC725(
+    [
+      ...lsp3ProfileMetadataSchema,
+      ...lsp4DigitalAssetSchema,
+      ...lsp9VaultSchema,
+    ] as ERC725JSONSchema[],
+    address,
+    currentNetwork.rpcUrl,
+    { ipfsGateway: currentNetwork.ipfsGateway }
+  );
+  result = await erc725js.getData([
+    'SupportedStandards:LSP3Profile',
+    'SupportedStandards:LSP4DigitalAsset',
+    'SupportedStandards:LSP9Vault',
+    'LSP3Profile',
+    'LSP4TokenName',
+    'LSP4TokenSymbol',
+    'LSP4Metadata',
+  ]);
+  isLSP3Profile = result[0].value == SupportedStandards.LSP3Profile.value;
+  isLSP4DigitalAsset =
+    result[1].value == SupportedStandards.LSP4DigitalAsset.value;
+  isLSP9Vault = result[2].value == SupportedStandards.LSP9Vault.value;
+  isUknownContract = !isLSP3Profile && !isLSP4DigitalAsset && !isLSP9Vault;
   return {
     isLSP3Profile: {
       status: isLSP3Profile,
-      data: result.filter((r) => r.name.includes('LSP3') && !r.name.includes('SupportedStandards')),
+      data: result.filter(
+        r => r.name.includes('LSP3') && !r.name.includes('SupportedStandards')
+      ),
     },
     isLP4DigitalAsset: {
       status: isLSP4DigitalAsset,
-      data: result.filter((r) => r.name.includes('LSP4') && !r.name.includes('SupportedStandards')),
+      data: result.filter(
+        r => r.name.includes('LSP4') && !r.name.includes('SupportedStandards')
+      ),
     },
     isLSP9Vault: {
       status: isLSP9Vault,
@@ -87,10 +111,25 @@ export async function readInterfaces(address: string, networkId: number, provide
       status: isUknownContract,
       data: [],
     },
-
   };
 }
 
+export const getContractLabels = (interfaces: any) => {
+  let contractLabels = [];
+  if (interfaces.isLSP3Profile && interfaces.isLSP3Profile.status) {
+    contractLabels.push('Universal Profile');
+  }
+  if (interfaces.isLP4DigitalAsset && interfaces.isLP4DigitalAsset.status) {
+    contractLabels.push('Digital Asset');
+  }
+  if (interfaces.isLSP9Vault && interfaces.isLSP9Vault.status) {
+    contractLabels.push('Universal Vault');
+  }
+  if (interfaces.isUknownContract && interfaces.isUknownContract.status) {
+    contractLabels.push('Unknown Contract');
+  }
+  return contractLabels;
+};
 
 // HOW TO USE:
 // import { INTERFACE_IDS } from '@lukso/lsp-smart-contracts/constants'
