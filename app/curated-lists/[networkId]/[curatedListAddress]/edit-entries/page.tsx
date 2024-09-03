@@ -3,9 +3,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import {
   Box,
   Flex,
-  Heading,
   useToast,
-  Image,
   Center,
   Text,
   Breadcrumb,
@@ -99,7 +97,7 @@ export default function Page({
         setIsLoadingEntries(false);
       }
     }
-  }, [toast, params.curatedListAddress, isLoadingCuratedList, urlNetworkId]);
+  }, [params.curatedListAddress, isLoadingCuratedList, urlNetworkId]);
 
   // Fetch list entry ids
   useEffect(() => {
@@ -109,7 +107,6 @@ export default function Page({
     urlNetworkId,
     params.curatedListAddress,
     isLoadingCuratedList,
-    toast,
   ]);
 
   // if no errors in table get delta of entries based on differences
