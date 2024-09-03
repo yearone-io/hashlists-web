@@ -249,7 +249,7 @@ export const getIssuedAssetsPerWallet = async (
 ) => {
   const currentNetwork = getNetwork(chainId);
   const hashlistsContractAddress = currentNetwork.hashlistsProtocolAddress;
-  if(hashlistsContractAddress === "0x") {
+  if (hashlistsContractAddress === '0x') {
     return []; //don't fetch undeployed contracts
   }
   const rpcURLbyChainId = getNetwork(chainId).rpcUrl;
