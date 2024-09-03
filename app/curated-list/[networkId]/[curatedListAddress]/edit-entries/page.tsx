@@ -1,6 +1,14 @@
 'use client';
 import React, { useState, useEffect, useCallback } from 'react';
-import { Box, Flex, Heading, useToast, Image, Center, Text } from "@chakra-ui/react";
+import {
+  Box,
+  Flex,
+  Heading,
+  useToast,
+  Image,
+  Center,
+  Text,
+} from '@chakra-ui/react';
 import Error from 'next/error';
 import { getAssetBasicInfo } from '@/services/HashlistsProtocolService';
 import {
@@ -195,7 +203,7 @@ export default function Page({
         params.curatedListAddress as string
       );
       await txNote.wait();
- 
+
       toast({
         title: 'List successfully published',
         description: `${result.payloadLength} entries updated`,
@@ -344,7 +352,7 @@ export default function Page({
     return (
       <Box p="8">
         <Center>
-          <Text color={"red"}>Error: {error}</Text>
+          <Text color={'red'}>Error: {error}</Text>
         </Center>
       </Box>
     );

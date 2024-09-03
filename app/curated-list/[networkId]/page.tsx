@@ -8,13 +8,13 @@ import {
   Button,
   Grid,
   Box,
-  Text
+  Text,
 } from '@chakra-ui/react';
 import CuratedListSmallCard from '../../../components/CuratedListSmallCard';
 import {
   fetchAllMintedCuratedLists,
   getAssetBasicInfo,
-} from "@/services/HashlistsProtocolService";
+} from '@/services/HashlistsProtocolService';
 import { IInitialCuratedList } from '@/types/lsp8Data';
 import { ILSP8Asset } from '@/types/lsp8Data';
 import WalletNetworkSelectorButton from '@/components/AppNetworSelectorDropdown';
@@ -160,7 +160,7 @@ export default function Page({
     return (
       <Box p="8">
         <Center>
-          <Text color={"red"}>Error: {error}</Text>
+          <Text color={'red'}>Error: {error}</Text>
         </Center>
       </Box>
     );
