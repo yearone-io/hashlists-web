@@ -14,6 +14,7 @@ import {
 import { FaCheckCircle, FaPlus, FaTrash } from 'react-icons/fa';
 import { isValidEVMAddress } from '@/utils/fieldValidations';
 import { ICuratedListEntry } from '@/types/lsp8Data';
+import EntryMetadata from './EntryMetadata';
 
 export type PublishStatus = 'new' | 'modified' | 'published' | 'deleted';
 
@@ -30,6 +31,7 @@ export interface ICuratedListEdit {
   readonly readyToPublish: boolean;
   readonly isLoading: boolean;
   readonly isPublishing: boolean;
+  readonly networkId: number;
 }
 
 const EntriesEdit = ({
@@ -39,6 +41,7 @@ const EntriesEdit = ({
   readyToPublish,
   isLoading,
   isPublishing,
+  networkId,
 }: ICuratedListEdit) => {
   const handleInputChange = (
     e: React.ChangeEvent<HTMLInputElement>,
@@ -152,7 +155,7 @@ const EntriesEdit = ({
               border="1px solid var(--chakra-colors-hashlists-grey)"
               textTransform={'none'}
             >
-              Extracted Metadata
+              Extracted Interfaces
             </Th>
             <Th
               border="1px solid var(--chakra-colors-hashlists-grey)"
@@ -188,6 +191,7 @@ const EntriesEdit = ({
                   onChange={e => handleInputChange(e, index)}
                   placeholder="Describe the reasoning behind your curation"
                   border="none"
+                  autoComplete="off"
                   isDisabled={isPublishing}
                 />
               </Td>
@@ -195,7 +199,10 @@ const EntriesEdit = ({
                 color="hashlists.grey"
                 border="1px solid var(--chakra-colors-hashlists-grey)"
               >
-                todo: this will be its own component
+                <EntryMetadata
+                  addressOfEntry={entry.data.addressOfEntry}
+                  networkId={networkId}
+                />
               </Td>
               <Td
                 border="1px solid var(--chakra-colors-hashlists-grey)"

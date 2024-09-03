@@ -412,6 +412,7 @@ export default function Page({
         readyToPublish={!tableHasErrors && !!entriesDelta.length}
         isLoading={isLoadingEntries}
         isPublishing={isPublishingEntries}
+        networkId={urlNetworkId}
       />
     </>
   );
