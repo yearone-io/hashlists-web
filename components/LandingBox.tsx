@@ -10,9 +10,10 @@ const LandingBox = () => {
 
   return (
     <Flex
-      height="calc(100vh - 200px)"
-      justifyContent="center"
-      alignItems="center"
+      minHeight={'inherit'}
+      alignItems={'center'}
+      justifyContent={'center'}
+      w={'100%'}
     >
       <VStack textAlign="center" spacing={0}>
         <Text
@@ -48,7 +49,7 @@ const LandingBox = () => {
         </Text>
         <Flex gap={6} mt="30px">
           <Link
-            href={`/curated-list/${chainId && !!supportedNetworks[Number(chainId)] ? chainId + '/' : ''}create`}
+            href={`/curated-lists/${chainId && !!supportedNetworks[Number(chainId)] ? chainId + '/' : ''}create`}
           >
             <Button
               color={'hashlists.grey'}
@@ -61,7 +62,7 @@ const LandingBox = () => {
               Create Curation
             </Button>
           </Link>
-          <Link href={`/curated-list`}>
+          <Link href={`/curated-lists`}>
             <Button
               backgroundColor={'#2C5765'}
               color={'white'}

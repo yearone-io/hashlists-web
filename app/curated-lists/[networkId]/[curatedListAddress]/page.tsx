@@ -1,7 +1,16 @@
 'use client';
 import React, { useCallback, useEffect, useState } from 'react';
 import Error from 'next/error';
-import { Box, Flex, Heading, useToast, Image } from '@chakra-ui/react';
+import {
+  Box,
+  Flex,
+  Heading,
+  useToast,
+  Image,
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+} from '@chakra-ui/react';
 import { supportedNetworks } from '@/constants/supportedNetworks';
 import { getEntries } from '@/services/CuratedListService';
 import { ICuratedListEntry, ILSP8Asset } from '@/types/lsp8Data';
@@ -20,7 +29,9 @@ export default function CuratedList({
   const [isLoadingCuratedList, setIsLoadingCuratedList] =
     useState<boolean>(true);
   const [isLoadingEntries, setIsLoadingEntries] = useState<boolean>(true);
-  const [asset, setAsset] = useState<ILSP8Asset | null>(null);
+  const [curatedListInfo, setCuratedListInfo] = useState<ILSP8Asset | null>(
+    null
+  );
   const [currentTableEntries, setCurrentTableEntries] = useState<
     ICuratedListEntry[]
   >([]);
@@ -78,7 +89,7 @@ export default function CuratedList({
             urlNetworkId,
             params.curatedListAddress as string
           );
-          setAsset(curatedListData);
+          setCuratedListInfo(curatedListData);
           setIsLoadingCuratedList(false);
         } catch (error: any) {
           console.error('Error fetching curated list', error);
@@ -100,8 +111,8 @@ export default function CuratedList({
   const renderCuratedList = () => {
     if (isLoadingCuratedList) {
       return <Box>Loading...</Box>;
-    } else if (asset) {
-      return <CuratedListCard asset={asset} chainId={urlNetworkId} />;
+    } else if (curatedListInfo) {
+      return <CuratedListCard asset={curatedListInfo} chainId={urlNetworkId} />;
     } else {
       return <Box>Curated list not found</Box>;
     }
@@ -112,36 +123,33 @@ export default function CuratedList({
   }
 
   return (
-    <Flex
-      display="flex"
-      w={'100%'}
-      py={6}
-      px={'50px'}
-      flexDirection={'column'}
-      flexWrap={'wrap'}
-      gap={16}
-    >
+    <>
+      <Breadcrumb
+        separator="/"
+        color={'hashlists.orange'}
+        fontFamily={'Tomorrow'}
+        fontWeight={600}
+      >
+        <BreadcrumbItem>
+          <BreadcrumbLink href="/">#</BreadcrumbLink>
+        </BreadcrumbItem>
+        <BreadcrumbItem>
+          <BreadcrumbLink href={`/curated-lists/${params.networkId}`}>
+            {`${supportedNetworks[params.networkId].name} Curations`}
+          </BreadcrumbLink>
+        </BreadcrumbItem>
+        <BreadcrumbItem isCurrentPage>
+          <BreadcrumbLink
+            href={`/curated-lists/${params.networkId}/${params.curatedListAddress}`}
+          >
+            {curatedListInfo?.name}
+          </BreadcrumbLink>
+        </BreadcrumbItem>
+      </Breadcrumb>
       <Flex gap={90} flexDir={['column', 'column', 'row']}>
-        <Flex flexDir={'column'} w={'100%'} maxWidth="230px" gap={3}>
-          <Flex flexDir={'row'} w={'100%'} gap={3} alignItems={'center'}>
-            <Heading
-              fontSize={'lg'}
-              fontWeight={600}
-              fontFamily={'Tomorrow'}
-              color={'#053241'}
-            >
-              Curated list
-            </Heading>
-            <Image
-              height={'30px'}
-              src={supportedNetworks[params.networkId].icon}
-              alt={supportedNetworks[params.networkId].name}
-            />
-          </Flex>
-        </Flex>
         {renderCuratedList()}
       </Flex>
       <Entries entries={currentTableEntries} isLoading={isLoadingEntries} />
-    </Flex>
+    </>
   );
 }

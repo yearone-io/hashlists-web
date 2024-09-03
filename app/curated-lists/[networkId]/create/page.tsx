@@ -8,9 +8,7 @@ import {
   BreadcrumbItem,
   BreadcrumbLink,
   Flex,
-  Heading,
   useToast,
-  VStack,
 } from '@chakra-ui/react';
 import CreateLSP8Collection from '@/components/CreateLSP8Collection';
 import {
@@ -26,6 +24,7 @@ import { creationSteps, getNetwork } from '@/utils/utils';
 import { useProfile } from '@/contexts/ProfileContext';
 import { registerAssets } from '@/services/AssetRegistrationService';
 import WalletNetworkSelectorButton from '@/components/AppNetworSelectorDropdown';
+import { supportedNetworks } from '@/constants/supportedNetworks';
 
 export default function Page({ params }: { params: { networkId: string } }) {
   // initiate toast
@@ -142,7 +141,7 @@ export default function Page({ params }: { params: { networkId: string } }) {
         setIssuedAssets([...issuedAssets, curatedListAddress]);
       }
       router.push(
-        `/curated-list/${chainId}/${curatedListAddress}/edit-entries`
+        `/curated-lists/${chainId}/${curatedListAddress}/edit-entries`
       );
     } catch (error: any) {
       console.error('Error registering assets', error);
@@ -186,45 +185,41 @@ export default function Page({ params }: { params: { networkId: string } }) {
   }, [address]);
   // create button appears when user is connected to valid network
   return walletNetworkId && isUserConnected ? (
-    <VStack>
-      <Breadcrumb separator="-">
+    <>
+      <Breadcrumb
+        separator="/"
+        color={'hashlists.orange'}
+        fontFamily={'Tomorrow'}
+        fontWeight={600}
+      >
         <BreadcrumbItem>
-          <BreadcrumbLink href="/">Home</BreadcrumbLink>
+          <BreadcrumbLink href="/">#</BreadcrumbLink>
         </BreadcrumbItem>
         <BreadcrumbItem>
-          <BreadcrumbLink href="/about">
-            {getNetwork(walletNetworkId).name}
+          <BreadcrumbLink href={`/curated-lists/${params.networkId}`}>
+            {`${supportedNetworks[params.networkId].name} Curations`}
           </BreadcrumbLink>
         </BreadcrumbItem>
-
         <BreadcrumbItem isCurrentPage>
-          <BreadcrumbLink href="/contact">create</BreadcrumbLink>
+          <BreadcrumbLink href="" mr={2}>
+            Create
+          </BreadcrumbLink>
+          <WalletNetworkSelectorButton
+            currentNetwork={parseInt(params.networkId)}
+            urlTemplate={(networkId: number): string =>
+              `/curated-lists/${networkId}/create`
+            }
+          />
         </BreadcrumbItem>
       </Breadcrumb>
       <Flex
         display="flex"
         w={'100%'}
-        py={6}
-        px={'50px'}
         flexDirection={'row'}
         flexWrap={'wrap'}
         gap={16}
       >
         <Flex flexDir={'column'} w={'100%'} maxWidth="230px" gap={3}>
-          <Heading
-            fontSize={'lg'}
-            fontWeight={600}
-            fontFamily={'Tomorrow'}
-            color={'#053241'}
-          >
-            Curate a hashlist on
-          </Heading>
-          <WalletNetworkSelectorButton
-            currentNetwork={parseInt(params.networkId)}
-            urlTemplate={(networkId: number): string =>
-              `/curated-list/${networkId}/create`
-            }
-          />
           <FormStepper steps={creationSteps} activeStep={0} />
         </Flex>
         <Box flex="1" w={'100%'} maxWidth="800px">
@@ -235,16 +230,44 @@ export default function Page({ params }: { params: { networkId: string } }) {
           />
         </Box>
       </Flex>
-    </VStack>
+    </>
   ) : (
-    <Flex
-      height="100%"
-      w="100%"
-      alignContent="center"
-      justifyContent="center"
-      pt={4}
-    >
-      <SignInBox boxText={'Sign in to create a new hashlist'} />
-    </Flex>
+    <>
+      <Breadcrumb
+        separator="/"
+        color={'hashlists.orange'}
+        fontFamily={'Tomorrow'}
+        fontWeight={600}
+      >
+        <BreadcrumbItem>
+          <BreadcrumbLink href="/">#</BreadcrumbLink>
+        </BreadcrumbItem>
+        <BreadcrumbItem>
+          <BreadcrumbLink href={`/curated-lists/${params.networkId}`}>
+            {`${supportedNetworks[params.networkId].name} Curations`}
+          </BreadcrumbLink>
+        </BreadcrumbItem>
+        <BreadcrumbItem isCurrentPage>
+          <BreadcrumbLink href="" mr={2}>
+            Create
+          </BreadcrumbLink>
+          <WalletNetworkSelectorButton
+            currentNetwork={parseInt(params.networkId)}
+            urlTemplate={(networkId: number): string =>
+              `/curated-lists/${networkId}/create`
+            }
+          />
+        </BreadcrumbItem>
+      </Breadcrumb>
+      <Flex
+        height="100%"
+        w="100%"
+        alignContent="center"
+        justifyContent="center"
+        pt={4}
+      >
+        <SignInBox boxText={'Sign in to create a new hashlist'} />
+      </Flex>
+    </>
   );
 }

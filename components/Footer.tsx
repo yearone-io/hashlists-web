@@ -1,19 +1,17 @@
 'use client';
 import React from 'react';
 import { Box, Flex, Text, Link, useBreakpointValue } from '@chakra-ui/react';
-import { FaExternalLinkAlt } from 'react-icons/fa';
 import { FaSquareGithub } from 'react-icons/fa6';
 
 const Footer: React.FC = () => {
   const displayMobileDesktop = useBreakpointValue({ base: 'none', md: 'flex' });
   return (
-    <Box as="footer" borderTop="2px solid #053241">
+    <Box as="footer" borderTop="2px solid #053241" height={'90px'}>
       <Flex
         alignItems="center"
         justifyContent="space-between"
         py={8}
-        px={{ base: 0, md: 7 }}
-        mx={8}
+        px={{ base: 0, md: '50px' }}
       >
         <Flex alignItems="center">
           <Flex display={displayMobileDesktop} gap={'20px'}>
