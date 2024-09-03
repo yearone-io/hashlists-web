@@ -1,18 +1,45 @@
-import { Badge, Box, Flex, Image, Stack, Text } from '@chakra-ui/react';
-import React from 'react';
-import { ILSP8Asset } from '../types/lsp8Data';
+import {
+  Avatar,
+  Box,
+  Flex,
+  HStack,
+  Image,
+  Stack,
+  Text,
+  Link,
+} from '@chakra-ui/react';
+import React, { useEffect, useState } from 'react';
+import { ILSP8Asset } from '@/types/lsp8Data';
 import { formatAddress, getNetwork, truncateText } from '@/utils/utils';
 import { useRouter } from 'next/navigation';
+import { getProfileBasicInfo } from '@/utils/universalProfile';
 
 interface CuratedListSmallCardProps {
   item: ILSP8Asset;
 }
 
-export const CuratedListSmallCard: React.FC<CuratedListSmallCardProps> = ({
+export default function CuratedListSmallCard({
   item,
-}) => {
+}: CuratedListSmallCardProps) {
   const router = useRouter();
   const currentNetwork = getNetwork(item.networkId as number);
+
+  const [creatorName, setCreatorName] = useState<string>(
+    formatAddress(item.creators[0])
+  );
+  const [creatorAvatar, setCreatorAvatar] = useState<string | null>();
+  const hasUPSupport = currentNetwork.hasUPSupport;
+
+  useEffect(() => {
+    if (hasUPSupport) {
+      getProfileBasicInfo(item.networkId!, item.creators[0]).then(
+        profileData => {
+          setCreatorName(profileData.upName || formatAddress(item.creators[0]));
+          setCreatorAvatar(profileData.avatar || null);
+        }
+      );
+    }
+  });
 
   const extractImageUrl = (item: ILSP8Asset) => {
     const gatewayUrl = currentNetwork.ipfsGateway;
@@ -43,70 +70,72 @@ export const CuratedListSmallCard: React.FC<CuratedListSmallCardProps> = ({
     );
   };
 
-  const handleBoxClick = (networkId: number, address: string) => {
-    router.push(`/curated-lists/${networkId}/${address}`);
-  };
-
   return (
-    <Box
-      key={item.address}
-      maxW="sm"
-      borderWidth="1px"
-      borderRadius="lg"
-      overflow="hidden"
-      _hover={{ shadow: 'md', cursor: 'pointer' }}
-      onClick={() => handleBoxClick(item.networkId as number, item.address)}
+    <Link
+      href={`/curated-lists/${item.networkId}/${item.address}`}
+      _hover={{ textDecoration: "none" }}
     >
-      <Box p="6">
-        <Stack spacing={3}>
-          <Text
-            fontSize="xl"
-            fontWeight="bold"
-            lineHeight="30px"
-            color="hashlists.grey"
-          >
-            {item.name}
-          </Text>
-          <Flex>
-            <Text fontWeight="bold" mr="10px" color="hashlists.grey">
-              By:
+      <Box
+        key={item.address}
+        maxW="sm"
+        borderWidth="1px"
+        borderRadius="lg"
+        overflow="hidden"
+        _hover={{ shadow: 'md', cursor: 'pointer' }}
+      >
+        <Box p="6">
+          <Stack spacing={3}>
+            <Text
+              fontSize="xl"
+              fontWeight="bold"
+              lineHeight="30px"
+              color="hashlists.grey"
+            >
+              {item.name}
             </Text>
-            {item.creators.length > 0 &&
-              item.creators.map(creator => (
-                <Text key={creator}>{formatAddress(creator)}</Text>
-              ))}
-          </Flex>
-          <Flex>
-            {item.metadata?.links && item.metadata?.links.length > 0 && (
-              <Box mr="10px">🔗:</Box>
-            )}
+            <Flex>
+              <HStack>
+                <Text fontWeight="bold" color="hashlists.grey">
+                  By:
+                </Text>
+                {creatorAvatar && (
+                  <Avatar src={creatorAvatar} height={'20px'} width={'20px'} />
+                )}
+                <Link href={`/curators/${item.creators[0]}/curated-lists`}>
+                  <Text>{creatorName}</Text>
+                </Link>
+              </HStack>
+            </Flex>
+            <Flex>
+              {item.metadata?.links && item.metadata?.links.length > 0 && (
+                <Box mr="10px">🔗:</Box>
+              )}
 
-            {item.metadata?.links &&
-              item.metadata?.links.length > 0 &&
-              item.metadata?.links.map((link, index) => (
-                <React.Fragment key={link.url}>
-                  <Box fontWeight="bold" fontSize="md" color="hashlists.grey">
-                    <a href={link.url} target="_blank" rel="noreferrer">
-                      {link.title}
-                    </a>
-                  </Box>
-                  {index < item.metadata!.links.length - 1 && (
-                    <Text as="span" mx={2} color="hashlists.grey">
-                      |
-                    </Text>
-                  )}
-                </React.Fragment>
-              ))}
-          </Flex>
-          {extractImageUrl(item)}
-          <Box color="hashlists.grey">
-            {item.metadata?.description &&
-              truncateText(item.metadata?.description, 70)}
-          </Box>
-        </Stack>
+              {item.metadata?.links &&
+                item.metadata?.links.length > 0 &&
+                item.metadata?.links.map((link, index) => (
+                  <React.Fragment key={link.url}>
+                    <Box fontWeight="bold" fontSize="md" color="hashlists.grey">
+                      <Link href={link.url} target="_blank" rel="noreferrer">
+                        {link.title}
+                      </Link>
+                    </Box>
+                    {index < item.metadata!.links.length - 1 && (
+                      <Text as="span" mx={2} color="hashlists.grey">
+                        |
+                      </Text>
+                    )}
+                  </React.Fragment>
+                ))}
+            </Flex>
+            {extractImageUrl(item)}
+            <Box color="hashlists.grey">
+              {item.metadata?.description &&
+                truncateText(item.metadata?.description, 70)}
+            </Box>
+          </Stack>
+        </Box>
       </Box>
-    </Box>
+    </Link>
   );
-};
-
-export default CuratedListSmallCard;
+}

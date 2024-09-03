@@ -185,7 +185,9 @@ export const fetchAllMintedCuratedLists = async (chainId: number) => {
   const currentNetwork = getNetwork(chainId);
   const hashlistsContractAddress = currentNetwork.hashlistsProtocolAddress;
   const rpcURLbyChainId = getNetwork(chainId).rpcUrl;
-  const provider = new ethers.JsonRpcProvider(rpcURLbyChainId);
+  const provider = new ethers.JsonRpcProvider(rpcURLbyChainId, chainId, {
+    staticNetwork: ethers.Network.from(chainId),
+  });
   const hashlistsContract = new ethers.Contract(
     hashlistsContractAddress,
     HashlistsProtocolABI,
@@ -247,8 +249,13 @@ export const getIssuedAssetsPerWallet = async (
 ) => {
   const currentNetwork = getNetwork(chainId);
   const hashlistsContractAddress = currentNetwork.hashlistsProtocolAddress;
+  if(hashlistsContractAddress === "0x") {
+    return []; //don't fetch undeployed contracts
+  }
   const rpcURLbyChainId = getNetwork(chainId).rpcUrl;
-  const provider = new ethers.JsonRpcProvider(rpcURLbyChainId);
+  const provider = new ethers.JsonRpcProvider(rpcURLbyChainId, chainId, {
+    staticNetwork: ethers.Network.from(chainId),
+  });
   const hashlistsContract = new ethers.Contract(
     hashlistsContractAddress,
     HashlistsProtocolABI,

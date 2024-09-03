@@ -11,7 +11,9 @@ export const getEntries = async (
 ): Promise<ICuratedListEntry[]> => {
   const network = getNetwork(chainId);
   const rpcUrl = network.rpcUrl;
-  const provider = new ethers.JsonRpcProvider(rpcUrl);
+  const provider = new ethers.JsonRpcProvider(rpcUrl, chainId, {
+    staticNetwork: ethers.Network.from(chainId),
+  });
 
   const curatedListContract = new ethers.Contract(
     curatedListAddress,

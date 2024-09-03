@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
+  Avatar,
   Badge,
   Box,
   Flex,
@@ -11,19 +12,37 @@ import {
 } from '@chakra-ui/react';
 import { ILSP8Asset, ILSP8Metadata } from '@/types/lsp8Data';
 import { formatAddress, getNetwork } from '@/utils/utils';
+import { getProfileBasicInfo } from '@/utils/universalProfile';
 
 interface AssetCardProps {
   asset: ILSP8Asset;
   chainId: number;
 }
 
-const CuratedListCard: React.FC<AssetCardProps> = ({ asset, chainId }) => {
+export default function CuratedListCard({ asset, chainId }: AssetCardProps) {
+  const urlNetwork = getNetwork(chainId);
+
+  const [creatorName, setCreatorName] = useState<string>(
+    formatAddress(asset.creators[0])
+  );
+  const [creatorAvatar, setCreatorAvatar] = useState<string | null>();
+
+  useEffect(() => {
+    if (urlNetwork.hasUPSupport) {
+      getProfileBasicInfo(chainId, asset.creators[0]).then(profileData => {
+        setCreatorName(profileData.upName || formatAddress(asset.creators[0]));
+        setCreatorAvatar(profileData.avatar || null);
+      });
+    }
+  });
+
   if (!asset.metadata) {
     return null;
   }
-  const urlNetwork = getNetwork(chainId);
+
   const { name, description, images, links, attributes } =
     asset.metadata as ILSP8Metadata;
+
   return (
     <Box
       border="1px"
@@ -35,7 +54,7 @@ const CuratedListCard: React.FC<AssetCardProps> = ({ asset, chainId }) => {
     >
       {/*TODO figure out why images come back with nested array */}
       <Flex direction={['column', 'column', 'row']} alignItems="center">
-        {images.length > 0 && images[0].length && (
+        {images.length > 0 && images[0].length > 0 && (
           <Image
             src={images[0][0].url.replace(
               'ipfs://',
@@ -58,9 +77,17 @@ const CuratedListCard: React.FC<AssetCardProps> = ({ asset, chainId }) => {
           >
             {name}, ${asset.symbol}
           </Text>
-          <Text fontSize={['xs', 'sm']} color={'hashlists.grey'}>
-            <strong>By:</strong> {formatAddress(asset.creators[0])}
-          </Text>
+          <HStack fontSize={['xs', 'sm']} color={'hashlists.grey'}>
+            <Text>
+              <strong>By:</strong>{' '}
+            </Text>
+            {creatorAvatar && (
+              <Avatar src={creatorAvatar} height={'20px'} width={'20px'} />
+            )}
+            <Link href={`/curators/${asset.creators[0]}/curated-lists`}>
+              {creatorName}
+            </Link>
+          </HStack>
           <HStack spacing={2} wrap="wrap">
             {links.length > 0 && <Box mr="10px">🔗:</Box>}
             {links.map((link, index) => (
@@ -88,6 +115,4 @@ const CuratedListCard: React.FC<AssetCardProps> = ({ asset, chainId }) => {
       </Flex>
     </Box>
   );
-};
-
-export default CuratedListCard;
+}
