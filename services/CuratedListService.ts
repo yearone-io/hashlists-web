@@ -29,13 +29,13 @@ export const getEntries = async (
       curatedListContract.interface.encodeFunctionData('tokenAt', [i])
     );
   }
-  const result = await curatedListContract.batchCalls.staticCall(getIdsPayload);
+  const tokenIds = await curatedListContract.batchCalls.staticCall(getIdsPayload);
 
   // get metadata
   const metadataKey = ethers.keccak256(ethers.toUtf8Bytes('LSP4Metadata'));
-  const keys = new Array(result.length).fill(metadataKey);
+  const keys = new Array(tokenIds.length).fill(metadataKey);
   const curatorNotes = await await curatedListContract.getDataBatchForTokenIds(
-    result.map((r: string) => r),
+    tokenIds.map((tokenId: string) => tokenId),
     keys
   );
 
@@ -49,7 +49,7 @@ export const getEntries = async (
 
   for (let i = 0; i < getIdsPayload.length; i++) {
     const note = notes[i] ? notes[i].LSP4Metadata.attributes[0].value : '';
-    entries.push({ addressOfEntry: result[i], curatorNote: note });
+    entries.push({ addressOfEntry: tokenIds[i], curatorNote: note });
   }
 
   return entries;

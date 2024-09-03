@@ -17,6 +17,7 @@ const NavBar = () => {
         p="20px 50px"
         borderBottom={`2px solid`}
         borderColor={'hashlists.grey'}
+        height={'85px'}
       >
         <Box>
           <Link

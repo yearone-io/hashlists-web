@@ -9,6 +9,9 @@ import {
   Grid,
   Box,
   Text,
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
 } from '@chakra-ui/react';
 import CuratedListSmallCard from '../../../components/CuratedListSmallCard';
 import {
@@ -18,6 +21,7 @@ import {
 import { IInitialCuratedList } from '@/types/lsp8Data';
 import { ILSP8Asset } from '@/types/lsp8Data';
 import WalletNetworkSelectorButton from '@/components/AppNetworSelectorDropdown';
+import { supportedNetworks } from '@/constants/supportedNetworks';
 
 export default function Page({
   params,
@@ -148,11 +152,11 @@ export default function Page({
 
   if (loading) {
     return (
-      <Box p="8">
+      <>
         <Center>
           <Spinner size="xl" />
         </Center>
-      </Box>
+      </>
     );
   }
 
@@ -167,30 +171,35 @@ export default function Page({
   }
 
   return (
-    <Flex
-      display="flex"
-      w={'100%'}
-      py={6}
-      px={'50px'}
-      flexDirection={'column'}
-      gap={3}
-    >
-      <Flex flexDir={'row'} w={'100%'} gap={3} alignItems={'center'}>
-        <Heading
-          fontSize={'lg'}
-          fontWeight={600}
-          fontFamily={'Tomorrow'}
-          color={'#053241'}
-        >
-          Viewing curations on
-        </Heading>
-        <WalletNetworkSelectorButton
-          currentNetwork={parseInt(params.networkId)}
-          urlTemplate={(networkId: number): string =>
-            `/curated-list/${networkId}`
-          }
-        />
-      </Flex>
+    <>
+      <Breadcrumb
+        separator="/"
+        color={'hashlists.orange'}
+        fontFamily={'Tomorrow'}
+        fontWeight={600}
+      >
+        <BreadcrumbItem>
+          <BreadcrumbLink href="/">#</BreadcrumbLink>
+        </BreadcrumbItem>
+        <BreadcrumbItem isCurrentPage>
+          <Flex
+            as={Flex}
+            flexDir={'row'}
+            w={'100%'}
+            gap={2}
+            alignItems={'center'}
+          >
+            <WalletNetworkSelectorButton
+              currentNetwork={parseInt(params.networkId)}
+              urlTemplate={(networkId: number): string =>
+                `/curated-lists/${networkId}`
+              }
+            />
+            <Box>Curations</Box>
+          </Flex>
+        </BreadcrumbItem>
+      </Breadcrumb>
+
       {displayGrid()}
       {currentLoadIndex < curatedListAddresses.length && (
         <Center>
@@ -199,6 +208,6 @@ export default function Page({
           </Button>
         </Center>
       )}
-    </Flex>
+    </>
   );
 }
