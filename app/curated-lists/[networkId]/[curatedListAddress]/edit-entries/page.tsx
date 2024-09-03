@@ -12,7 +12,11 @@ import {
 } from '@chakra-ui/react';
 import Error from 'next/error';
 import { getAssetBasicInfo } from '@/services/HashlistsProtocolService';
-import { getEntries, updateEntries } from '@/services/CuratedListService';
+import {
+  getEntries,
+  setEntriesData,
+  updateEntries,
+} from '@/services/CuratedListService';
 import FormStepper from '@/components/FormStepper';
 import CuratedListCard from '@/components/CuratedListCard';
 import { ICuratedListEntry, ILSP8Asset } from '@/types/lsp8Data';
@@ -200,6 +204,14 @@ export default function Page({
       );
       const tx = result.transaction;
       await tx.wait();
+
+      const txNote = await setEntriesData(
+        provider,
+        entriesDelta,
+        params.curatedListAddress as string
+      );
+      await txNote.wait();
+ 
       toast({
         title: 'List successfully published',
         description: `${result.payloadLength} entries updated`,
