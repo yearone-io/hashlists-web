@@ -76,6 +76,7 @@ export default function CuratedListSmallCard({
       href={`/curated-lists/${item.networkId}/${item.address}`}
       _hover={{ textDecoration: 'none' }}
       as={NextLink}
+      legacyBehavior={true}
     >
       <Box
         key={item.address}
@@ -105,9 +106,8 @@ export default function CuratedListSmallCard({
                 )}
                 <Link
                   href={`/curators/${item.creators[0]}/curated-lists`}
-                  as={NextLink}
                 >
-                  <Text>{creatorName}</Text>
+                  {creatorName}
                 </Link>
               </HStack>
             </Flex>
@@ -125,7 +125,6 @@ export default function CuratedListSmallCard({
                         href={link.url}
                         target="_blank"
                         rel="noreferrer"
-                        as={NextLink}
                       >
                         {link.title}
                       </Link>
