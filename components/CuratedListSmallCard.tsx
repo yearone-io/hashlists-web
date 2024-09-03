@@ -104,9 +104,7 @@ export default function CuratedListSmallCard({
                 {creatorAvatar && (
                   <Avatar src={creatorAvatar} height={'20px'} width={'20px'} />
                 )}
-                <Link
-                  href={`/curators/${item.creators[0]}/curated-lists`}
-                >
+                <Link href={`/curators/${item.creators[0]}/curated-lists`}>
                   {creatorName}
                 </Link>
               </HStack>
@@ -121,11 +119,7 @@ export default function CuratedListSmallCard({
                 item.metadata?.links.map((link, index) => (
                   <React.Fragment key={link.url}>
                     <Box fontWeight="bold" fontSize="md" color="hashlists.grey">
-                      <Link
-                        href={link.url}
-                        target="_blank"
-                        rel="noreferrer"
-                      >
+                      <Link href={link.url} target="_blank" rel="noreferrer">
                         {link.title}
                       </Link>
                     </Box>
