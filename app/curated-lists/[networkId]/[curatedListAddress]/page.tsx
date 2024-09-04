@@ -10,6 +10,8 @@ import {
   Breadcrumb,
   BreadcrumbItem,
   BreadcrumbLink,
+  Link,
+  Button,
 } from '@chakra-ui/react';
 import { supportedNetworks } from '@/constants/supportedNetworks';
 import { getEntries } from '@/services/CuratedListService';
@@ -19,15 +21,23 @@ import { getAssetBasicInfo } from '@/services/HashlistsProtocolService';
 import CuratedListCard from '@/components/CuratedListCard';
 import { validNetworkIds } from '@/utils/utils';
 import Entries from '@/components/CurationEntries/Entries';
+import { useWeb3ModalAccount } from '@web3modal/ethers/react';
 
 export default function CuratedList({
   params,
 }: {
   params: { networkId: string; curatedListAddress: string };
 }) {
+  const {
+    address: walletAddress,
+    chainId: walletNetworkId,
+    isConnected,
+  } = useWeb3ModalAccount();
+
   const toast = useToast();
   const [isLoadingCuratedList, setIsLoadingCuratedList] =
     useState<boolean>(true);
+  const [isOwnerConnected, setIsOwnerConnected] = useState<boolean>(true);
   const [isLoadingEntries, setIsLoadingEntries] = useState<boolean>(true);
   const [curatedListInfo, setCuratedListInfo] = useState<ILSP8Asset | null>(
     null
@@ -108,6 +118,14 @@ export default function CuratedList({
     fetchCuratedList();
   }, [urlNetworkId, params.curatedListAddress, toast]);
 
+  useEffect(() => {
+    if (isConnected && walletNetworkId === urlNetworkId) {
+      setIsOwnerConnected(true);
+    } else {
+      setIsOwnerConnected(false);
+    }
+  }, [isConnected, walletAddress, urlNetworkId, walletNetworkId]);
+
   const renderCuratedList = () => {
     if (isLoadingCuratedList) {
       return <Box>Loading...</Box>;
@@ -149,6 +167,13 @@ export default function CuratedList({
       <Flex gap={90} flexDir={['column', 'column', 'row']}>
         {renderCuratedList()}
       </Flex>
+      {isOwnerConnected && (
+        <Link
+          href={`/curated-lists/${params.networkId}/${params.curatedListAddress}/edit-entries`}
+        >
+          <Button>Edit Entries</Button>
+        </Link>
+      )}
       <Entries
         networkId={parseInt(params.networkId)}
         entries={currentTableEntries}
