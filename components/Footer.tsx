@@ -12,7 +12,7 @@ export default function Footer() {
         px={{ base: 0, md: '50px' }}
       >
         <Flex alignItems="center">
-          <Flex display={["none", "none", "flex"]} gap={'20px'}>
+          <Flex display={['none', 'none', 'flex']} gap={'20px'}>
             <Link
               href="https://github.com/yearone-io/hashlists-protocol"
               isExternal
@@ -50,4 +50,4 @@ export default function Footer() {
       </Flex>
     </Box>
   );
-};
+}
