@@ -76,7 +76,6 @@ const WalletConnectButton = () => {
   return isConnected ? (
     <Menu>
       <MenuButton
-        display={{ base: 'none', sm: 'inline-flex' }}
         as={Button}
         style={{
           fontFamily: 'Montserrat',
