@@ -4,17 +4,16 @@ import { Box, Flex, Text, Link, useBreakpointValue } from '@chakra-ui/react';
 import { FaSquareGithub } from 'react-icons/fa6';
 
 const Footer: React.FC = () => {
-  const displayMobileDesktop = useBreakpointValue({ base: 'none', md: 'flex' });
   return (
     <Box as="footer" borderTop="2px solid #053241" height={'90px'}>
       <Flex
         alignItems="center"
         justifyContent="space-between"
         py={8}
-        px={{ base: 0, md: '50px' }}
+        px={{ base: '20px', md: '50px' }}
       >
         <Flex alignItems="center">
-          <Flex display={displayMobileDesktop} gap={'20px'}>
+          <Flex gap={2}>
             <Link
               href="https://github.com/yearone-io/hashlists-protocol"
               isExternal
@@ -24,7 +23,7 @@ const Footer: React.FC = () => {
             </Link>
             <Link href={'/contracts'}>
               <Text fontSize="md" fontWeight={400} letterSpacing={1.5}>
-                Deployed Contracts
+                Contracts
               </Text>
             </Link>
           </Flex>

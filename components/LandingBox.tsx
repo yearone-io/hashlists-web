@@ -27,12 +27,25 @@ const LandingBox = () => {
                 width={'120px'}
               />
             </Text>
-            <Text as="span">hashlists v1</Text>
+            <Text
+              as="span"
+              fontSize={{
+                base: '2xl',
+                sm: '3xl',
+                md: '4xl',
+              }}
+            >
+              hashlists v1
+            </Text>
           </Flex>
         </Text>
         <Text
           lineHeight="34px"
-          fontSize="xl"
+          fontSize={{
+            base: 'lg',
+            sm: 'xl',
+            md: '2xl',
+          }}
           color="hashlists.grey"
           fontFamily="Montserrat"
           fontWeight={500}
@@ -42,8 +55,8 @@ const LandingBox = () => {
           <br />
           through curation
         </Text>
-        <Flex gap={6} mt="30px">
-          <Link href={`/curated-lists/create`}>
+        <Flex gap={4} mt="30px">
+          <Link href={'/curated-lists/create'}>
             <Button
               color={'hashlists.grey'}
               borderRadius="10px"
@@ -52,7 +65,7 @@ const LandingBox = () => {
               fontWeight={500}
               backgroundColor={'hashlists.yellow'}
             >
-              Create Curation
+              Curate
             </Button>
           </Link>
           <Link href={`/curated-lists`}>

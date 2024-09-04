@@ -51,7 +51,7 @@ export default function RootLayout({
               flexDirection={'column'}
               w={'100%'}
               my={'30px'}
-              px={'50px'}
+              px={{ base: '20px', md: '50px' }}
               gap={8}
               minH="calc(100vh - 230px)"
               alignItems={'flex-start'}
