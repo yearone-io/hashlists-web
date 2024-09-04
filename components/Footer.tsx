@@ -1,10 +1,8 @@
-'use client';
 import React from 'react';
-import { Box, Flex, Text, Link, useBreakpointValue } from '@chakra-ui/react';
+import { Box, Flex, Text, Link } from '@chakra-ui/react';
 import { FaSquareGithub } from 'react-icons/fa6';
 
-const Footer: React.FC = () => {
-  const displayMobileDesktop = useBreakpointValue({ base: 'none', md: 'flex' });
+export default function Footer() {
   return (
     <Box as="footer" borderTop="2px solid #053241" height={'90px'}>
       <Flex
@@ -14,7 +12,7 @@ const Footer: React.FC = () => {
         px={{ base: 0, md: '50px' }}
       >
         <Flex alignItems="center">
-          <Flex display={displayMobileDesktop} gap={'20px'}>
+          <Flex display={["none", "none", "flex"]} gap={'20px'}>
             <Link
               href="https://github.com/yearone-io/hashlists-protocol"
               isExternal
@@ -25,6 +23,11 @@ const Footer: React.FC = () => {
             <Link href={'/contracts'}>
               <Text fontSize="md" fontWeight={400} letterSpacing={1.5}>
                 Deployed Contracts
+              </Text>
+            </Link>
+            <Link href={'docs.hashlists.xyz'}>
+              <Text fontSize="md" fontWeight={400} letterSpacing={1.5}>
+                Docs
               </Text>
             </Link>
           </Flex>
@@ -48,5 +51,3 @@ const Footer: React.FC = () => {
     </Box>
   );
 };
-
-export default Footer;
