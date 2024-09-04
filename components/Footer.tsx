@@ -25,7 +25,7 @@ export default function Footer() {
                 Deployed Contracts
               </Text>
             </Link>
-            <Link href={'docs.hashlists.xyz'}>
+            <Link href={'https://docs.hashlists.xyz'}>
               <Text fontSize="md" fontWeight={400} letterSpacing={1.5}>
                 Docs
               </Text>
