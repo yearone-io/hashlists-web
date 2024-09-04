@@ -121,7 +121,6 @@ export default function Page({
     urlNetworkId,
     params.curatedListAddress,
     isLoadingCuratedList,
-    toast,
   ]);
 
   // if no errors in table get delta of entries based on differences

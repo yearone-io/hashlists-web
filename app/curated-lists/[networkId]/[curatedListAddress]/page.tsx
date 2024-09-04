@@ -119,12 +119,18 @@ export default function CuratedList({
   }, [urlNetworkId, params.curatedListAddress, toast]);
 
   useEffect(() => {
-    if (isConnected && walletNetworkId === urlNetworkId) {
+    if (
+      isConnected &&
+      walletAddress &&
+      curatedListInfo?.creators
+        .map(creator => creator.toLowerCase())
+        .includes(walletAddress.toLowerCase())
+    ) {
       setIsOwnerConnected(true);
     } else {
       setIsOwnerConnected(false);
     }
-  }, [isConnected, walletAddress, urlNetworkId, walletNetworkId]);
+  }, [isConnected, walletAddress, urlNetworkId, walletNetworkId, curatedListInfo?.creators]);
 
   const renderCuratedList = () => {
     if (isLoadingCuratedList) {

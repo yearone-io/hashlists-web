@@ -197,7 +197,7 @@ export default function Page({ params }: { params: { networkId: string } }) {
         </BreadcrumbItem>
         <BreadcrumbItem>
           <BreadcrumbLink href={`/curated-lists/${params.networkId}`}>
-            {`${supportedNetworks[params.networkId].name} Curations`}
+            {'Curations'}
           </BreadcrumbLink>
         </BreadcrumbItem>
         <BreadcrumbItem isCurrentPage>
@@ -244,7 +244,7 @@ export default function Page({ params }: { params: { networkId: string } }) {
         </BreadcrumbItem>
         <BreadcrumbItem>
           <BreadcrumbLink href={`/curated-lists/${params.networkId}`}>
-            {`${supportedNetworks[params.networkId].name} Curations`}
+            {'Curations'}
           </BreadcrumbLink>
         </BreadcrumbItem>
         <BreadcrumbItem isCurrentPage>
