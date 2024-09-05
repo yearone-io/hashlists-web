@@ -130,7 +130,13 @@ export default function CuratedList({
     } else {
       setIsOwnerConnected(false);
     }
-  }, [isConnected, walletAddress, urlNetworkId, walletNetworkId, curatedListInfo?.creators]);
+  }, [
+    isConnected,
+    walletAddress,
+    urlNetworkId,
+    walletNetworkId,
+    curatedListInfo?.creators,
+  ]);
 
   const renderCuratedList = () => {
     if (isLoadingCuratedList) {

@@ -22,7 +22,11 @@ const NavBar = () => {
         <Box>
           <Link href="/">
             <Flex flexDirection={'row'} align="center" justify="center" gap={2}>
-              <Image src="/logo.svg" alt="Hashlists logo" height={{ base: '30px', md: '45px' }}/>
+              <Image
+                src="/logo.svg"
+                alt="Hashlists logo"
+                height={{ base: '30px', md: '45px' }}
+              />
               <Text
                 fontSize={{ base: 'large', md: 'larger' }}
                 fontFamily={'Tomorrow'}

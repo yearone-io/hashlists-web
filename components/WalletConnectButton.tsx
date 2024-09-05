@@ -12,7 +12,6 @@ import {
   MenuGroup,
   Box,
   MenuDivider,
-  IconButton,
 } from '@chakra-ui/react';
 import {
   useDisconnect,
@@ -23,27 +22,18 @@ import { formatAddress } from '@/utils/utils';
 import { useProfile } from '@/contexts/ProfileContext';
 import Link from 'next/link';
 import { supportedNetworks } from '@/constants/supportedNetworks';
-import { HamburgerIcon } from '@chakra-ui/icons';
 
-const WalletConnectButton = () => {
+export default function WalletConnectButton() {
   const { open } = useWeb3Modal();
   const { disconnect } = useDisconnect();
   const { address, isConnected, chainId } = useWeb3ModalAccount();
   const { profile } = useProfile();
-  const [supportedNetwork, setSupportNetwork] = useState(false);
+  const [userConnected, setUserConnected] = useState(false);
   const [buttonMessage, setButtonMessage] = useState('Sign In');
   const [buttonStyling, setButtonStyling] = useState({
     background: '#FFF8DD',
     color: '#053241',
   });
-
-  useEffect(() => {
-    if (chainId && supportedNetworks[chainId]) {
-      setSupportNetwork(true);
-    } else {
-      setSupportNetwork(false);
-    }
-  }, [chainId]);
 
   useEffect(() => {
     setButtonMessage(
@@ -73,7 +63,15 @@ const WalletConnectButton = () => {
       />
     ) : null;
 
-  return isConnected ? (
+  useEffect(() => {
+    if (isConnected) {
+      setUserConnected(true);
+    } else {
+      setUserConnected(false);
+    }
+  }, [isConnected]);
+
+  return userConnected ? (
     <Menu>
       <MenuButton
         as={Button}
@@ -141,6 +139,4 @@ const WalletConnectButton = () => {
       {buttonMessage}
     </Button>
   );
-};
-
-export default WalletConnectButton;
+}
