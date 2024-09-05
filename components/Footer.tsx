@@ -4,7 +4,11 @@ import { FaSquareGithub, FaBookMedical, FaDatabase } from 'react-icons/fa6';
 
 export default function Footer() {
   return (
-    <Box as="footer" borderTop="2px solid var(--chakra-colors-hashlists-grey)" height={'90px'}>
+    <Box
+      as="footer"
+      borderTop="2px solid var(--chakra-colors-hashlists-grey)"
+      height={'90px'}
+    >
       <Flex
         alignItems="center"
         justifyContent="space-between"
@@ -18,7 +22,7 @@ export default function Footer() {
               isExternal
               fontSize="24px"
             >
-              <FaSquareGithub color={"var(--chakra-colors-hashlists-grey)"}/>
+              <FaSquareGithub color={'var(--chakra-colors-hashlists-grey)'} />
             </Link>
             <Link href={'/contracts'}>
               <Text fontSize="md" fontWeight={400} letterSpacing={1.5}>
@@ -37,15 +41,13 @@ export default function Footer() {
               isExternal
               fontSize="24px"
             >
-              <FaSquareGithub color={"var(--chakra-colors-hashlists-grey)"}/>
+              <FaSquareGithub color={'var(--chakra-colors-hashlists-grey)'} />
             </Link>
-            <Link href={'/contracts'}
-              fontSize="20px">
-              <FaDatabase color={"var(--chakra-colors-hashlists-grey)"}/>
+            <Link href={'/contracts'} fontSize="20px">
+              <FaDatabase color={'var(--chakra-colors-hashlists-grey)'} />
             </Link>
-            <Link href={'https://docs.hashlists.xyz'}
-              fontSize="20px">
-              <FaBookMedical color={"var(--chakra-colors-hashlists-grey)"}/>
+            <Link href={'https://docs.hashlists.xyz'} fontSize="20px">
+              <FaBookMedical color={'var(--chakra-colors-hashlists-grey)'} />
             </Link>
           </Flex>
         </Flex>
@@ -54,14 +56,14 @@ export default function Footer() {
           lineHeight="xs"
           fontWeight={500}
           letterSpacing={1.5}
-          color={"hashlists.grey"}
+          color={'hashlists.grey'}
         >
           built by
           <Link
             href="https://twitter.com/YearOneIO"
             textDecoration="underline"
             target="blank"
-            color={"var(--chakra-colors-hashlists-grey)"}
+            color={'var(--chakra-colors-hashlists-grey)'}
           >
             @yearoneio
           </Link>
