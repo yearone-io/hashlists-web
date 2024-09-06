@@ -42,7 +42,6 @@ export async function POST() {
       options
     );
     const json = await jwtRepsonse.json();
-    console.log('Generating signed JWT', json);
 
     if (json.error) {
       console.error('Error response from pinata', json.error);
