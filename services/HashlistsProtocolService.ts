@@ -9,7 +9,7 @@ import { ILSP8Asset } from '@/types/lsp8Data';
 import { getNetwork } from '@/utils/utils';
 import { generateLSP4JSON, Image } from '@lukso/lsp-utils';
 import { hashData } from '@erc725/erc725.js/build/main/src/lib/utils';
-import { bytes32ToAddress } from '@/utils/fieldValidations';
+import { addressToBytes32, bytes32ToAddress } from '@/utils/fieldValidations';
 import { supportedNetworks } from '@/constants/supportedNetworks';
 
 async function createMetadata(data: CreateFormData) {
@@ -134,6 +134,71 @@ export type CuratedListData = {
   metadata?: Record<string, any>;
   image?: string;
 };
+
+
+
+export const getAssetsBasicInfoBatch = async (
+  chainId: number,
+  hashlistsContractAddress: string,
+  assetAddresses: string[]
+): Promise<ILSP8Asset[]> => {
+  try {
+    const network = getNetwork(chainId);
+    const rpcUrl = network.rpcUrl;
+    const provider = new ethers.JsonRpcProvider(rpcUrl, chainId, {
+      staticNetwork: ethers.Network.from(chainId),
+    });
+
+    const hashlistsContract = new ethers.Contract(
+      hashlistsContractAddress,
+      HashlistsProtocolABI,
+      provider
+    );
+
+    const metadataKey = ethers.keccak256(ethers.toUtf8Bytes('LSP4Metadata'));
+    const metadataKeys = new Array(assetAddresses.length).fill(metadataKey);
+    
+    const ids = assetAddresses.map((address) => addressToBytes32(address));
+
+    const metadataResults = await hashlistsContract.getDataBatchForTokenIds(
+      ids,
+      metadataKeys
+    );
+
+    debugger;
+
+    // const assetsInfo: ILSP8Asset[] = batchResults.map((assetData, index) => {
+    //   const assetFetchedData = lspAsset.interface.decodeFunctionResult(
+    //     'fetchData',
+    //     assetData
+    //   );
+
+    //   const name = String(assetFetchedData[1].value);
+    //   const symbol = String(assetFetchedData[2].value);
+    //   const metadata = assetFetchedData[3].value;
+    //   const creators = assetFetchedData[4].value;
+
+    //   if (metadata) {
+    //     metadata.LSP4Metadata.icons = metadata.LSP4Metadata.icon;
+    //   }
+
+    //   return {
+    //     name: name,
+    //     symbol: symbol,
+    //     address: batchCalls[index].assetAddress,
+    //     metadata: metadata ? metadata.LSP4Metadata : null,
+    //     creators,
+    //     networkId: chainId,
+    //   } as ILSP8Asset;
+    // });
+
+    return assetsInfo;
+  } catch (error) {
+    console.error('Error in batch fetching asset metadata:', error);
+    return [];
+  }
+};
+
 
 // todo do we need to check if interface is supported?
 export const getAssetBasicInfo = async (
