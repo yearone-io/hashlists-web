@@ -17,6 +17,7 @@ import CuratedListSmallCard from '../../../components/CuratedListSmallCard';
 import {
   fetchAllMintedCuratedLists,
   getAssetBasicInfo,
+  getAssetsBasicInfoBatch,
 } from '@/services/HashlistsProtocolService';
 import { IInitialCuratedList } from '@/types/lsp8Data';
 import { ILSP8Asset } from '@/types/lsp8Data';
@@ -63,27 +64,36 @@ export default function Page({
 
         // Load the first items directly here
         const initialAddresses = listAddresses.slice(0, itemsPerLoad);
-        const initialItems = await Promise.all(
-          initialAddresses.map(
-            async (list: IInitialCuratedList, index: number) => {
-              await delay(index * 200); // Delay each call by 200ms multiplied by its index
-              const listBasicInfo = await getAssetBasicInfo(
-                list.networkId,
-                list.mintedAssetAddress
-              );
-              return listBasicInfo ? listBasicInfo : ({} as ILSP8Asset);
-            }
-          )
-        );
-        setCuratedItems((prevItems: ILSP8Asset[]) => {
-          const newItems = [...prevItems, ...initialItems];
-          // remove duplicate objects if address matches
-          return newItems.filter(
-            (item, index, self) =>
-              index === self.findIndex(t => t.address === item.address)
-          );
-        });
-        setCurrentLoadIndex(itemsPerLoad); // Update index after initial load
+        // const initialItems = await Promise.all(
+        //   initialAddresses.map(
+        //     async (list: IInitialCuratedList, index: number) => {
+        //       await delay(index * 200); // Delay each call by 200ms multiplied by its index
+        //       const listBasicInfo = await getAssetBasicInfo(
+        //         list.networkId,
+        //         list.mintedAssetAddress
+        //       );
+        //       return listBasicInfo ? listBasicInfo : ({} as ILSP8Asset);
+        //     }
+        //   )
+        // );
+
+        await getAssetsBasicInfoBatch(
+          networkId,
+          supportedNetworks[networkId].hashlistsProtocolAddress,
+          initialAddresses.map((list) => list.mintedAssetAddress)
+        )
+        
+
+
+        // setCuratedItems((prevItems: ILSP8Asset[]) => {
+        //   const newItems = [...prevItems, ...initialItems];
+        //   // remove duplicate objects if address matches
+        //   return newItems.filter(
+        //     (item, index, self) =>
+        //       index === self.findIndex(t => t.address === item.address)
+        //   );
+        // });
+        // setCurrentLoadIndex(itemsPerLoad); // Update index after initial load
       } catch (error: any) {
         console.error('Error fetching curated lists', error);
         setError(error.message);
