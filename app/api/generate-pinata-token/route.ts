@@ -1,3 +1,5 @@
+import { ResponseData } from '@/types/api';
+
 export const dynamic = 'force-static';
 
 const keyRestrictions = {
@@ -18,11 +20,6 @@ const keyRestrictions = {
       },
     },
   },
-};
-
-type ResponseData = {
-  jwt?: string;
-  error?: string;
 };
 
 export async function POST() {

@@ -1,4 +1,6 @@
 import { supportedNetworks } from '@/constants/supportedNetworks';
+import { AxiosResponse } from 'axios';
+import { ResponseData } from '@/types/api';
 
 const axios = require('axios');
 const FormData = require('form-data');
@@ -9,9 +11,13 @@ export const pinFileToIPFS = async (fileName: string, file: File) => {
   data.append('file', file);
 
   try {
-    const JWT = await axios
-      .post('/api/generate-pinata-token')
-      .then(res => res.data.jwt);
+    const tokenResponse = (await axios.post(
+      '/api/generate-pinata-token'
+    )) as AxiosResponse<ResponseData>;
+
+    if (tokenResponse.data.error) {
+      throw new Error(tokenResponse.data.error);
+    }
     const res = await axios.post(
       'https://api.pinata.cloud/pinning/pinFileToIPFS',
       data,
@@ -19,7 +25,7 @@ export const pinFileToIPFS = async (fileName: string, file: File) => {
         maxContentLength: 'Infinity',
         headers: {
           'Content-Type': `multipart/form-data; boundary=${data._boundary}`,
-          Authorization: `Bearer ${JWT}`,
+          Authorization: `Bearer ${tokenResponse.data.jwt}`,
           path: fileName,
         },
       }
@@ -31,9 +37,14 @@ export const pinFileToIPFS = async (fileName: string, file: File) => {
 };
 
 export const pintJsonToIpfs = async (data: string) => {
-  const JWT = await axios
-    .post('/api/generate-pinata-token')
-    .then(res => res.data.jwt);
+  const tokenResponse = (await axios.post(
+    '/api/generate-pinata-token'
+  )) as AxiosResponse<ResponseData>;
+
+  if (tokenResponse.data.error) {
+    throw new Error(tokenResponse.data.error);
+  }
+
   try {
     const res = await axios.post(
       'https://api.pinata.cloud/pinning/pinJSONToIPFS',
@@ -41,7 +52,7 @@ export const pintJsonToIpfs = async (data: string) => {
       {
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${JWT}`,
+          Authorization: `Bearer ${tokenResponse.data.jwt}`,
         },
       }
     );
