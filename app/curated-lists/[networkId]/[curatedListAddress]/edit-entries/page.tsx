@@ -75,10 +75,14 @@ export default function Page({
 
   const [isLoadingCuratedList, setIsLoadingCuratedList] =
     useState<boolean>(true);
+  const [isUserConnected, setIsUserConnected] = useState<boolean>(false);
   const [isLoadingEntries, setIsLoadingEntries] = useState<boolean>(true);
   const [error, setError] = useState<string>();
   const [isPublishingEntries, setIsPublishingEntries] =
     useState<boolean>(false);
+  const [isCollectionOwner, setIsCollectionOwner] = useState<boolean>(false);
+  const [connectedNetworkId, setConnectedNetworkId] = useState<number>();
+
   const [curatedListInfo, setCuratedListInfo] = useState<ILSP8Asset | null>(
     null
   );
@@ -198,6 +202,20 @@ export default function Page({
 
     fetchCuratedList();
   }, [urlNetworkId, params.curatedListAddress, toast]);
+
+  useEffect(() => {
+    if (curatedListInfo) {
+      setIsCollectionOwner(
+        curatedListInfo.creators?.length > 0 &&
+          walletAddress === curatedListInfo.creators[0]
+      );
+    }
+  }, [curatedListInfo, walletAddress]);
+
+  useEffect(() => {
+    setIsUserConnected(isConnected);
+    setConnectedNetworkId(walletNetworkId);
+  }, [isConnected, walletNetworkId]);
 
   const publishEntries = async (): Promise<void> => {
     setIsPublishingEntries(true);
@@ -374,7 +392,7 @@ export default function Page({
     );
   }
 
-  if (!isConnected) {
+  if (!isLoadingCuratedList && !isUserConnected) {
     return (
       <Flex
         height="100%"
@@ -388,8 +406,10 @@ export default function Page({
     );
   }
 
-  if (walletNetworkId !== Number(params.networkId)) {
-    console.log('walletNetworkId', walletNetworkId, params.networkId);
+  if (
+    !isLoadingCuratedList &&
+    connectedNetworkId !== Number(params.networkId)
+  ) {
     return (
       <Flex
         height="100%"
@@ -414,11 +434,7 @@ export default function Page({
     );
   }
 
-  if (
-    curatedListInfo &&
-    curatedListInfo.creators?.length > 0 &&
-    walletAddress !== curatedListInfo.creators[0]
-  ) {
+  if (!isLoadingCuratedList && !isCollectionOwner) {
     return (
       <Box p="8">
         <Center>
