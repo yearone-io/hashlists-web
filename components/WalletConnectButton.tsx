@@ -28,8 +28,8 @@ export default function WalletConnectButton() {
   const { disconnect } = useDisconnect();
   const { address, isConnected, chainId } = useWeb3ModalAccount();
   const { profile } = useProfile();
-  const [networkIcon, setNetworkIcon] = useState('');
-  const [networkName, setNetworkName] = useState('');
+  const [networkIcon, setNetworkIcon] = useState<string>();
+  const [networkName, setNetworkName] = useState<string>();
   const [userConnected, setUserConnected] = useState(false);
   const [buttonMessage, setButtonMessage] = useState('Sign In');
   const [buttonStyling, setButtonStyling] = useState({

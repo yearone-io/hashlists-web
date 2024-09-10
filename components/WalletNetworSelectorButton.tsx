@@ -8,8 +8,8 @@ const NetworkSelectorButton = () => {
   const { open } = useWeb3Modal();
   const { chainId } = useWeb3ModalAccount();
   const [supportedNetwork, setSupportNetwork] = useState(false);
-  const [networkIcon, setNetworkIcon] = useState('');
-  const [networkName, setNetworkName] = useState('');
+  const [networkIcon, setNetworkIcon] = useState<string>();
+  const [networkName, setNetworkName] = useState<string>();
 
   useEffect(() => {
     if (chainId && supportedNetworks[chainId]) {
