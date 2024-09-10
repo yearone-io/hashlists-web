@@ -117,16 +117,6 @@ export default function Page({
     }
   }, [params.curatedListAddress, isLoadingCuratedList, urlNetworkId]);
 
-  // Fetch list entry ids
-  useEffect(() => {
-    fetchListEntries();
-  }, [
-    fetchListEntries,
-    urlNetworkId,
-    params.curatedListAddress,
-    isLoadingCuratedList,
-  ]);
-
   // if no errors in table get delta of entries based on differences
   // between currentTableEntries and publishedEntries around addressOfEntry
   useEffect(() => {
@@ -175,31 +165,25 @@ export default function Page({
     }
   };
 
+  //initial page load effect
   useEffect(() => {
     const fetchCuratedList = async () => {
       setIsLoadingCuratedList(true);
-        try {
-          const curatedListData = await getAssetBasicInfo(
-            urlNetworkId,
-            params.curatedListAddress as string
-          );
+      getAssetBasicInfo(urlNetworkId, params.curatedListAddress)
+        .then(curatedListData => {
           setCuratedListInfo(curatedListData);
           setIsLoadingCuratedList(false);
-        } catch (error: any) {
+        })
+        .catch(error => {
           console.error('Error fetching curated list', error);
           setIsLoadingCuratedList(false);
-          toast({
-            title: 'Error fetching curated list',
-            description: error.message,
-            status: 'error',
-            duration: 9000,
-            isClosable: true,
-          });
-        }
-    };
+          setError('Error fetching curated list');
+        });
 
+    }
     fetchCuratedList();
-  }, []);
+    fetchListEntries();
+  }, [urlNetworkId, params.curatedListAddress, fetchListEntries]);
 
   useEffect(() => {
     if (curatedListInfo) {
