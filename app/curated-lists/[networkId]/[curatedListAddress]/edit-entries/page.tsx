@@ -178,7 +178,6 @@ export default function Page({
   useEffect(() => {
     const fetchCuratedList = async () => {
       setIsLoadingCuratedList(true);
-      if (urlNetworkId && params.curatedListAddress) {
         try {
           const curatedListData = await getAssetBasicInfo(
             urlNetworkId,
@@ -197,11 +196,10 @@ export default function Page({
             isClosable: true,
           });
         }
-      }
     };
 
     fetchCuratedList();
-  }, [urlNetworkId, params.curatedListAddress, toast]);
+  }, []);
 
   useEffect(() => {
     if (curatedListInfo) {
