@@ -28,6 +28,8 @@ export default function WalletConnectButton() {
   const { disconnect } = useDisconnect();
   const { address, isConnected, chainId } = useWeb3ModalAccount();
   const { profile } = useProfile();
+  const [networkIcon, setNetworkIcon] = useState('');
+  const [networkName, setNetworkName] = useState('');
   const [userConnected, setUserConnected] = useState(false);
   const [buttonMessage, setButtonMessage] = useState('Sign In');
   const [buttonStyling, setButtonStyling] = useState({
@@ -71,6 +73,16 @@ export default function WalletConnectButton() {
     }
   }, [isConnected]);
 
+  useEffect(() => {
+    const currentNetwork = supportedNetworks[chainId!];
+    currentNetwork && currentNetwork.icon
+      ? setNetworkIcon(currentNetwork.icon)
+      : setNetworkIcon('');
+    currentNetwork && currentNetwork.name
+      ? setNetworkName(currentNetwork.name)
+      : setNetworkName('');
+  }, [chainId]);
+
   return userConnected ? (
     <Menu>
       <MenuButton
@@ -111,11 +123,7 @@ export default function WalletConnectButton() {
             alignItems={'center'}
           >
             <Box>Network:</Box>
-            <Image
-              height={'20px'}
-              src={supportedNetworks[chainId!].icon}
-              alt={supportedNetworks[chainId!].name}
-            />
+            <Image height={'20px'} src={networkIcon} alt={networkName} />
           </Flex>
           <MenuItem onClick={() => open({ view: 'Networks' })}>
             Change network
