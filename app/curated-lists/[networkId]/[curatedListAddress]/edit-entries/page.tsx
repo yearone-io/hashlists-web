@@ -97,9 +97,10 @@ export default function Page({
   const urlNetworkId = parseInt(params.networkId as string);
   const toast = useToast();
 
-  const fetchListEntries = useCallback(async () => {
-    setIsLoadingEntries(true);
-    if (params.curatedListAddress && !isLoadingCuratedList) {
+  // Fetch list entry ids
+  useEffect(() => {
+    const fetchListEntries = async () => {
+      setIsLoadingEntries(true);
       try {
         const entries = await getEntries(
           urlNetworkId,
@@ -114,8 +115,10 @@ export default function Page({
       } finally {
         setIsLoadingEntries(false);
       }
-    }
-  }, [params.curatedListAddress, isLoadingCuratedList, urlNetworkId]);
+    };
+
+    fetchListEntries();
+  }, [urlNetworkId, params.curatedListAddress]);
 
   // if no errors in table get delta of entries based on differences
   // between currentTableEntries and publishedEntries around addressOfEntry
@@ -179,11 +182,9 @@ export default function Page({
           setIsLoadingCuratedList(false);
           setError('Error fetching curated list');
         });
-
-    }
+    };
     fetchCuratedList();
-    fetchListEntries();
-  }, [urlNetworkId, params.curatedListAddress, fetchListEntries]);
+  }, [urlNetworkId, params.curatedListAddress]);
 
   useEffect(() => {
     if (curatedListInfo) {
@@ -227,8 +228,6 @@ export default function Page({
         duration: 9000,
         isClosable: true,
       });
-      // reload entries
-      fetchListEntries();
     } catch (error: any) {
       console.error('Error publishing entries', error);
       toast({
