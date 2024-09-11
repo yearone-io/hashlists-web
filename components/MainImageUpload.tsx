@@ -33,10 +33,6 @@ export default function MainImageUpload({
 
         const img = new Image();
         img.onload = () => {
-          if (img.width !== img.height) {
-            setError('Images must be a square');
-            return;
-          }
           setSelectedImage(reader.result as string);
           onFileChanged({
             file: file,
