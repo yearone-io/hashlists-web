@@ -178,28 +178,28 @@ export default function Page({
   useEffect(() => {
     const fetchCuratedList = async () => {
       setIsLoadingCuratedList(true);
-        try {
-          const curatedListData = await getAssetBasicInfo(
-            urlNetworkId,
-            params.curatedListAddress as string
-          );
-          setCuratedListInfo(curatedListData);
-          setIsLoadingCuratedList(false);
-        } catch (error: any) {
-          console.error('Error fetching curated list', error);
-          setIsLoadingCuratedList(false);
-          toast({
-            title: 'Error fetching curated list',
-            description: error.message,
-            status: 'error',
-            duration: 9000,
-            isClosable: true,
-          });
-        }
+      try {
+        const curatedListData = await getAssetBasicInfo(
+          urlNetworkId,
+          params.curatedListAddress as string
+        );
+        setCuratedListInfo(curatedListData);
+        setIsLoadingCuratedList(false);
+      } catch (error: any) {
+        console.error('Error fetching curated list', error);
+        setIsLoadingCuratedList(false);
+        toast({
+          title: 'Error fetching curated list',
+          description: error.message,
+          status: 'error',
+          duration: 9000,
+          isClosable: true,
+        });
+      }
     };
 
     fetchCuratedList();
-  }, []);
+  }, [params.curatedListAddress, urlNetworkId, toast]);
 
   useEffect(() => {
     if (curatedListInfo) {
