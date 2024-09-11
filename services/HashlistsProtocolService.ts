@@ -153,7 +153,7 @@ export const updateProtocolMetadata = async (
         {
           keyName: 'LSP4Metadata',
           value: {
-            json: metadata,
+            json: JSON.parse(metadata),
             url: `ipfs://${lsp8CollectionMetadataIpfsHash}`,
           },
         },

@@ -24,7 +24,6 @@ import { creationSteps, getNetwork } from '@/utils/utils';
 import { useProfile } from '@/contexts/ProfileContext';
 import { registerAssets } from '@/services/AssetRegistrationService';
 import WalletNetworkSelectorButton from '@/components/AppNetworSelectorDropdown';
-import { supportedNetworks } from '@/constants/supportedNetworks';
 
 export default function Page({ params }: { params: { networkId: string } }) {
   // initiate toast
