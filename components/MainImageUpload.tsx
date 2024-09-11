@@ -33,6 +33,10 @@ export default function MainImageUpload({
 
         const img = new Image();
         img.onload = () => {
+          if (img.width !== img.height) {
+            setError('Images must be a square');
+            return;
+          }
           setSelectedImage(reader.result as string);
           onFileChanged({
             file: file,
@@ -119,11 +123,11 @@ export default function MainImageUpload({
             Upload main image
           </Button>
           <Box fontSize="sm" color="#053241" mt={2}>
-            Recommended resolution 1800 x 900
+            Must be a square image
           </Box>
         </Flex>
       )}
-      <Text color={'warning'}>{error}</Text>
+      <Text color={'red'}>{error}</Text>
     </FormControl>
   );
 }

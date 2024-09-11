@@ -28,7 +28,9 @@ const EntryMetadata = ({ addressOfEntry, networkId }: IEntryMetadata) => {
       setInterfaces(interfaces);
       setIsLoading(false);
     };
-    fetchInterfaces();
+    if(addressOfEntry) {
+      fetchInterfaces();
+    }
   }, [addressOfEntry, networkId]);
 
   if (!addressOfEntry) {
