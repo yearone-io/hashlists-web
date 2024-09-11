@@ -199,7 +199,7 @@ export default function Page({
     };
 
     fetchCuratedList();
-  }, [params.curatedListAddress, urlNetworkId, toast]);
+  }, [urlNetworkId, params.curatedListAddress, toast]);
 
   useEffect(() => {
     if (curatedListInfo) {
