@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo } from 'react';
+import React, { useEffect, useState, useMemo, useCallback } from 'react';
 import {
   Avatar,
   Badge,
@@ -21,29 +21,32 @@ interface AssetCardProps {
 
 export default function CuratedListCard({ asset, chainId }: AssetCardProps) {
   const urlNetwork = useMemo(() => getNetwork(chainId), [chainId]);
+  const assetAddress = useMemo(() => asset.address, [asset.address]);
 
-  // Memoize the asset's address to avoid unnecessary re-renders
-  const creatorAddress = useMemo(() => asset.address, [asset.address]);
+  const [creatorName, setCreatorName] = useState<string>(
+    formatAddress(asset.creators[0])
+  );
+  const [creatorAvatar, setCreatorAvatar] = useState<string | null>();
 
-  const [creatorName, setCreatorName] = useState<string>(formatAddress(creatorAddress));
-  const [creatorAvatar, setCreatorAvatar] = useState<string | null>(null);
+  // Memoized function to fetch creator info only when assetAddress or chainId changes
+  const fetchCreatorInfo = useCallback(async () => {
+    if (urlNetwork.hasUPSupport) {
+      const profileData = await getProfileBasicInfo(chainId, asset.creators[0]);
+      setCreatorName(profileData.upName || formatAddress(asset.creators[0]));
+      setCreatorAvatar(profileData.avatar || null);
+    }
+  }, [urlNetwork, chainId, assetAddress, asset.creators]);
 
   useEffect(() => {
-    if (urlNetwork.hasUPSupport) {
-      getProfileBasicInfo(chainId, creatorAddress).then(profileData => {
-        setCreatorName(profileData.upName || formatAddress(creatorAddress));
-        setCreatorAvatar(profileData.avatar || null);
-      });
-    }
-  }, [chainId, creatorAddress, urlNetwork]);
+    fetchCreatorInfo();
+  }, [fetchCreatorInfo]);
 
-  const metadata = useMemo(() => asset.metadata as ILSP8Metadata, [asset.metadata]);
-
-  if (!metadata) {
+  if (!asset.metadata) {
     return null;
   }
 
-  const { name, description, images, links, attributes } = metadata;
+  const { name, description, images, links, attributes } =
+    asset.metadata as ILSP8Metadata;
 
   return (
     <Box
@@ -54,6 +57,7 @@ export default function CuratedListCard({ asset, chainId }: AssetCardProps) {
       bg="white"
       boxShadow="sm"
     >
+      {/*TODO figure out why images come back with nested array */}
       <Flex direction={['column', 'column', 'row']} alignItems="center">
         {images.length > 0 && images[0].length > 0 && (
           <Image
@@ -85,7 +89,7 @@ export default function CuratedListCard({ asset, chainId }: AssetCardProps) {
             {creatorAvatar && (
               <Avatar src={creatorAvatar} height={'20px'} width={'20px'} />
             )}
-            <Link href={`/curators/${creatorAddress}/curated-lists`}>
+            <Link href={`/curators/${asset.creators[0]}/curated-lists`}>
               {creatorName}
             </Link>
           </HStack>
