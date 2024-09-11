@@ -38,7 +38,6 @@ const EntryMetadata = ({ addressOfEntry, networkId }: IEntryMetadata) => {
   useEffect(() => {
     // Only fetch interfaces if the address is available
     if (memoizedAddress) {
-      console.log('xxx Fetching interfaces for', memoizedAddress);
       fetchInterfaces();
     }
   }, [memoizedAddress, fetchInterfaces]);
