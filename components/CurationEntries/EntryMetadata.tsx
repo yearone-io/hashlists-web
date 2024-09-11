@@ -1,5 +1,5 @@
 'use client';
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { Box } from '@chakra-ui/react';
 import {
   getContractLabels,
@@ -21,19 +21,29 @@ const EntryMetadata = ({ addressOfEntry, networkId }: IEntryMetadata) => {
   });
   const [isLoading, setIsLoading] = useState<boolean>(false);
 
-  useEffect(() => {
-    const fetchInterfaces = async () => {
+  // Memoize the values to avoid unnecessary re-renders and function recreations
+  const memoizedAddress = useMemo(() => addressOfEntry, [addressOfEntry]);
+  const memoizedNetworkId = useMemo(() => networkId, [networkId]);
+
+  // Use useCallback to ensure fetchInterfaces is stable and doesn't change unless necessary
+  const fetchInterfaces = useCallback(async () => {
+    if (memoizedAddress) {
       setIsLoading(true);
-      const interfaces = await readInterfaces(addressOfEntry, networkId);
+      const interfaces = await readInterfaces(memoizedAddress, memoizedNetworkId);
       setInterfaces(interfaces);
       setIsLoading(false);
-    };
-    if(addressOfEntry) {
+    }
+  }, [memoizedAddress, memoizedNetworkId]);
+
+  useEffect(() => {
+    // Only fetch interfaces if the address is available
+    if (memoizedAddress) {
+      console.log('xxx Fetching interfaces for', memoizedAddress);
       fetchInterfaces();
     }
-  }, [addressOfEntry, networkId]);
+  }, [memoizedAddress, fetchInterfaces]);
 
-  if (!addressOfEntry) {
+  if (!memoizedAddress) {
     return null;
   }
 
