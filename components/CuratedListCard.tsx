@@ -22,8 +22,8 @@ interface AssetCardProps {
 export default function CuratedListCard({ asset, chainId }: AssetCardProps) {
   const urlNetwork = useMemo(() => getNetwork(chainId), [chainId]);
 
-  // Memoize the creator's address to avoid unnecessary re-renders
-  const creatorAddress = useMemo(() => asset.creators[0], [asset.creators]);
+  // Memoize the asset's address to avoid unnecessary re-renders
+  const creatorAddress = useMemo(() => asset.address, [asset.address]);
 
   const [creatorName, setCreatorName] = useState<string>(formatAddress(creatorAddress));
   const [creatorAvatar, setCreatorAvatar] = useState<string | null>(null);
