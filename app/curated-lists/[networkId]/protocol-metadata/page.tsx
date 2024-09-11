@@ -126,7 +126,8 @@ export default function Page({ params }: { params: { networkId: string } }) {
     if (!isConnected) alert('User disconnected');
     const provider = new BrowserProvider(walletProvider as Eip1193Provider);
     await setIpfsData(data);
-    const protocolAddress = supportedNetworks[parseInt(params.networkId)].hashlistsProtocolAddress;
+    const protocolAddress =
+      supportedNetworks[parseInt(params.networkId)].hashlistsProtocolAddress;
     if (provider && walletNetworkId) {
       const curatedListAddress = await updateProtocolMetadata(
         provider,

@@ -11,8 +11,10 @@ export async function registerAssets(
   issuedAssets: string[],
   newAssets: string[]
 ): Promise<void> {
-  issuedAssets = issuedAssets.map((asset) => asset.toLowerCase());
-  newAssets = newAssets.filter((asset) => !issuedAssets.includes(asset.toLowerCase()));
+  issuedAssets = issuedAssets.map(asset => asset.toLowerCase());
+  newAssets = newAssets.filter(
+    asset => !issuedAssets.includes(asset.toLowerCase())
+  );
   if (newAssets.length === 0) {
     return;
   }

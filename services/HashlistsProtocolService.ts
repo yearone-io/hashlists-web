@@ -138,8 +138,10 @@ export const updateProtocolMetadata = async (
       HashlistsProtocolABI,
       signer
     );
-    const protocolOwner = await hashlistsContract.owner()
-    if (protocolOwner.toLowerCase() !== (await signer.getAddress()).toLowerCase()) {
+    const protocolOwner = await hashlistsContract.owner();
+    if (
+      protocolOwner.toLowerCase() !== (await signer.getAddress()).toLowerCase()
+    ) {
       throw new Error('Only the protocol owner can update the metadata');
     }
     const erc725 = new ERC725(LSP4DigitalAsset, '', '', {});
@@ -158,7 +160,7 @@ export const updateProtocolMetadata = async (
     // Update the ERC725Y storage of the LSP4 metadata
     const tx = await hashlistsContract.setData(
       protocolEncodeMetadata.keys[0],
-      protocolEncodeMetadata.values[0],
+      protocolEncodeMetadata.values[0]
     );
     const receipt = await tx.wait();
     console.log('Protocol metadata update tx:', receipt);
@@ -167,7 +169,7 @@ export const updateProtocolMetadata = async (
     console.error('Error updating protocol metadata', error.message);
     alert('Error updating protocol metadata');
   }
-}
+};
 
 export type CuratedListData = {
   readonly address: string;
