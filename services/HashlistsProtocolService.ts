@@ -56,9 +56,9 @@ async function createMetadata(data: CreateFormData) {
     {
       imageFields: [
         {
-          images: images,
           lsp8images: [],
           lsp7images: [],
+          images: images,
         },
       ],
     },
@@ -125,6 +125,49 @@ export const createNewCuratedList = async (
   }
   return null;
 };
+
+export const updateProtocolMetadata = async (
+  provider: ethers.BrowserProvider,
+  hashlistsContractAddress: string,
+  data: CreateFormData
+): Promise<void> => {
+  try {
+    const signer = await provider?.getSigner();
+    const hashlistsContract = new ethers.Contract(
+      hashlistsContractAddress,
+      HashlistsProtocolABI,
+      signer
+    );
+    const protocolOwner = await hashlistsContract.owner()
+    if (protocolOwner.toLowerCase() !== (await signer.getAddress()).toLowerCase()) {
+      throw new Error('Only the protocol owner can update the metadata');
+    }
+    const erc725 = new ERC725(LSP4DigitalAsset, '', '', {});
+
+    const metadata = await createMetadata(data);
+    const lsp8CollectionMetadataIpfsHash = await pintJsonToIpfs(metadata);
+    const protocolEncodeMetadata = erc725.encodeData([
+      {
+        keyName: 'LSP4Metadata',
+        value: {
+          json: JSON.parse(metadata),
+          url: `ipfs://${lsp8CollectionMetadataIpfsHash}`,
+        },
+      },
+    ]);
+    // Update the ERC725Y storage of the LSP4 metadata
+    const tx = await hashlistsContract.setData(
+      protocolEncodeMetadata.keys[0],
+      protocolEncodeMetadata.values[0],
+    );
+    const receipt = await tx.wait();
+    console.log('Protocol metadata update tx:', receipt);
+  } catch (error) {
+    // @ts-ignore
+    console.error('Error updating protocol metadata', error.message);
+    alert('Error updating protocol metadata');
+  }
+}
 
 export type CuratedListData = {
   readonly address: string;

@@ -112,7 +112,7 @@ export default function Page({ params }: { params: { networkId: string } }) {
     }
   };
 
-  const registerCuratedListAssets = async (
+  const registerIssuedAsset = async (
     provider: BrowserProvider,
     chainId: number,
     curatedListAddress: string | null,
@@ -168,7 +168,7 @@ export default function Page({ params }: { params: { networkId: string } }) {
       );
       const creatorAddress = address;
       console.log('Registering assets...', curatedListAddress);
-      await registerCuratedListAssets(
+      await registerIssuedAsset(
         provider,
         walletNetworkId,
         curatedListAddress,
