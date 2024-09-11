@@ -30,6 +30,10 @@ const IconUpload = ({
 
         const img = new Image();
         img.onload = () => {
+          if (img.width !== img.height) {
+            setError('Images must be a square');
+            return;
+          }
           setImageSrc(reader.result as string);
           onFileChanged({
             file: file,
@@ -76,7 +80,7 @@ const IconUpload = ({
         onChange={handleFileChange}
         accept="image/*"
       />
-      <Text color={'warning'}>{error}</Text>
+      <Text color={'red'}>{error}</Text>
     </Flex>
   );
 };
