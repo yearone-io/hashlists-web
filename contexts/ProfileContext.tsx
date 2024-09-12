@@ -188,21 +188,14 @@ export function ProfileProvider({
     // Listen for network changes
     walletProvider.on('chainChanged', (newChainId: string) => {
       // Reload the current page or force refresh state
+      // We need to update because switching networks can change the profile data like the address
+      // the current modal doesn't change the address when switching networks
       window.location.reload();
-    });
-
-    // Listen for account changes
-    walletProvider.on('accountsChanged', (accounts: string[]) => {
-      if (accounts.length > 0) {
-        // Update the address in your state
-        window.location.reload();
-      }
     });
 
     return () => {
       if (walletProvider.removeListener) {
         walletProvider.removeListener('chainChanged', () => {});
-        walletProvider.removeListener('accountsChanged', () => {});
       }
     };
   }, [walletProvider]);
