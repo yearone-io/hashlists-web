@@ -185,18 +185,22 @@ export function ProfileProvider({
   useEffect(() => {
     if (!walletProvider) return;
 
-    // Listen for network changes
-    walletProvider.on('chainChanged', (newChainId: string) => {
-      // Reload the current page or force refresh state
-      // We need to update because switching networks can change the profile data like the address
-      // the current modal doesn't change the address when switching networks
+    // Reload the current page or force refresh state
+    // We need to update because switching networks can change the profile data like the address
+    // the current modal doesn't change the address when switching networks
+    const handleChainChanged = () => {
       window.location.reload();
-    });
+    };
 
+    // Add event listeners
+    (walletProvider as any).on('chainChanged', handleChainChanged);
+
+    // Cleanup event listeners on component unmount
     return () => {
-      if (walletProvider.removeListener) {
-        walletProvider.removeListener('chainChanged', () => {});
-      }
+      (walletProvider as any).removeListener(
+        'chainChanged',
+        handleChainChanged
+      );
     };
   }, [walletProvider]);
 
