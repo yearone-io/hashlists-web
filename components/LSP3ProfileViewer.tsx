@@ -51,6 +51,7 @@ interface LSP3ProfileData {
 interface LSP3ProfileViewerProps {
   data: LSP3ProfileData;
   address: string;
+  ipfsGateway: string;
   isMetadataTampered?: boolean;
   isImageTampered?: boolean;
 }
@@ -58,16 +59,14 @@ interface LSP3ProfileViewerProps {
 const LSP3ProfileViewer: React.FC<LSP3ProfileViewerProps> = ({
   data,
   address,
+  ipfsGateway,
   isMetadataTampered = false,
   isImageTampered = false,
 }) => {
   const { name, description, links, profileImage, backgroundImage } = data;
 
   const ipfsToGatewayUrl = (ipfsUrl: string): string => {
-    return ipfsUrl.replace(
-      'ipfs://',
-      'https://api.universalprofile.cloud/ipfs/'
-    );
+    return ipfsUrl.replace('ipfs://', ipfsGateway);
   };
 
   // Extract the first 4 non-0x characters from the address

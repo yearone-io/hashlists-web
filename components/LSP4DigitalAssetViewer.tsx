@@ -47,6 +47,7 @@ interface LSP4DigitalAssetViewerProps {
   data: LSP4Metadata;
   address: string;
   tokenName: string;
+  ipfsGateway: string;
   isMetadataTampered?: boolean;
   isImageTampered?: boolean;
 }
@@ -54,16 +55,14 @@ interface LSP4DigitalAssetViewerProps {
 const LSP4DigitalAssetViewer: React.FC<LSP4DigitalAssetViewerProps> = ({
   data,
   tokenName,
+  ipfsGateway,
   isMetadataTampered = false,
   isImageTampered = false,
 }) => {
   const { name, description, links, images, icon } = data;
 
   const ipfsToGatewayUrl = (ipfsUrl: string): string => {
-    return ipfsUrl.replace(
-      'ipfs://',
-      'https://api.universalprofile.cloud/ipfs/'
-    );
+    return ipfsUrl.replace('ipfs://', ipfsGateway);
   };
 
   const bgImage =

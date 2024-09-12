@@ -168,9 +168,13 @@ export async function readInterfaces(
           !r.name.includes('SupportedStandards')
       );
       const profileUrl: DecodeDataOutput = LSP3ProfileIPFSData[0];
-      const ipfsHash = (profileUrl.value as URLDataWithHash).url.replace('ipfs://', '');
+      const ipfsHash = (profileUrl.value as URLDataWithHash).url.replace(
+        'ipfs://',
+        ''
+      );
       const ipfsUrl = `${ipfsGateway}/${ipfsHash}`;
-      const verificationData = (profileUrl.value as URLDataWithHash).verification;
+      const verificationData = (profileUrl.value as URLDataWithHash)
+        .verification;
       const LSP3ProfileMetadata = await fetch(ipfsUrl);
       console.log('LSP3ProfileMetadata from ipfs', LSP3ProfileMetadata);
       const data = await LSP3ProfileMetadata.json();
@@ -213,7 +217,10 @@ export async function readInterfaces(
           !r.name.includes('SupportedStandards')
       );
       const assetUrl: DecodeDataOutput = LSP4MetadataIPFSData[0];
-      const ipfsHash = (assetUrl.value as URLDataWithHash).url.replace('ipfs://', '');
+      const ipfsHash = (assetUrl.value as URLDataWithHash).url.replace(
+        'ipfs://',
+        ''
+      );
       const ipfsUrl = `${ipfsGateway}/${ipfsHash}`;
       const verificationData = (assetUrl.value as URLDataWithHash).verification;
       const LSP4Metadata = await fetch(ipfsUrl);

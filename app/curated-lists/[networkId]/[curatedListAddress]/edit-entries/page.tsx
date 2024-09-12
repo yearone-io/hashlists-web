@@ -177,9 +177,9 @@ export default function Page({
           setIsLoadingCuratedList(false);
         })
         .catch(error => {
-        console.error('Error fetching curated list', error);
-        setIsLoadingCuratedList(false);
-        setError('Error fetching curated list');
+          console.error('Error fetching curated list', error);
+          setIsLoadingCuratedList(false);
+          setError('Error fetching curated list');
         });
     };
     fetchCuratedList();

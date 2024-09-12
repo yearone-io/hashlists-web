@@ -151,7 +151,9 @@ export default function Page({ params }: { params: { networkId: string } }) {
           issuedAssets,
           creatorAddress as string
         );
-        router.push(`/curated-lists/${params.networkId}/${curatedListAddress}/edit-entries`);
+        router.push(
+          `/curated-lists/${params.networkId}/${curatedListAddress}/edit-entries`
+        );
       } catch (error: any) {
         console.log('Error creating curated list', error);
         setError(`Error creating curated list ${error.message}`);
