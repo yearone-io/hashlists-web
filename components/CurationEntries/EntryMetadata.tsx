@@ -51,7 +51,7 @@ const EntryMetadata = React.memo(
           <LSP3ProfileViewer
             data={interfaces.isLSP3Profile?.data[0]}
             address={addressOfEntry}
-            ipfsGateway={supportedNetworks[networkId].ipfsGateway}
+            ipfsGateway={supportedNetworks[networkId].ipfsGateway + '/'}
             isMetadataTampered={
               showVerificationWarnings &&
               !interfaces.isLSP3Profile.isMetadataVerified
@@ -65,7 +65,7 @@ const EntryMetadata = React.memo(
         {interfaces.isLSP4DigitalAsset?.status && (
           <LSP4DigitalAssetViewer
             data={interfaces.isLSP4DigitalAsset?.data[0]}
-            ipfsGateway={supportedNetworks[networkId].ipfsGateway}
+            ipfsGateway={supportedNetworks[networkId].ipfsGateway + '/'}
             address={addressOfEntry}
             tokenName={interfaces.isLSP4DigitalAsset?.data[1].value}
             isMetadataTampered={
