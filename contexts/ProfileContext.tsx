@@ -181,10 +181,36 @@ export function ProfileProvider({
     fetchProfileData();
   }, [address, chainId, walletProvider]);
 
-  /*
-   * Accessible context properties
-   * that only update on changes
-   */
+  // Detect account and network changes
+  useEffect(() => {
+    if (!walletProvider) return;
+
+    // Listen for network changes
+    walletProvider.on('chainChanged', (newChainId: string) => {
+      // Reload the current page or force refresh state
+      window.location.reload();
+    });
+
+    // Listen for account changes
+    walletProvider.on('accountsChanged', (accounts: string[]) => {
+      if (accounts.length > 0) {
+        // Update the address in your state
+        window.location.reload();
+      }
+    });
+
+    return () => {
+      if (walletProvider.removeListener) {
+        walletProvider.removeListener('chainChanged', () => {});
+        walletProvider.removeListener('accountsChanged', () => {});
+      }
+    };
+  }, [walletProvider]);
+
+  // /*
+  //  * Accessible context properties
+  //  * that only update on changes
+  //  */
   const contextProperties = useMemo(
     () => ({
       profile,
