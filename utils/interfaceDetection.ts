@@ -60,58 +60,63 @@ export async function readInterfaces(
   address: string,
   networkId: number
 ): Promise<IEntryInterfaces> {
-  let isLSP3Profile = false;
-  let isLSP4DigitalAsset = false;
-  let isLSP9Vault = false;
-  let isUknownContract = false;
-  let result: DecodeDataOutput[] = [];
-  const currentNetwork = supportedNetworks[networkId];
-  const erc725js = new ERC725(
-    [
-      ...lsp3ProfileMetadataSchema,
-      ...lsp4DigitalAssetSchema,
-      ...lsp9VaultSchema,
-    ] as ERC725JSONSchema[],
-    address,
-    currentNetwork.rpcUrl,
-    { ipfsGateway: currentNetwork.ipfsGateway }
-  );
-  result = await erc725js.getData([
-    'SupportedStandards:LSP3Profile',
-    'SupportedStandards:LSP4DigitalAsset',
-    'SupportedStandards:LSP9Vault',
-    'LSP3Profile',
-    'LSP4TokenName',
-    'LSP4TokenSymbol',
-    'LSP4Metadata',
-  ]);
-  isLSP3Profile = result[0].value == SupportedStandards.LSP3Profile.value;
-  isLSP4DigitalAsset =
-    result[1].value == SupportedStandards.LSP4DigitalAsset.value;
-  isLSP9Vault = result[2].value == SupportedStandards.LSP9Vault.value;
-  isUknownContract = !isLSP3Profile && !isLSP4DigitalAsset && !isLSP9Vault;
-  return {
-    isLSP3Profile: {
-      status: isLSP3Profile,
-      data: result.filter(
-        r => r.name.includes('LSP3') && !r.name.includes('SupportedStandards')
-      ),
-    },
-    isLP4DigitalAsset: {
-      status: isLSP4DigitalAsset,
-      data: result.filter(
-        r => r.name.includes('LSP4') && !r.name.includes('SupportedStandards')
-      ),
-    },
-    isLSP9Vault: {
-      status: isLSP9Vault,
-      data: [],
-    },
-    isUknownContract: {
-      status: isUknownContract,
-      data: [],
-    },
-  };
+  try {
+    let isLSP3Profile = false;
+    let isLSP4DigitalAsset = false;
+    let isLSP9Vault = false;
+    let isUknownContract = false;
+    let result: DecodeDataOutput[] = [];
+    const currentNetwork = supportedNetworks[networkId];
+    const erc725js = new ERC725(
+      [
+        ...lsp3ProfileMetadataSchema,
+        ...lsp4DigitalAssetSchema,
+        ...lsp9VaultSchema,
+      ] as ERC725JSONSchema[],
+      address,
+      currentNetwork.rpcUrl,
+      { ipfsGateway: currentNetwork.ipfsGateway }
+    );
+    result = await erc725js.getData([
+      'SupportedStandards:LSP3Profile',
+      'SupportedStandards:LSP4DigitalAsset',
+      'SupportedStandards:LSP9Vault',
+      'LSP3Profile',
+      'LSP4TokenName',
+      'LSP4TokenSymbol',
+      'LSP4Metadata',
+    ]);
+    isLSP3Profile = result[0].value == SupportedStandards.LSP3Profile.value;
+    isLSP4DigitalAsset =
+      result[1].value == SupportedStandards.LSP4DigitalAsset.value;
+    isLSP9Vault = result[2].value == SupportedStandards.LSP9Vault.value;
+    isUknownContract = !isLSP3Profile && !isLSP4DigitalAsset && !isLSP9Vault;
+    return {
+      isLSP3Profile: {
+        status: isLSP3Profile,
+        data: result.filter(
+          r => r.name.includes('LSP3') && !r.name.includes('SupportedStandards')
+        ),
+      },
+      isLP4DigitalAsset: {
+        status: isLSP4DigitalAsset,
+        data: result.filter(
+          r => r.name.includes('LSP4') && !r.name.includes('SupportedStandards')
+        ),
+      },
+      isLSP9Vault: {
+        status: isLSP9Vault,
+        data: [],
+      },
+      isUknownContract: {
+        status: isUknownContract,
+        data: [],
+      },
+    };
+  } catch (error) {
+    console.log('Error reading interfaces for: ', address, error);
+    return {};
+  }
 }
 
 export const getContractLabels = (interfaces: any) => {

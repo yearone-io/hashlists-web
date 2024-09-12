@@ -94,6 +94,10 @@ export const setEntriesData = async (
 
   const payloadKeys = new Array(ids.length).fill(metadataKey);
 
+  if (payloadKeys.length === 0) {
+    console.log('No entries to update, possible all were deletes');
+    return;
+  }
   return await curatedListContract.setDataBatchForTokenIds(
     ids,
     payloadKeys,
