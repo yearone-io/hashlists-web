@@ -8,6 +8,7 @@ import erc165ABI from '@/constants/ERC165ABI.json';
 import { supportedNetworks } from '@/constants/supportedNetworks';
 import { DecodeDataOutput } from '@erc725/erc725.js/build/main/src/types/decodeData';
 import { hashData } from '@erc725/erc725.js/build/main/src/lib/utils';
+import { URLDataWithHash } from '@erc725/erc725.js/build/main/src/types';
 
 /*
  * Initialize base provider to get current blockchain network
@@ -166,9 +167,10 @@ export async function readInterfaces(
           r.name.includes('LSP3Profile') &&
           !r.name.includes('SupportedStandards')
       );
-      const ipfsHash = LSP3ProfileIPFSData[0].value.url.replace('ipfs://', '');
+      const profileUrl: DecodeDataOutput = LSP3ProfileIPFSData[0];
+      const ipfsHash = (profileUrl.value as URLDataWithHash).url.replace('ipfs://', '');
       const ipfsUrl = `${ipfsGateway}/${ipfsHash}`;
-      const verificationData = LSP3ProfileIPFSData[0].value.verification;
+      const verificationData = (profileUrl.value as URLDataWithHash).verification;
       const LSP3ProfileMetadata = await fetch(ipfsUrl);
       console.log('LSP3ProfileMetadata from ipfs', LSP3ProfileMetadata);
       const data = await LSP3ProfileMetadata.json();
@@ -210,9 +212,10 @@ export async function readInterfaces(
           r.name.includes('LSP4Metadata') &&
           !r.name.includes('SupportedStandards')
       );
-      const ipfsHash = LSP4MetadataIPFSData[0].value.url.replace('ipfs://', '');
+      const assetUrl: DecodeDataOutput = LSP4MetadataIPFSData[0];
+      const ipfsHash = (assetUrl.value as URLDataWithHash).url.replace('ipfs://', '');
       const ipfsUrl = `${ipfsGateway}/${ipfsHash}`;
-      const verificationData = LSP4MetadataIPFSData[0].value.verification;
+      const verificationData = (assetUrl.value as URLDataWithHash).verification;
       const LSP4Metadata = await fetch(ipfsUrl);
       const data = await LSP4Metadata.json();
       contractMetadata.isLSP4DigitalAsset.data = [

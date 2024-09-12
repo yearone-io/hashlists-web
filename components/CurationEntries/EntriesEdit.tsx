@@ -47,7 +47,7 @@ const EntriesEdit = ({
 }: ICuratedListEdit) => {
   const [firstLoad, setFirstLoad] = useState<boolean>(false);
   const handleInputChange = (
-    e: React.ChangeEvent<HTMLInputElement>,
+    e: React.ChangeEvent<HTMLInputElement> | React.ChangeEvent<HTMLTextAreaElement>,
     index: number
   ) => {
     const { name, value } = e.target;
