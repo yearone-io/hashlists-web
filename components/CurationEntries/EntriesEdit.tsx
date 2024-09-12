@@ -1,3 +1,4 @@
+'use client';
 import React, { useState, useEffect, useCallback } from 'react';
 import {
   Box,
@@ -13,7 +14,7 @@ import {
   Tr,
   useBreakpointValue,
 } from '@chakra-ui/react';
-import { FaCheckCircle, FaPlus, FaTrash } from 'react-icons/fa';
+import { FaPlus, FaTrash } from 'react-icons/fa';
 import { isValidEVMAddress } from '@/utils/fieldValidations';
 import { ICuratedListEntry } from '@/types/lsp8Data';
 import EntryMetadata from './EntryMetadata';

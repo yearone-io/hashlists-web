@@ -15,7 +15,7 @@ export interface IEntryMetadata {
   readonly showVerificationWarnings?: boolean;
 }
 
-const EntryMetadata = ({
+const EntryMetadata = React.memo(({
   addressOfEntry,
   networkId,
   showVerificationWarnings = false,
@@ -76,6 +76,7 @@ const EntryMetadata = ({
       )}
     </Box>
   );
-};
+});
 
+EntryMetadata.displayName = 'EntryMetadata';
 export default EntryMetadata;
