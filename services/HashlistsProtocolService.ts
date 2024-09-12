@@ -1,6 +1,5 @@
 import { ERC725 } from '@erc725/erc725.js';
-import LSP4DigitalAsset from '@erc725/erc725.js/schemas/LSP4DigitalAsset.json';
-import lsp4Schema from '@erc725/erc725.js/schemas/LSP4DigitalAsset.json';
+import LSP4DigitalAssetSchema from '@erc725/erc725.js/schemas/LSP4DigitalAsset.json';
 import { ethers } from 'ethers';
 import HashlistsProtocolABI from '../abis/HashlistsProtocolABI.json';
 import { CreateFormData } from '@/types/create';
@@ -56,9 +55,9 @@ async function createMetadata(data: CreateFormData) {
     {
       imageFields: [
         {
-          images: images,
           lsp8images: [],
           lsp7images: [],
+          images: images,
         },
       ],
     },
@@ -84,19 +83,21 @@ export const createNewCuratedList = async (
     HashlistsProtocolABI,
     signer
   );
-  const erc725 = new ERC725(LSP4DigitalAsset, '', '', {});
   const metadata = await createMetadata(data);
   const lsp8CollectionMetadataIpfsHash = await pintJsonToIpfs(metadata);
   console.log('✨ Minting new NFT...', lsp8CollectionMetadataIpfsHash);
-  const curatedListEncodeMetadata = erc725.encodeData([
-    {
-      keyName: 'LSP4Metadata',
-      value: {
-        json: JSON.parse(metadata),
-        url: `ipfs://${lsp8CollectionMetadataIpfsHash}`,
+  const curatedListEncodeMetadata = ERC725.encodeData(
+    [
+      {
+        keyName: 'LSP4Metadata',
+        value: {
+          json: JSON.parse(metadata),
+          url: `ipfs://${lsp8CollectionMetadataIpfsHash}`,
+        },
       },
-    },
-  ]);
+    ],
+    LSP4DigitalAssetSchema
+  );
   const tx = await hashlistsContract.mint(
     data.title,
     data.ticker,
@@ -126,6 +127,52 @@ export const createNewCuratedList = async (
   return null;
 };
 
+export const updateProtocolMetadata = async (
+  provider: ethers.BrowserProvider,
+  hashlistsContractAddress: string,
+  data: CreateFormData
+): Promise<void> => {
+  try {
+    const signer = await provider?.getSigner();
+    const hashlistsContract = new ethers.Contract(
+      hashlistsContractAddress,
+      HashlistsProtocolABI,
+      signer
+    );
+    const protocolOwner = await hashlistsContract.owner();
+    if (
+      protocolOwner.toLowerCase() !== (await signer.getAddress()).toLowerCase()
+    ) {
+      throw new Error('Only the protocol owner can update the metadata');
+    }
+
+    const metadata = await createMetadata(data);
+    const lsp8CollectionMetadataIpfsHash = await pintJsonToIpfs(metadata);
+    const protocolEncodedMetadata = ERC725.encodeData(
+      [
+        {
+          keyName: 'LSP4Metadata',
+          value: {
+            json: JSON.parse(metadata),
+            url: `ipfs://${lsp8CollectionMetadataIpfsHash}`,
+          },
+        },
+      ],
+      LSP4DigitalAssetSchema
+    );
+    const tx = await hashlistsContract.setData(
+      protocolEncodedMetadata.keys[0],
+      protocolEncodedMetadata.values[0]
+    );
+    const receipt = await tx.wait();
+    console.log('Protocol metadata update tx:', receipt);
+  } catch (error) {
+    // @ts-ignore
+    console.error('Error updating protocol metadata', error.message);
+    alert('Error updating protocol metadata');
+  }
+};
+
 export type CuratedListData = {
   readonly address: string;
   readonly name?: string;
@@ -146,7 +193,7 @@ export const getAssetBasicInfo = async (
     const ipfsUrl = network.ipfsGateway;
     let name: string, symbol: string, metadata: any, creators: any;
 
-    const lspAsset = new ERC725(lsp4Schema, assetAddress, rpcUrl, {
+    const lspAsset = new ERC725(LSP4DigitalAssetSchema, assetAddress, rpcUrl, {
       ipfsGateway: ipfsUrl,
       gas: 20_000_000,
     });

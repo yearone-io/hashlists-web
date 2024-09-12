@@ -97,9 +97,10 @@ export default function Page({
   const urlNetworkId = parseInt(params.networkId as string);
   const toast = useToast();
 
-  const fetchListEntries = useCallback(async () => {
-    setIsLoadingEntries(true);
-    if (params.curatedListAddress && !isLoadingCuratedList) {
+  // Fetch list entry ids
+  useEffect(() => {
+    const fetchListEntries = async () => {
+      setIsLoadingEntries(true);
       try {
         const entries = await getEntries(
           urlNetworkId,
@@ -114,18 +115,10 @@ export default function Page({
       } finally {
         setIsLoadingEntries(false);
       }
-    }
-  }, [params.curatedListAddress, isLoadingCuratedList, urlNetworkId]);
+    };
 
-  // Fetch list entry ids
-  useEffect(() => {
     fetchListEntries();
-  }, [
-    fetchListEntries,
-    urlNetworkId,
-    params.curatedListAddress,
-    isLoadingCuratedList,
-  ]);
+  }, [urlNetworkId, params.curatedListAddress]);
 
   // if no errors in table get delta of entries based on differences
   // between currentTableEntries and publishedEntries around addressOfEntry
@@ -178,28 +171,19 @@ export default function Page({
   useEffect(() => {
     const fetchCuratedList = async () => {
       setIsLoadingCuratedList(true);
-      try {
-        const curatedListData = await getAssetBasicInfo(
-          urlNetworkId,
-          params.curatedListAddress as string
-        );
-        setCuratedListInfo(curatedListData);
-        setIsLoadingCuratedList(false);
-      } catch (error: any) {
-        console.error('Error fetching curated list', error);
-        setIsLoadingCuratedList(false);
-        toast({
-          title: 'Error fetching curated list',
-          description: error.message,
-          status: 'error',
-          duration: 9000,
-          isClosable: true,
+      getAssetBasicInfo(urlNetworkId, params.curatedListAddress)
+        .then(curatedListData => {
+          setCuratedListInfo(curatedListData);
+          setIsLoadingCuratedList(false);
+        })
+        .catch(error => {
+          console.error('Error fetching curated list', error);
+          setIsLoadingCuratedList(false);
+          setError('Error fetching curated list');
         });
-      }
     };
-
     fetchCuratedList();
-  }, []);
+  }, [urlNetworkId, params.curatedListAddress]);
 
   useEffect(() => {
     if (curatedListInfo) {
@@ -243,8 +227,6 @@ export default function Page({
         duration: 9000,
         isClosable: true,
       });
-      // reload entries
-      fetchListEntries();
     } catch (error: any) {
       console.error('Error publishing entries', error);
       toast({

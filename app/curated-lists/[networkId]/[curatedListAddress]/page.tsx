@@ -179,7 +179,7 @@ export default function CuratedList({
       <Flex gap={90} flexDir={['column', 'column', 'row']}>
         {renderCuratedList()}
       </Flex>
-      {isOwnerConnected && (
+      {isOwnerConnected && !isLoadingCuratedList && (
         <Link
           href={`/curated-lists/${params.networkId}/${params.curatedListAddress}/edit-entries`}
         >

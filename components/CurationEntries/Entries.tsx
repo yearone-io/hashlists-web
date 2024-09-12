@@ -1,15 +1,21 @@
 import {
   Box,
+  Flex,
+  IconButton,
   Table,
   Tbody,
   Td,
   Th,
   Thead,
+  Tooltip,
   Tr,
   useBreakpointValue,
 } from '@chakra-ui/react';
 import { ICuratedListEntry } from '@/types/lsp8Data';
 import EntryMetadata from './EntryMetadata';
+import { formatAddress } from '@/utils/utils';
+import { InfoIcon, CopyIcon } from '@chakra-ui/icons';
+import { useState } from 'react';
 
 export interface ICuratedListView {
   readonly entries: ICuratedListEntry[];
@@ -19,6 +25,14 @@ export interface ICuratedListView {
 
 const Entries = ({ entries, isLoading, networkId }: ICuratedListView) => {
   const tableWidth = useBreakpointValue({ base: '100%', md: 'auto' });
+  const [copiedAddress, setCopiedAddress] = useState<string | null>(null);
+
+  const handleCopy = (address: string) => {
+    navigator.clipboard.writeText(address).then(() => {
+      setCopiedAddress(address);
+      setTimeout(() => setCopiedAddress(null), 2000); // Clear copied state after 2 seconds
+    });
+  };
 
   if (isLoading) {
     return <Box>Loading...</Box>;
@@ -33,7 +47,7 @@ const Entries = ({ entries, isLoading, networkId }: ICuratedListView) => {
         width={tableWidth}
         minWidth="100%"
       >
-        <Thead>
+        <Thead display={'none'}>
           <Tr>
             <Th
               border="1px solid var(--chakra-colors-hashlists-grey)"
@@ -58,19 +72,46 @@ const Entries = ({ entries, isLoading, networkId }: ICuratedListView) => {
         <Tbody>
           {entries.map((entry, index) => (
             <Tr key={`${index}`}>
-              <Td border="1px solid var(--chakra-colors-hashlists-grey)">
-                <Box color="hashlists.grey" border="none">
-                  {entry.addressOfEntry}
-                </Box>
+              <Td border="1px solid white">
+                <Flex
+                  flexDirection={'row'}
+                  gap={2}
+                  alignItems={'center'}
+                  justifyContent={'center'}
+                >
+                  <Box color="hashlists.grey" border="none">
+                    {formatAddress(entry.addressOfEntry)}
+                  </Box>
+                  <Tooltip
+                    label={
+                      copiedAddress === entry.addressOfEntry
+                        ? 'Copied!'
+                        : 'Copy full address'
+                    }
+                    hasArrow
+                    placement="top"
+                    bg="hashlists.grey"
+                  >
+                    <IconButton
+                      aria-label="Copy Address"
+                      icon={<CopyIcon />}
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => handleCopy(entry.addressOfEntry)}
+                    />
+                  </Tooltip>
+                </Flex>
               </Td>
-              <Td border="1px solid var(--chakra-colors-hashlists-grey)">
+              <Td border="1px solid white">
                 <Box color="hashlists.grey" border="none">
                   {entry.curatorNote}
                 </Box>
               </Td>
               <Td
                 color="hashlists.grey"
-                border="1px solid var(--chakra-colors-hashlists-grey)"
+                border="1px solid white"
+                minWidth={'320px'}
+                pt={4}
               >
                 <EntryMetadata
                   addressOfEntry={entry.addressOfEntry}

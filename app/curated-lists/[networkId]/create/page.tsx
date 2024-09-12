@@ -8,6 +8,7 @@ import {
   BreadcrumbItem,
   BreadcrumbLink,
   Flex,
+  Text,
   useToast,
 } from '@chakra-ui/react';
 import CreateLSP8Collection from '@/components/CreateLSP8Collection';
@@ -24,7 +25,6 @@ import { creationSteps, getNetwork } from '@/utils/utils';
 import { useProfile } from '@/contexts/ProfileContext';
 import { registerAssets } from '@/services/AssetRegistrationService';
 import WalletNetworkSelectorButton from '@/components/AppNetworSelectorDropdown';
-import { supportedNetworks } from '@/constants/supportedNetworks';
 
 export default function Page({ params }: { params: { networkId: string } }) {
   // initiate toast
@@ -37,6 +37,7 @@ export default function Page({ params }: { params: { networkId: string } }) {
   const { walletProvider } = useWeb3ModalProvider();
   const { issuedAssets, setIssuedAssets } = useProfile();
   const [isUserConnected, setIsUserConnected] = useState<boolean>(false);
+  const [error, setError] = useState<string>();
   const [collectionData, setCollectionData] = useState<CreateFormData>({
     title: '',
     ticker: '',
@@ -84,75 +85,48 @@ export default function Page({ params }: { params: { networkId: string } }) {
     chainId: number,
     data: CreateFormData
   ) => {
-    try {
-      const currentNetwork = getNetwork(chainId);
-      const curatedListAddress = await createNewCuratedList(
-        provider,
-        currentNetwork.hashlistsProtocolAddress,
-        data
-      );
-      toast({
-        title: 'Success',
-        description: `Curated List created, now registering assets...`,
-        status: 'success',
-        duration: 5000,
-        isClosable: true,
-      });
-      return curatedListAddress;
-    } catch (error: any) {
-      console.error('Error creating curated list', error);
-      toast({
-        title: 'Error',
-        description: `Error creating curated list`,
-        status: 'error',
-        duration: 5000,
-        isClosable: true,
-      });
-      return null;
-    }
+    const currentNetwork = getNetwork(chainId);
+    const curatedListAddress = await createNewCuratedList(
+      provider,
+      currentNetwork.hashlistsProtocolAddress,
+      data
+    );
+    toast({
+      title: 'Success',
+      description: `Curated List created, now registering assets...`,
+      status: 'success',
+      duration: 5000,
+      isClosable: true,
+    });
+    return curatedListAddress;
   };
 
-  const registerCuratedListAssets = async (
+  const registerIssuedAsset = async (
     provider: BrowserProvider,
     chainId: number,
     curatedListAddress: string | null,
     issuedAssets: string[],
     creatorAddress: string
   ) => {
-    try {
-      if (
-        curatedListAddress &&
-        walletProvider &&
-        // @ts-ignore
-        walletProvider.isUniversalProfileExtension &&
-        creatorAddress === address
-      ) {
-        const currentNetwork = getNetwork(chainId);
-        await registerAssets(provider, currentNetwork, issuedAssets, [
-          curatedListAddress,
-        ]);
-        toast({
-          title: 'Success',
-          description: `Verified your UP as the curator!`,
-          status: 'success',
-          duration: 5000,
-          isClosable: true,
-        });
-        setIssuedAssets([...issuedAssets, curatedListAddress]);
-      }
-      router.push(
-        `/curated-lists/${chainId}/${curatedListAddress}/edit-entries`
-      );
-    } catch (error: any) {
-      console.error('Error registering assets', error);
+    if (
+      curatedListAddress &&
+      walletProvider &&
+      // @ts-ignore
+      walletProvider.isUniversalProfileExtension &&
+      creatorAddress === address
+    ) {
+      const currentNetwork = getNetwork(chainId);
+      await registerAssets(provider, currentNetwork, issuedAssets, [
+        curatedListAddress,
+      ]);
       toast({
-        title: 'Error',
-        description: `Error registering assets`,
-        status: 'error',
+        title: 'Success',
+        description: `Verified your UP as the curator!`,
+        status: 'success',
         duration: 5000,
         isClosable: true,
       });
-      return null;
+      setIssuedAssets([...issuedAssets, curatedListAddress]);
     }
   };
 
@@ -161,20 +135,29 @@ export default function Page({ params }: { params: { networkId: string } }) {
     const provider = new BrowserProvider(walletProvider as Eip1193Provider);
     await setIpfsData(data);
     if (provider && walletNetworkId) {
-      const curatedListAddress = await createList(
-        provider,
-        walletNetworkId,
-        data
-      );
-      const creatorAddress = address;
-      console.log('Registering assets...', curatedListAddress);
-      await registerCuratedListAssets(
-        provider,
-        walletNetworkId,
-        curatedListAddress,
-        issuedAssets,
-        creatorAddress as string
-      );
+      try {
+        const curatedListAddress = await createList(
+          provider,
+          walletNetworkId,
+          data
+        );
+
+        const creatorAddress = address;
+        console.log('Registering assets...', curatedListAddress);
+        await registerIssuedAsset(
+          provider,
+          walletNetworkId,
+          curatedListAddress,
+          issuedAssets,
+          creatorAddress as string
+        );
+        router.push(
+          `/curated-lists/${params.networkId}/${curatedListAddress}/edit-entries`
+        );
+      } catch (error: any) {
+        console.log('Error creating curated list', error);
+        setError(`Error creating curated list ${error.message}`);
+      }
     }
   };
 
@@ -228,6 +211,9 @@ export default function Page({ params }: { params: { networkId: string } }) {
             initialData={collectionData}
             networkId={parseInt(params.networkId)}
           />
+          <Text mt={4} color={'red'}>
+            {error}
+          </Text>
         </Box>
       </Flex>
     </>

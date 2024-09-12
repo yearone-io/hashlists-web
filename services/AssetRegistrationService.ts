@@ -10,7 +10,14 @@ export async function registerAssets(
   currentNetwork: any,
   issuedAssets: string[],
   newAssets: string[]
-): Promise<string> {
+): Promise<void> {
+  issuedAssets = issuedAssets.map(asset => asset.toLowerCase());
+  newAssets = newAssets.filter(
+    asset => !issuedAssets.includes(asset.toLowerCase())
+  );
+  if (newAssets.length === 0) {
+    return;
+  }
   const signer = await provider?.getSigner();
   // create ERC725 instance
   const erc725 = new ERC725(
@@ -55,7 +62,7 @@ export async function registerAssets(
     signer
   );
 
-  return myUniversalProfileContract
+  myUniversalProfileContract
     .setDataBatch(lsp12DataKeys, lsp12Values)
     .then((tx: any) => {
       // Reset new asset list
