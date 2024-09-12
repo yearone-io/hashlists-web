@@ -19,7 +19,7 @@ interface AssetCardProps {
   chainId: number;
 }
 
-export default function CuratedListCard({ asset, chainId }: AssetCardProps) {
+const CuratedListCard = React.memo(({ asset, chainId }: AssetCardProps) => {
   const urlNetwork = getNetwork(chainId);
 
   const [creatorName, setCreatorName] = useState<string>(
@@ -115,4 +115,7 @@ export default function CuratedListCard({ asset, chainId }: AssetCardProps) {
       </Flex>
     </Box>
   );
-}
+});
+
+CuratedListCard.displayName = 'CuratedListCard';
+export default CuratedListCard;

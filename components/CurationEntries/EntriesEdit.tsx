@@ -1,3 +1,5 @@
+'use client';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
   Box,
   Button,
@@ -6,12 +8,13 @@ import {
   Table,
   Tbody,
   Td,
+  Textarea,
   Th,
   Thead,
   Tr,
   useBreakpointValue,
 } from '@chakra-ui/react';
-import { FaCheckCircle, FaPlus, FaTrash } from 'react-icons/fa';
+import { FaPlus, FaTrash } from 'react-icons/fa';
 import { isValidEVMAddress } from '@/utils/fieldValidations';
 import { ICuratedListEntry } from '@/types/lsp8Data';
 import EntryMetadata from './EntryMetadata';
@@ -43,8 +46,11 @@ const EntriesEdit = ({
   isPublishing,
   networkId,
 }: ICuratedListEdit) => {
+  const [firstLoad, setFirstLoad] = useState<boolean>(false);
   const handleInputChange = (
-    e: React.ChangeEvent<HTMLInputElement>,
+    e:
+      | React.ChangeEvent<HTMLInputElement>
+      | React.ChangeEvent<HTMLTextAreaElement>,
     index: number
   ) => {
     const { name, value } = e.target;
@@ -90,7 +96,7 @@ const EntriesEdit = ({
     );
   };
 
-  const handleAddNewItem = () => {
+  const handleAddNewItem = useCallback(() => {
     onEditEntry(
       {
         data: {
@@ -102,7 +108,7 @@ const EntriesEdit = ({
       },
       entries.length
     );
-  };
+  }, [entries.length, onEditEntry]);
 
   const handleRemoveItem = (index: number) => {
     onEditEntry(
@@ -122,6 +128,15 @@ const EntriesEdit = ({
     onPublishEntries();
   };
 
+  useEffect(() => {
+    if (firstLoad === false && isLoading === false) {
+      setFirstLoad(true);
+      if (!entries || entries.length === 0) {
+        handleAddNewItem();
+      }
+    }
+  }, [handleAddNewItem, isLoading, firstLoad, entries]);
+
   const tableWidth = useBreakpointValue({ base: '100%', md: 'auto' });
 
   if (isLoading) {
@@ -137,7 +152,7 @@ const EntriesEdit = ({
         width={tableWidth}
         minWidth="100%"
       >
-        <Thead>
+        <Thead display={'none'}>
           <Tr>
             <Th
               border="1px solid var(--chakra-colors-hashlists-grey)"
@@ -157,39 +172,36 @@ const EntriesEdit = ({
             >
               Extracted Interfaces
             </Th>
-            <Th
-              border="1px solid var(--chakra-colors-hashlists-grey)"
-              w="50px"
-              textTransform={'none'}
-            >
-              Status
-            </Th>
             <Th border="1px solid white" w="50px"></Th>
           </Tr>
         </Thead>
         <Tbody>
           {entries.map((entry, index) => (
             <Tr key={`${index}`}>
-              <Td border="1px solid var(--chakra-colors-hashlists-grey)">
+              <Td border="1px solid white">
                 <Input
                   color="hashlists.grey"
                   name="addressOfEntry"
                   value={entry.data.addressOfEntry}
                   onChange={e => handleInputChange(e, index)}
-                  placeholder="Paste item contract address"
+                  placeholder="Add a contract address"
                   border="none"
                   autoComplete="off"
                   isDisabled={isPublishing}
                   maxLength={42}
+                  minW={'220px'}
                 />
+                {entry.error.status === true && (
+                  <Box color="red">{entry.error.message}</Box>
+                )}
               </Td>
-              <Td border="1px solid var(--chakra-colors-hashlists-grey)">
-                <Input
+              <Td border="1px solid white">
+                <Textarea
                   color="hashlists.grey"
                   name="curatorNote"
                   value={entry.data.curatorNote}
                   onChange={e => handleInputChange(e, index)}
-                  placeholder="Describe the reasoning behind your curation"
+                  placeholder="Describe curation reason"
                   border="none"
                   autoComplete="off"
                   isDisabled={isPublishing}
@@ -197,24 +209,14 @@ const EntriesEdit = ({
               </Td>
               <Td
                 color="hashlists.grey"
-                border="1px solid var(--chakra-colors-hashlists-grey)"
+                border="1px solid white"
+                minWidth={'320px'}
+                pt={2}
               >
                 <EntryMetadata
                   addressOfEntry={entry.data.addressOfEntry}
                   networkId={networkId}
                 />
-              </Td>
-              <Td
-                border="1px solid var(--chakra-colors-hashlists-grey)"
-                w="50px"
-              >
-                <Flex justifyContent={'center'} w="50px">
-                  {entry.error.status === false ? (
-                    <FaCheckCircle color="var(--chakra-colors-hashlists-grey)" />
-                  ) : (
-                    <Box color="red">{entry.error.message}</Box>
-                  )}
-                </Flex>
               </Td>
               <Td border="1px solid white" w="50px">
                 <Button
@@ -241,9 +243,11 @@ const EntriesEdit = ({
           mt={4}
           onClick={handleAddNewItem}
           size={'sm'}
+          isDisabled={!readyToPublish}
+          isLoading={isPublishing}
         >
           <Flex flexDirection={'row'} gap={2} alignItems={'center'}>
-            <Box color="hashlists.grey">Add entry</Box>
+            <Box color="hashlists.grey">Add curation entry</Box>
             <FaPlus size={'12px'} color="var(--chakra-colors-hashlists-grey)" />
           </Flex>
         </Button>
