@@ -119,11 +119,11 @@ export default function MainImageUpload({
             Upload main image
           </Button>
           <Box fontSize="sm" color="#053241" mt={2}>
-            Recommended resolution 1800 x 900
+            Must be a square image
           </Box>
         </Flex>
       )}
-      <Text color={'warning'}>{error}</Text>
+      <Text color={'red'}>{error}</Text>
     </FormControl>
   );
 }
