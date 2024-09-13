@@ -23,7 +23,6 @@ import SignInBox from '@/components/SignInBox';
 import { BrowserProvider, Eip1193Provider } from 'ethers';
 import { pinFileToIPFS } from '@/utils/ipfs';
 import { creationSteps, getNetwork } from '@/utils/utils';
-import { useProfile } from '@/contexts/ProfileContext';
 import WalletNetworkSelectorButton from '@/components/AppNetworSelectorDropdown';
 import { fetchImageAsFile } from '@/utils/interfaceDetection';
 import {
@@ -43,7 +42,6 @@ export default function EditCuratedListMetadata({
     isConnected,
   } = useWeb3ModalAccount();
   const { walletProvider } = useWeb3ModalProvider();
-  const { issuedAssets, setIssuedAssets } = useProfile();
   const [isUserConnected, setIsUserConnected] = useState<boolean>(false);
   const [error, setError] = useState<string>();
   const [isLoading, setIsLoading] = useState<boolean>(true);
@@ -98,7 +96,6 @@ export default function EditCuratedListMetadata({
             imageIpfsHash: imageData?.url.split('/')[-1] || null,
             by: fetchedData.creators[0],
           });
-          console.log('collectionData', collectionData);
           setIsLoading(false);
         }
       } catch (error) {
@@ -112,15 +109,8 @@ export default function EditCuratedListMetadata({
         });
       }
     };
-
     fetchData();
-  }, [
-    params.curatedListAddress,
-    params.networkId,
-    setIsLoading,
-    collectionData,
-    toast,
-  ]);
+  }, [params.curatedListAddress, params.networkId, setIsLoading, toast]);
 
   const setIpfsData = async (data: CreateFormData) => {
     try {
@@ -151,7 +141,6 @@ export default function EditCuratedListMetadata({
     data: CreateFormData
   ) => {
     const currentNetwork = getNetwork(chainId);
-
     await updateCuratedListDetails(
       provider,
       params.curatedListAddress,
@@ -168,14 +157,17 @@ export default function EditCuratedListMetadata({
   };
 
   const handleUpdateCollection = async (data: CreateFormData) => {
-    if (!isConnected) alert('User disconnected');
+    if (!isConnected) {
+      alert('User disconnected');
+      return;
+    }
     const provider = new BrowserProvider(walletProvider as Eip1193Provider);
     await setIpfsData(data);
     if (provider && walletNetworkId) {
       try {
         await updateList(provider, walletNetworkId, data);
         router.push(
-          `/curated-lists/${params.networkId}/${params.curatedListAddress}/edit-entries`
+          `/curated-lists/${params.networkId}/${params.curatedListAddress}`
         );
       } catch (error: any) {
         console.log('Error updating curated list', error);
