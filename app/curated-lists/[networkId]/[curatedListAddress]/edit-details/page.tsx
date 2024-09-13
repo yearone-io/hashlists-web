@@ -109,8 +109,16 @@ export default function EditCuratedListMetadata({
         });
       }
     };
-    fetchData();
-  }, [params.curatedListAddress, params.networkId, setIsLoading, toast]);
+    if (isLoading) {
+      fetchData();
+    }
+  }, [
+    params.curatedListAddress,
+    params.networkId,
+    isLoading,
+    setIsLoading,
+    toast,
+  ]);
 
   const setIpfsData = async (data: CreateFormData) => {
     try {

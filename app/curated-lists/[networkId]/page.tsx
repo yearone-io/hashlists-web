@@ -143,7 +143,11 @@ export default function Page({
           gap={6}
         >
           {Array.from(curatedItems).map(item => (
-            <CuratedListSmallCard key={item.address} item={item} />
+            <CuratedListSmallCard
+              chainId={item.networkId as number}
+              key={item.address}
+              asset={item}
+            />
           ))}
         </Grid>
       );
