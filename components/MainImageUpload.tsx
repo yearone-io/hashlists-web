@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Flex,
   Box,
@@ -13,11 +13,23 @@ import { CloseIcon } from '@chakra-ui/icons';
 
 export default function MainImageUpload({
   onFileChanged,
+  initialImage,
 }: {
   onFileChanged: (src: { file: File; width: number; height: number }) => void;
+  initialImage?: File;
 }) {
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    if (initialImage) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setSelectedImage(reader.result as string);
+      };
+      reader.readAsDataURL(initialImage);
+    }
+  }, [initialImage]);
 
   const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];

@@ -106,6 +106,25 @@ export async function fetchImageBytes(
   return new Uint8Array(await imageBlob.arrayBuffer());
 }
 
+export const fetchImageAsFile = async (
+  ipfsGateway: string,
+  ipfsUrl: string
+): Promise<File | null> => {
+  try {
+    const ipfsHash = ipfsUrl.replace('ipfs://', '');
+    const imageUrl = `${ipfsGateway}/${ipfsHash}`;
+    const response = await fetch(imageUrl);
+    const blob = await response.blob();
+
+    // Convert Blob to File by creating a new File object
+    const file = new File([blob], ipfsHash, { type: blob.type });
+    return file;
+  } catch (error) {
+    console.error('Error fetching image from URL:', error);
+    return null;
+  }
+};
+
 // Generic function to verify all images in an array
 async function verifyImageDataArray(
   imageDataArray: any[],
@@ -177,11 +196,12 @@ export async function readInterfaces(
         .verification;
       const LSP3ProfileMetadata = await fetch(ipfsUrl);
       console.log('LSP3ProfileMetadata from ipfs', LSP3ProfileMetadata);
-      const data = await LSP3ProfileMetadata.json();
+      const rawData = await LSP3ProfileMetadata.text();
+      const data = JSON.parse(rawData);
       contractMetadata.isLSP3Profile.data = [data.LSP3Profile];
       contractMetadata.isLSP3Profile.isMetadataVerified =
         await verifyDataIntegrity(
-          JSON.stringify(data),
+          rawData,
           verificationData.data,
           verificationData.method
         );

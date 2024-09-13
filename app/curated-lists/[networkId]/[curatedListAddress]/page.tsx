@@ -175,17 +175,47 @@ export default function CuratedList({
             {curatedListInfo?.name}
           </BreadcrumbLink>
         </BreadcrumbItem>
+        {isOwnerConnected && !isLoadingCuratedList && (
+          <Flex
+            flexDirection={'row'}
+            gap={2}
+            justifyContent={'center'}
+            alignItems={'center'}
+          >
+            <Link
+              href={`/curated-lists/${params.networkId}/${params.curatedListAddress}/edit-details`}
+            >
+              <Button
+                color={'hashlists.grey'}
+                borderRadius="10px"
+                border="1px solid var(--chakra-colors-hashlists-grey)"
+                fontFamily={'Montserrat'}
+                fontWeight={500}
+                backgroundColor={'hashlists.yellow'}
+              >
+                Edit Details
+              </Button>
+            </Link>
+            <Link
+              href={`/curated-lists/${params.networkId}/${params.curatedListAddress}/edit-entries`}
+            >
+              <Button
+                color={'hashlists.grey'}
+                borderRadius="10px"
+                border="1px solid var(--chakra-colors-hashlists-grey)"
+                fontFamily={'Montserrat'}
+                fontWeight={500}
+                backgroundColor={'hashlists.yellow'}
+              >
+                Edit Entries
+              </Button>
+            </Link>
+          </Flex>
+        )}
       </Breadcrumb>
       <Flex gap={90} flexDir={['column', 'column', 'row']}>
         {renderCuratedList()}
       </Flex>
-      {isOwnerConnected && !isLoadingCuratedList && (
-        <Link
-          href={`/curated-lists/${params.networkId}/${params.curatedListAddress}/edit-entries`}
-        >
-          <Button>Edit Entries</Button>
-        </Link>
-      )}
       <Entries
         networkId={parseInt(params.networkId)}
         entries={currentTableEntries}
