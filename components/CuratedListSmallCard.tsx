@@ -9,136 +9,149 @@ import {
   Link,
 } from '@chakra-ui/react';
 import React, { useEffect, useState } from 'react';
-import { ILSP8Asset } from '@/types/lsp8Data';
+import { ILSP8Asset, ILSP8Metadata } from '@/types/lsp8Data';
 import { formatAddress, getNetwork, truncateText } from '@/utils/utils';
-import { useRouter } from 'next/navigation';
 import { getProfileBasicInfo } from '@/utils/universalProfile';
 import NextLink from 'next/link';
 
 interface CuratedListSmallCardProps {
-  item: ILSP8Asset;
+  asset: ILSP8Asset;
+  chainId: number;
 }
 
-export default function CuratedListSmallCard({
-  item,
-}: CuratedListSmallCardProps) {
-  const router = useRouter();
-  const currentNetwork = getNetwork(item.networkId as number);
+const CuratedListSmallCard = React.memo(
+  ({ asset, chainId }: CuratedListSmallCardProps) => {
+    const urlNetwork = getNetwork(chainId);
 
-  const [creatorName, setCreatorName] = useState<string>(
-    formatAddress(item.creators[0])
-  );
-  const [creatorAvatar, setCreatorAvatar] = useState<string | null>();
-  const hasUPSupport = currentNetwork.hasUPSupport;
-
-  useEffect(() => {
-    if (hasUPSupport) {
-      getProfileBasicInfo(item.networkId!, item.creators[0]).then(
-        profileData => {
-          setCreatorName(profileData.upName || formatAddress(item.creators[0]));
-          setCreatorAvatar(profileData.avatar || null);
-        }
-      );
-    }
-  });
-
-  const extractImageUrl = (item: ILSP8Asset) => {
-    const gatewayUrl = currentNetwork.ipfsGateway;
-    const link =
-      item.metadata?.images?.[0]?.[0]?.url.replace(
-        'ipfs://',
-        gatewayUrl + '/'
-      ) || null;
-
-    return link ? (
-      <Image
-        src={link}
-        alt={item.name}
-        objectFit="cover"
-        height="200px"
-        width="100%"
-      />
-    ) : (
-      <Box
-        height="200px"
-        bg="gray.200"
-        display="flex"
-        alignItems="center"
-        justifyContent="center"
-      >
-        <Text color="gray.500">No Image Available</Text>
-      </Box>
+    const [creatorName, setCreatorName] = useState<string>(
+      formatAddress(asset.creators[0])
     );
-  };
+    const [creatorAvatar, setCreatorAvatar] = useState<string | null>();
 
-  return (
-    <Link
-      href={`/curated-lists/${item.networkId}/${item.address}`}
-      _hover={{ textDecoration: 'none' }}
-      as={NextLink}
-      legacyBehavior={true}
-    >
-      <Box
-        key={item.address}
-        maxW="sm"
-        borderWidth="1px"
-        borderRadius="lg"
-        overflow="hidden"
-        _hover={{ shadow: 'md', cursor: 'pointer' }}
-      >
-        <Box p="6">
-          <Stack spacing={3}>
-            <Text
-              fontSize="xl"
-              fontWeight="bold"
-              lineHeight="30px"
-              color="hashlists.grey"
-            >
-              {item.name}
-            </Text>
-            <Flex>
-              <HStack>
-                <Text fontWeight="bold" color="hashlists.grey">
-                  By:
-                </Text>
-                {creatorAvatar && (
-                  <Avatar src={creatorAvatar} height={'20px'} width={'20px'} />
-                )}
-                <Link href={`/curators/${item.creators[0]}/curated-lists`}>
-                  {creatorName}
-                </Link>
-              </HStack>
-            </Flex>
-            <Flex>
-              {item.metadata?.links && item.metadata?.links.length > 0 && (
-                <Box mr="10px">🔗:</Box>
-              )}
+    useEffect(() => {
+      if (urlNetwork.hasUPSupport) {
+        getProfileBasicInfo(chainId, asset.creators[0]).then(profileData => {
+          setCreatorName(
+            profileData.upName || formatAddress(asset.creators[0])
+          );
+          setCreatorAvatar(profileData.avatar || null);
+        });
+      }
+    }, [chainId, asset.creators, urlNetwork]);
 
-              {item.metadata?.links &&
-                item.metadata?.links.length > 0 &&
-                item.metadata?.links.map((link, index) => (
-                  <React.Fragment key={link.url}>
-                    <Box fontWeight="bold" fontSize="md" color="hashlists.grey">
-                      <Link href={link.url} target="_blank" rel="noreferrer">
-                        {link.title}
-                      </Link>
-                    </Box>
-                    {index < item.metadata!.links.length - 1 && (
-                      <Text as="span" mx={2} color="hashlists.grey">
-                        |
-                      </Text>
-                    )}
-                  </React.Fragment>
-                ))}
-            </Flex>
-            {extractImageUrl(item)}
-            <Box color="hashlists.grey">
-              {item.metadata?.description &&
-                truncateText(item.metadata?.description, 70)}
-            </Box>
-          </Stack>
+    if (!asset.metadata) {
+      return null;
+    }
+
+    const { name, description, links } = asset.metadata as ILSP8Metadata;
+
+    const extractImageUrl = (asset: ILSP8Asset) => {
+      const currentNetwork = getNetwork(chainId);
+      const gatewayUrl = currentNetwork.ipfsGateway;
+      const link =
+        asset.metadata?.images?.[0]?.[0]?.url.replace(
+          'ipfs://',
+          gatewayUrl + '/'
+        ) || null;
+
+      return link ? (
+        <Image
+          src={link}
+          alt={name}
+          objectFit="cover"
+          height="200px"
+          width="100%"
+        />
+      ) : (
+        <Box
+          height="200px"
+          bg="gray.200"
+          display="flex"
+          alignItems="center"
+          justifyContent="center"
+        >
+          <Text color="gray.500">No Image Available</Text>
         </Box>
-      </Box>
-    </Link>
-  );
-}
+      );
+    };
+
+    return (
+      <Link
+        href={`/curated-lists/${asset.networkId}/${asset.address}`}
+        _hover={{ textDecoration: 'none' }}
+        as={NextLink}
+        legacyBehavior={true}
+      >
+        <Box
+          key={asset.address}
+          maxW="sm"
+          borderWidth="1px"
+          borderRadius="lg"
+          overflow="hidden"
+          _hover={{ shadow: 'md', cursor: 'pointer' }}
+        >
+          <Box p="6">
+            <Stack spacing={3}>
+              <Text
+                fontSize="xl"
+                fontWeight="bold"
+                lineHeight="30px"
+                color="hashlists.grey"
+              >
+                {name}
+              </Text>
+              <Flex>
+                <HStack>
+                  <Text fontWeight="bold" color="hashlists.grey">
+                    By:
+                  </Text>
+                  {creatorAvatar && (
+                    <Avatar
+                      src={creatorAvatar}
+                      height={'20px'}
+                      width={'20px'}
+                    />
+                  )}
+                  <Link href={`/curators/${asset.creators[0]}/curated-lists`}>
+                    {creatorName}
+                  </Link>
+                </HStack>
+              </Flex>
+              <Flex>
+                {links && links.length > 0 && <Box mr="10px">🔗:</Box>}
+
+                {links &&
+                  links.length > 0 &&
+                  links.map((link, index) => (
+                    <React.Fragment key={link.url}>
+                      <Box
+                        fontWeight="bold"
+                        fontSize="md"
+                        color="hashlists.grey"
+                      >
+                        <Link href={link.url} target="_blank" rel="noreferrer">
+                          {link.title}
+                        </Link>
+                      </Box>
+                      {index < links.length - 1 && (
+                        <Text as="span" mx={2} color="hashlists.grey">
+                          |
+                        </Text>
+                      )}
+                    </React.Fragment>
+                  ))}
+              </Flex>
+              {extractImageUrl(asset)}
+              <Box color="hashlists.grey">
+                {description && truncateText(description, 70)}
+              </Box>
+            </Stack>
+          </Box>
+        </Box>
+      </Link>
+    );
+  }
+);
+
+CuratedListSmallCard.displayName = 'CuratedListCard';
+export default CuratedListSmallCard;
