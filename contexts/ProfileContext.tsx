@@ -181,10 +181,33 @@ export function ProfileProvider({
     fetchProfileData();
   }, [address, chainId, walletProvider]);
 
-  /*
-   * Accessible context properties
-   * that only update on changes
-   */
+  // Detect account and network changes
+  useEffect(() => {
+    if (!walletProvider) return;
+
+    // Reload the current page or force refresh state
+    // We need to update because switching networks can change the profile data like the address
+    // the current modal doesn't change the address when switching networks
+    const handleChainChanged = () => {
+      window.location.reload();
+    };
+
+    // Add event listeners
+    (walletProvider as any).on('chainChanged', handleChainChanged);
+
+    // Cleanup event listeners on component unmount
+    return () => {
+      (walletProvider as any).removeListener(
+        'chainChanged',
+        handleChainChanged
+      );
+    };
+  }, [walletProvider]);
+
+  // /*
+  //  * Accessible context properties
+  //  * that only update on changes
+  //  */
   const contextProperties = useMemo(
     () => ({
       profile,
