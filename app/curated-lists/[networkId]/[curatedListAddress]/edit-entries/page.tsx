@@ -1,5 +1,5 @@
 'use client';
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Box,
   Flex,
@@ -11,6 +11,7 @@ import {
   BreadcrumbLink,
   Button,
   VStack,
+  Spinner,
 } from '@chakra-ui/react';
 import Error from 'next/error';
 import { getAssetBasicInfo } from '@/services/HashlistsProtocolService';
@@ -23,7 +24,7 @@ import FormStepper from '@/components/FormStepper';
 import CuratedListCard from '@/components/CuratedListCard';
 import { ICuratedListEntry, ILSP8Asset } from '@/types/lsp8Data';
 import { creationSteps, validNetworkIds } from '@/utils/utils';
-import { BrowserProvider, Contract, Eip1193Provider } from 'ethers';
+import { BrowserProvider, Eip1193Provider } from 'ethers';
 import {
   useSwitchNetwork,
   useWeb3ModalAccount,
@@ -80,7 +81,6 @@ export default function Page({
   const [error, setError] = useState<string>();
   const [isPublishingEntries, setIsPublishingEntries] =
     useState<boolean>(false);
-  const [isCollectionOwner, setIsCollectionOwner] = useState<boolean>(false);
   const [connectedNetworkId, setConnectedNetworkId] = useState<number>();
 
   const [curatedListInfo, setCuratedListInfo] = useState<ILSP8Asset | null>(
@@ -184,15 +184,6 @@ export default function Page({
     };
     fetchCuratedList();
   }, [urlNetworkId, params.curatedListAddress]);
-
-  useEffect(() => {
-    if (curatedListInfo) {
-      setIsCollectionOwner(
-        curatedListInfo.creators?.length > 0 &&
-          walletAddress === curatedListInfo.creators[0]
-      );
-    }
-  }, [curatedListInfo, walletAddress]);
 
   useEffect(() => {
     setIsUserConnected(isConnected);
@@ -414,7 +405,75 @@ export default function Page({
     );
   }
 
-  if (!isLoadingCuratedList && !isCollectionOwner) {
+  if (isLoadingCuratedList) {
+    return (
+      <>
+        <Center>
+          <Spinner size="xl" />
+        </Center>
+      </>
+    );
+  }
+
+  if (
+    curatedListInfo &&
+    curatedListInfo.creators?.length > 0 &&
+    walletAddress === curatedListInfo.creators[0]
+  ) {
+    return (
+      <>
+        <Breadcrumb
+          separator="/"
+          color={'hashlists.orange'}
+          fontFamily={'Tomorrow'}
+          fontWeight={600}
+        >
+          <BreadcrumbItem>
+            <BreadcrumbLink href="/">#</BreadcrumbLink>
+          </BreadcrumbItem>
+          <BreadcrumbItem>
+            <BreadcrumbLink href={`/curated-lists/${params.networkId}`}>
+              {`${supportedNetworks[params.networkId].name} Curations`}
+            </BreadcrumbLink>
+          </BreadcrumbItem>
+          <BreadcrumbItem>
+            <BreadcrumbLink
+              href={`/curated-lists/${params.networkId}/${params.curatedListAddress}`}
+            >
+              {curatedListInfo?.name}
+            </BreadcrumbLink>
+          </BreadcrumbItem>
+          <BreadcrumbItem>
+            <BreadcrumbLink href="">Edit</BreadcrumbLink>
+          </BreadcrumbItem>
+          <BreadcrumbItem isCurrentPage>
+            <BreadcrumbLink href="">Entries</BreadcrumbLink>
+          </BreadcrumbItem>
+        </Breadcrumb>
+        <Flex
+          display="flex"
+          w={'100%'}
+          flexDirection={'row'}
+          flexWrap={'wrap'}
+          gap={16}
+        >
+          <Flex flexDir={'column'} w={'100%'} maxWidth="230px" gap={3}>
+            <FormStepper steps={creationSteps} activeStep={1} />
+          </Flex>
+          {renderCuratedList()}
+        </Flex>
+        <EntriesEdit
+          entries={currentTableEntries}
+          onEditEntry={onEditEntry}
+          onPublishEntries={publishEntries}
+          readyToPublish={!tableHasErrors && !!entriesDelta.length}
+          isLoading={isLoadingEntries}
+          isPublishing={isPublishingEntries}
+          networkId={urlNetworkId}
+        />
+      </>
+    );
+  } else {
     return (
       <Box p="8">
         <Center>
@@ -425,58 +484,4 @@ export default function Page({
       </Box>
     );
   }
-
-  return (
-    <>
-      <Breadcrumb
-        separator="/"
-        color={'hashlists.orange'}
-        fontFamily={'Tomorrow'}
-        fontWeight={600}
-      >
-        <BreadcrumbItem>
-          <BreadcrumbLink href="/">#</BreadcrumbLink>
-        </BreadcrumbItem>
-        <BreadcrumbItem>
-          <BreadcrumbLink href={`/curated-lists/${params.networkId}`}>
-            {`${supportedNetworks[params.networkId].name} Curations`}
-          </BreadcrumbLink>
-        </BreadcrumbItem>
-        <BreadcrumbItem>
-          <BreadcrumbLink
-            href={`/curated-lists/${params.networkId}/${params.curatedListAddress}`}
-          >
-            {curatedListInfo?.name}
-          </BreadcrumbLink>
-        </BreadcrumbItem>
-        <BreadcrumbItem>
-          <BreadcrumbLink href="">Edit</BreadcrumbLink>
-        </BreadcrumbItem>
-        <BreadcrumbItem isCurrentPage>
-          <BreadcrumbLink href="">Entries</BreadcrumbLink>
-        </BreadcrumbItem>
-      </Breadcrumb>
-      <Flex
-        display="flex"
-        w={'100%'}
-        flexDirection={'row'}
-        flexWrap={'wrap'}
-        gap={16}
-      >
-        <Flex flexDir={'column'} w={'100%'} maxWidth="230px" gap={3}>
-          <FormStepper steps={creationSteps} activeStep={1} />
-        </Flex>
-        {renderCuratedList()}
-      </Flex>
-      <EntriesEdit
-        entries={currentTableEntries}
-        onEditEntry={onEditEntry}
-        onPublishEntries={publishEntries}
-        readyToPublish={!tableHasErrors && !!entriesDelta.length}
-        isLoading={isLoadingEntries}
-        isPublishing={isPublishingEntries}
-        networkId={urlNetworkId}
-      />
-    </>
-  );
 }
