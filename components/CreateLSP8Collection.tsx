@@ -80,6 +80,7 @@ const CreateLSP8Collection: React.FC<CreateLSP8CollectionProps> = ({
     <form onSubmit={handleSubmit(onSubmit)}>
       <Flex flexDirection={'row'} gap={8}>
         <IconUpload
+          initialImage={initialData.icon ? initialData.icon : null}
           onFileChanged={({ file, width, height }) => {
             setValue('icon', file);
             setValue('iconWidth', width);
@@ -206,6 +207,7 @@ const CreateLSP8Collection: React.FC<CreateLSP8CollectionProps> = ({
           <LinksInput urls={urls} addUrl={addUrl} removeUrl={removeUrl} />
 
           <MainImageUpload
+            initialImage={initialData.image ? initialData.image : null}
             onFileChanged={({ file, width, height }) => {
               setValue('image', file);
               setValue('imageWidth', width);

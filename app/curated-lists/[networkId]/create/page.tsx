@@ -57,14 +57,12 @@ export default function Page({ params }: { params: { networkId: string } }) {
   const router = useRouter();
   const setIpfsData = async (data: CreateFormData) => {
     try {
-      let iconIpfsHash;
       if (data.icon) {
-        iconIpfsHash = await pinFileToIPFS(data.title, data.icon);
+        const iconIpfsHash = await pinFileToIPFS(data.title, data.icon);
         data.iconIpfsHash = iconIpfsHash;
       }
-      let imageIpfsHash;
       if (data.image) {
-        imageIpfsHash = await pinFileToIPFS(data.title, data.image);
+        const imageIpfsHash = await pinFileToIPFS(data.title, data.image);
         data.imageIpfsHash = imageIpfsHash;
       }
       setCollectionData(data);

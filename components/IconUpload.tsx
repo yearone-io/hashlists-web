@@ -1,14 +1,26 @@
-import React, { useRef, useState } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 import { Button, Flex, Text, Image as ImageComp } from '@chakra-ui/react';
 
 const IconUpload = ({
   onFileChanged,
+  initialImage,
 }: {
   onFileChanged: (src: { file: File; width: number; height: number }) => void;
+  initialImage?: File | null;
 }) => {
-  const [imageSrc, setImageSrc] = useState('');
+  const [imageSrc, setImageSrc] = useState<string>('');
   const [error, setError] = useState('');
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    if (initialImage) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setImageSrc(reader.result as string);
+      };
+      reader.readAsDataURL(initialImage);
+    }
+  }, [initialImage]);
 
   const handleButtonClick = () => {
     if (fileInputRef.current) {

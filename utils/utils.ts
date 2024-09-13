@@ -8,6 +8,14 @@ export const creationSteps = [
   },
 ];
 
+export const UpdateSteps = [
+  { title: 'Update list details', complete: false },
+  {
+    title: 'Update entries',
+    complete: false,
+  },
+];
+
 export const validNetworkIds = Object.keys(supportedNetworks).map(networkId =>
   parseInt(networkId)
 );

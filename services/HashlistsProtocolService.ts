@@ -2,6 +2,7 @@ import { ERC725 } from '@erc725/erc725.js';
 import LSP4DigitalAssetSchema from '@erc725/erc725.js/schemas/LSP4DigitalAsset.json';
 import { ethers } from 'ethers';
 import HashlistsProtocolABI from '../abis/HashlistsProtocolABI.json';
+import CuratedListABI from '../abis/CuratedListABI.json';
 import { CreateFormData } from '@/types/create';
 import { pintJsonToIpfs } from '@/utils/ipfs';
 import { ILSP8Asset } from '@/types/lsp8Data';
@@ -143,6 +144,54 @@ export const createNewCuratedList = async (
     return curatedListAddress;
   }
   return null;
+};
+
+export const updateCuratedListDetails = async (
+  provider: ethers.BrowserProvider,
+  curatedListAddress: string,
+  ipfsGateway: string,
+  data: CreateFormData
+): Promise<void> => {
+  try {
+    const signer = await provider?.getSigner();
+    const curatedListContract = new ethers.Contract(
+      curatedListAddress,
+      CuratedListABI,
+      signer
+    );
+    const curatedListOwner = await curatedListContract.owner();
+    if (
+      curatedListOwner.toLowerCase() !==
+      (await signer.getAddress()).toLowerCase()
+    ) {
+      throw new Error('Only the protocol owner can update the metadata');
+    }
+
+    const metadata = await createMetadata(data, ipfsGateway);
+    const lsp8CollectionMetadataIpfsHash = await pintJsonToIpfs(metadata);
+    const curatedListEncodedMetadata = ERC725.encodeData(
+      [
+        {
+          keyName: 'LSP4Metadata',
+          value: {
+            json: JSON.parse(metadata),
+            url: `ipfs://${lsp8CollectionMetadataIpfsHash}`,
+          },
+        },
+      ],
+      LSP4DigitalAssetSchema
+    );
+    const tx = await curatedListContract.setData(
+      curatedListEncodedMetadata.keys[0],
+      curatedListEncodedMetadata.values[0]
+    );
+    const receipt = await tx.wait();
+    console.log('Curated list update tx:', receipt);
+  } catch (error) {
+    // @ts-ignore
+    console.error('Error updating curated list metadata', error.message);
+    alert('Error updating curated list metadata');
+  }
 };
 
 export const updateProtocolMetadata = async (
