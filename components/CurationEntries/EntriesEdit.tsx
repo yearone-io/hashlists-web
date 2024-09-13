@@ -216,7 +216,6 @@ const EntriesEdit = ({
                 <EntryMetadata
                   addressOfEntry={entry.data.addressOfEntry}
                   networkId={networkId}
-                  showVerificationWarnings={true}
                 />
               </Td>
               <Td border="1px solid white" w="50px">

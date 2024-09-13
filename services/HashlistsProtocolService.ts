@@ -33,14 +33,31 @@ async function processImageData(
   };
 }
 
-async function createMetadata(data: CreateFormData, ipfsGateway: string): Promise<string> {
+async function createMetadata(
+  data: CreateFormData,
+  ipfsGateway: string
+): Promise<string> {
   const icons: Image[] = [];
   const images: Image[] = [];
   if (data.icon && data.iconIpfsHash) {
-    icons.push(await processImageData(ipfsGateway, data.iconIpfsHash, data.iconWidth!, data.iconHeight!));
+    icons.push(
+      await processImageData(
+        ipfsGateway,
+        data.iconIpfsHash,
+        data.iconWidth!,
+        data.iconHeight!
+      )
+    );
   }
   if (data.image && data.imageIpfsHash) {
-    images.push(await processImageData(ipfsGateway, data.imageIpfsHash, data.imageWidth!, data.imageHeight!));
+    images.push(
+      await processImageData(
+        ipfsGateway,
+        data.imageIpfsHash,
+        data.imageWidth!,
+        data.imageHeight!
+      )
+    );
   }
   return generateLSP4JSON(
     data.title,
