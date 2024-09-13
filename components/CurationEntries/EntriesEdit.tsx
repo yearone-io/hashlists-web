@@ -243,7 +243,6 @@ const EntriesEdit = ({
           mt={4}
           onClick={handleAddNewItem}
           size={'sm'}
-          isDisabled={!readyToPublish}
           isLoading={isPublishing}
         >
           <Flex flexDirection={'row'} gap={2} alignItems={'center'}>
