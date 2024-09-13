@@ -10,37 +10,37 @@ import { generateLSP4JSON, Image } from '@lukso/lsp-utils';
 import { hashData } from '@erc725/erc725.js/build/main/src/lib/utils';
 import { bytes32ToAddress } from '@/utils/fieldValidations';
 import { supportedNetworks } from '@/constants/supportedNetworks';
+import { fetchImageBytes } from '@/utils/interfaceDetection';
 
-async function createMetadata(data: CreateFormData) {
+async function processImageData(
+  ipfsGateway: string,
+  imageIpfsHash: string,
+  imageWidth: number,
+  imageHeight: number
+): Promise<Image> {
+  const verificationMethod = 'keccak256(bytes)';
+  const ipfsUrl = `ipfs://${imageIpfsHash}`;
+  const imageBytes = await fetchImageBytes(ipfsGateway, ipfsUrl);
+  const imageHash = hashData(imageBytes, verificationMethod);
+  return {
+    width: imageWidth,
+    height: imageHeight,
+    url: ipfsUrl,
+    verification: {
+      method: verificationMethod,
+      data: imageHash,
+    },
+  };
+}
+
+async function createMetadata(data: CreateFormData, ipfsGateway: string): Promise<string> {
   const icons: Image[] = [];
-  if (data.icon && data.iconIpfsHash) {
-    const iconDataStream = (await data.icon.stream().getReader().read()).value!;
-    const iconHash = hashData(iconDataStream, 'keccak256(bytes)');
-    icons.push({
-      width: data.iconWidth!,
-      height: data.iconHeight!,
-      url: `ipfs://${data.iconIpfsHash}`,
-      verification: {
-        method: 'keccak256(bytes)',
-        data: iconHash,
-      },
-    });
-  }
-
   const images: Image[] = [];
+  if (data.icon && data.iconIpfsHash) {
+    icons.push(await processImageData(ipfsGateway, data.iconIpfsHash, data.iconWidth!, data.iconHeight!));
+  }
   if (data.image && data.imageIpfsHash) {
-    const imageDataStream = (await data.image.stream().getReader().read())
-      .value!;
-    const imageHash = hashData(imageDataStream, 'keccak256(bytes)');
-    images.push({
-      width: data.imageWidth!,
-      height: data.imageHeight!,
-      url: `ipfs://${data.imageIpfsHash}`,
-      verification: {
-        method: 'keccak256(bytes)',
-        data: imageHash,
-      },
-    });
+    images.push(await processImageData(ipfsGateway, data.imageIpfsHash, data.imageWidth!, data.imageHeight!));
   }
   return generateLSP4JSON(
     data.title,
@@ -75,6 +75,7 @@ async function createMetadata(data: CreateFormData) {
 export const createNewCuratedList = async (
   provider: ethers.BrowserProvider,
   hashlistsContractAddress: string,
+  ipfsGateway: string,
   data: CreateFormData
 ): Promise<string | null> => {
   const signer = await provider?.getSigner();
@@ -83,7 +84,7 @@ export const createNewCuratedList = async (
     HashlistsProtocolABI,
     signer
   );
-  const metadata = await createMetadata(data);
+  const metadata = await createMetadata(data, ipfsGateway);
   const lsp8CollectionMetadataIpfsHash = await pintJsonToIpfs(metadata);
   console.log('✨ Minting new NFT...', lsp8CollectionMetadataIpfsHash);
   const curatedListEncodeMetadata = ERC725.encodeData(
@@ -130,6 +131,7 @@ export const createNewCuratedList = async (
 export const updateProtocolMetadata = async (
   provider: ethers.BrowserProvider,
   hashlistsContractAddress: string,
+  ipfsGateway: string,
   data: CreateFormData
 ): Promise<void> => {
   try {
@@ -146,7 +148,7 @@ export const updateProtocolMetadata = async (
       throw new Error('Only the protocol owner can update the metadata');
     }
 
-    const metadata = await createMetadata(data);
+    const metadata = await createMetadata(data, ipfsGateway);
     const lsp8CollectionMetadataIpfsHash = await pintJsonToIpfs(metadata);
     const protocolEncodedMetadata = ERC725.encodeData(
       [

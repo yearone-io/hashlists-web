@@ -76,6 +76,7 @@ export default function Page({ params }: { params: { networkId: string } }) {
           <EntryMetadata
             addressOfEntry={targetAddress}
             networkId={parseInt(params.networkId)}
+            showVerificationWarnings={true}
           />
         </Box>
       </Flex>

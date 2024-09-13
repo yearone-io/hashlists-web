@@ -132,6 +132,7 @@ export default function Page({ params }: { params: { networkId: string } }) {
       const curatedListAddress = await updateProtocolMetadata(
         provider,
         protocolAddress,
+        supportedNetworks[parseInt(params.networkId)].ipfsGateway,
         data
       );
       const creatorAddress = address;

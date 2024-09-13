@@ -116,6 +116,7 @@ const Entries = ({ entries, isLoading, networkId }: ICuratedListView) => {
                 <EntryMetadata
                   addressOfEntry={entry.addressOfEntry}
                   networkId={networkId}
+                  showVerificationWarnings={true}
                 />
               </Td>
             </Tr>
