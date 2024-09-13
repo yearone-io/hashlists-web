@@ -74,12 +74,8 @@ export default function EditCuratedListMetadata({
           params.curatedListAddress
         );
         if (fetchedData) {
-          const iconData = fetchedData.metadata?.icons
-            ? fetchedData.metadata.icons[0]
-            : null;
-          const imageData = fetchedData.metadata?.images
-            ? fetchedData.metadata.images[0][0]
-            : null;
+          const iconData = fetchedData.metadata?.icons?.[0] || null;
+          const imageData = fetchedData.metadata?.images?.[0]?.[0] || null;
           const ipfsGateway = getNetwork(
             parseInt(params.networkId)
           ).ipfsGateway;
@@ -128,14 +124,12 @@ export default function EditCuratedListMetadata({
 
   const setIpfsData = async (data: CreateFormData) => {
     try {
-      let iconIpfsHash;
       if (data.icon) {
-        iconIpfsHash = await pinFileToIPFS(data.title, data.icon);
+        const iconIpfsHash = await pinFileToIPFS(data.title, data.icon);
         data.iconIpfsHash = iconIpfsHash;
       }
-      let imageIpfsHash;
       if (data.image) {
-        imageIpfsHash = await pinFileToIPFS(data.title, data.image);
+        const imageIpfsHash = await pinFileToIPFS(data.title, data.image);
         data.imageIpfsHash = imageIpfsHash;
       }
       setCollectionData(data);
