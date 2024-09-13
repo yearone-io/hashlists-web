@@ -89,6 +89,7 @@ export default function Page({ params }: { params: { networkId: string } }) {
     const curatedListAddress = await createNewCuratedList(
       provider,
       currentNetwork.hashlistsProtocolAddress,
+      currentNetwork.ipfsGateway,
       data
     );
     toast({

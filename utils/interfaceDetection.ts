@@ -93,7 +93,7 @@ export async function verifyDataIntegrity(
 }
 
 // Helper function to fetch and convert image to Uint8Array
-async function fetchImageArray(
+export async function fetchImageBytes(
   ipfsGateway: string,
   ipfsUrl: string
 ): Promise<Uint8Array> {
@@ -117,11 +117,11 @@ async function verifyImageDataArray(
   return await Promise.all(
     imageDataArray.map(async imageData => {
       try {
-        const imageArray = await fetchImageArray(ipfsGateway, imageData.url);
+        const imageBytes = await fetchImageBytes(ipfsGateway, imageData.url);
 
         // Verify image integrity
         return verifyDataIntegrity(
-          imageArray,
+          imageBytes,
           imageData.verification.data,
           imageData.verification.method
         );
