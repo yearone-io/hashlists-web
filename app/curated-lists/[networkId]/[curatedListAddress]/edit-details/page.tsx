@@ -73,7 +73,6 @@ export default function EditCuratedListMetadata({
           parseInt(params.networkId),
           params.curatedListAddress
         );
-        console.log('fetchedData', fetchedData);
         if (fetchedData) {
           const iconData = fetchedData.metadata?.icons
             ? fetchedData.metadata.icons[0]

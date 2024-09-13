@@ -16,7 +16,7 @@ export default function MainImageUpload({
   initialImage,
 }: {
   onFileChanged: (src: { file: File; width: number; height: number }) => void;
-  initialImage?: File;
+  initialImage?: File | null;
 }) {
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
   const [error, setError] = useState('');

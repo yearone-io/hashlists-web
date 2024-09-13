@@ -6,7 +6,7 @@ const IconUpload = ({
   initialImage,
 }: {
   onFileChanged: (src: { file: File; width: number; height: number }) => void;
-  initialImage?: File;
+  initialImage?: File | null;
 }) => {
   const [imageSrc, setImageSrc] = useState<string>('');
   const [error, setError] = useState('');
