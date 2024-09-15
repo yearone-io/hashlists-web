@@ -8,7 +8,6 @@ import WalletConnectButton from '@/components/WalletConnectButton';
  * Provides a top navigation bar including links to all pages.
  */
 const NavBar = () => {
-  console.log('NavBar getting rendered');
   return (
     <nav>
       <Flex
