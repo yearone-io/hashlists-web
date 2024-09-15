@@ -24,6 +24,7 @@ import { useProfile } from '@/contexts/ProfileContext';
 import { registerAssets } from '@/services/AssetRegistrationService';
 import WalletNetworkSelectorButton from '@/components/AppNetworSelectorDropdown';
 import { supportedNetworks } from '@/constants/supportedNetworks';
+import { getDetailsEmptyState } from '@/utils/fieldValidations';
 
 export default function Page({ params }: { params: { networkId: string } }) {
   // initiate toast
@@ -36,21 +37,9 @@ export default function Page({ params }: { params: { networkId: string } }) {
   const { walletProvider } = useWeb3ModalProvider();
   const { issuedAssets, setIssuedAssets } = useProfile();
   const [isUserConnected, setIsUserConnected] = useState<boolean>(false);
-  const [collectionData, setCollectionData] = useState<CreateFormData>({
-    title: '',
-    ticker: '',
-    urls: [],
-    description: '',
-    icon: null,
-    iconWidth: null,
-    iconHeight: null,
-    iconIpfsHash: null,
-    image: null,
-    imageHeight: null,
-    imageWidth: null,
-    imageIpfsHash: null,
-    by: !!address ? address : '',
-  });
+  const [collectionData, setCollectionData] = useState<CreateFormData>(
+    getDetailsEmptyState(address)
+  );
 
   const router = useRouter();
   const setIpfsData = async (data: CreateFormData) => {

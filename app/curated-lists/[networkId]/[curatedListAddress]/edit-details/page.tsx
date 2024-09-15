@@ -18,17 +18,18 @@ import {
   useWeb3ModalAccount,
   useWeb3ModalProvider,
 } from '@web3modal/ethers/react';
-import FormStepper from '@/components/FormStepper';
 import SignInBox from '@/components/SignInBox';
 import { BrowserProvider, Eip1193Provider } from 'ethers';
 import { pinFileToIPFS } from '@/utils/ipfs';
-import { creationSteps, getNetwork } from '@/utils/utils';
+import { getNetwork } from '@/utils/utils';
 import WalletNetworkSelectorButton from '@/components/AppNetworSelectorDropdown';
 import { fetchImageAsFile } from '@/utils/interfaceDetection';
 import {
   getAssetBasicInfo,
   updateCuratedListDetails,
 } from '@/services/HashlistsProtocolService';
+import { getDetailsEmptyState } from '@/utils/fieldValidations';
+import LightbulbLoader from '@/components/LightbulbLoader';
 
 export default function EditCuratedListMetadata({
   params,
@@ -45,21 +46,9 @@ export default function EditCuratedListMetadata({
   const [isUserConnected, setIsUserConnected] = useState<boolean>(false);
   const [error, setError] = useState<string>();
   const [isLoading, setIsLoading] = useState<boolean>(true);
-  const [collectionData, setCollectionData] = useState<CreateFormData>({
-    title: '',
-    ticker: '',
-    urls: [],
-    description: '',
-    icon: null,
-    iconWidth: null,
-    iconHeight: null,
-    iconIpfsHash: null,
-    image: null,
-    imageHeight: null,
-    imageWidth: null,
-    imageIpfsHash: null,
-    by: !!address ? address : '',
-  });
+  const [collectionData, setCollectionData] = useState<CreateFormData>(
+    getDetailsEmptyState(address)
+  );
 
   const router = useRouter();
 
@@ -77,7 +66,6 @@ export default function EditCuratedListMetadata({
           const ipfsGateway = getNetwork(
             parseInt(params.networkId)
           ).ipfsGateway;
-          console.log('link', fetchedData.metadata?.links);
           setCollectionData({
             title: fetchedData.metadata?.name || '',
             ticker: fetchedData.symbol,
@@ -110,13 +98,14 @@ export default function EditCuratedListMetadata({
         });
       }
     };
-    if (isLoading) {
+    if (isLoading && isUserConnected) {
       fetchData();
     }
   }, [
     params.curatedListAddress,
     params.networkId,
     isLoading,
+    isUserConnected,
     setIsLoading,
     toast,
   ]);
@@ -146,10 +135,10 @@ export default function EditCuratedListMetadata({
 
   const updateList = async (
     provider: BrowserProvider,
-    chainId: number,
+    networkId: number,
     data: CreateFormData
   ) => {
-    const currentNetwork = getNetwork(chainId);
+    const currentNetwork = getNetwork(networkId);
     await updateCuratedListDetails(
       provider,
       params.curatedListAddress,
@@ -228,13 +217,7 @@ export default function EditCuratedListMetadata({
   );
 
   if (isLoading) {
-    return (
-      <>
-        <Center>
-          <Spinner size="xl" />
-        </Center>
-      </>
-    );
+    return <LightbulbLoader />;
   }
 
   return walletNetworkId && isUserConnected ? (
