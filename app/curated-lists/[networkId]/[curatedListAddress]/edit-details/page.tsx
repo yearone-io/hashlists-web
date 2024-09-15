@@ -77,6 +77,7 @@ export default function EditCuratedListMetadata({
           const ipfsGateway = getNetwork(
             parseInt(params.networkId)
           ).ipfsGateway;
+          console.log('link', fetchedData.metadata?.links);
           setCollectionData({
             title: fetchedData.metadata?.name || '',
             ticker: fetchedData.symbol,
@@ -190,6 +191,42 @@ export default function EditCuratedListMetadata({
     }
   }, [address]);
 
+  const breadCrumbs = (
+    <Breadcrumb
+      separator="/"
+      color={'hashlists.orange'}
+      fontFamily={'Tomorrow'}
+      fontWeight={600}
+    >
+      <BreadcrumbItem>
+        <BreadcrumbLink href="/">#</BreadcrumbLink>
+      </BreadcrumbItem>
+      <BreadcrumbItem>
+        <BreadcrumbLink href={`/curated-lists/${params.networkId}`}>
+          {'Curations'}
+        </BreadcrumbLink>
+      </BreadcrumbItem>
+      <BreadcrumbItem isCurrentPage>
+        <BreadcrumbLink
+          href={`/curated-lists/${params.networkId}/${params.curatedListAddress}`}
+        >
+          {collectionData?.title}
+        </BreadcrumbLink>
+      </BreadcrumbItem>
+      <BreadcrumbItem isCurrentPage>
+        <BreadcrumbLink href="" mr={2}>
+          Edit Details
+        </BreadcrumbLink>
+        <WalletNetworkSelectorButton
+          currentNetwork={parseInt(params.networkId)}
+          urlTemplate={(networkId: number): string =>
+            `/curated-lists/${networkId}/edit`
+          }
+        />
+      </BreadcrumbItem>
+    </Breadcrumb>
+  );
+
   if (isLoading) {
     return (
       <>
@@ -202,32 +239,7 @@ export default function EditCuratedListMetadata({
 
   return walletNetworkId && isUserConnected ? (
     <>
-      <Breadcrumb
-        separator="/"
-        color={'hashlists.orange'}
-        fontFamily={'Tomorrow'}
-        fontWeight={600}
-      >
-        <BreadcrumbItem>
-          <BreadcrumbLink href="/">#</BreadcrumbLink>
-        </BreadcrumbItem>
-        <BreadcrumbItem>
-          <BreadcrumbLink href={`/curated-lists/${params.networkId}`}>
-            {'Curations'}
-          </BreadcrumbLink>
-        </BreadcrumbItem>
-        <BreadcrumbItem isCurrentPage>
-          <BreadcrumbLink href="" mr={2}>
-            Edit
-          </BreadcrumbLink>
-          <WalletNetworkSelectorButton
-            currentNetwork={parseInt(params.networkId)}
-            urlTemplate={(networkId: number): string =>
-              `/curated-lists/${networkId}/edit`
-            }
-          />
-        </BreadcrumbItem>
-      </Breadcrumb>
+      {breadCrumbs}
       <Flex
         display="flex"
         w={'100%'}
@@ -235,9 +247,6 @@ export default function EditCuratedListMetadata({
         flexWrap={'wrap'}
         gap={16}
       >
-        <Flex flexDir={'column'} w={'100%'} maxWidth="230px" gap={3}>
-          <FormStepper steps={creationSteps} activeStep={0} />
-        </Flex>
         <Box flex="1" w={'100%'} maxWidth="800px">
           <CreateLSP8Collection
             onSubmit={handleUpdateCollection}
@@ -252,32 +261,7 @@ export default function EditCuratedListMetadata({
     </>
   ) : (
     <>
-      <Breadcrumb
-        separator="/"
-        color={'hashlists.orange'}
-        fontFamily={'Tomorrow'}
-        fontWeight={600}
-      >
-        <BreadcrumbItem>
-          <BreadcrumbLink href="/">#</BreadcrumbLink>
-        </BreadcrumbItem>
-        <BreadcrumbItem>
-          <BreadcrumbLink href={`/curated-lists/${params.networkId}`}>
-            {'Curations'}
-          </BreadcrumbLink>
-        </BreadcrumbItem>
-        <BreadcrumbItem isCurrentPage>
-          <BreadcrumbLink href="" mr={2}>
-            Edit
-          </BreadcrumbLink>
-          <WalletNetworkSelectorButton
-            currentNetwork={parseInt(params.networkId)}
-            urlTemplate={(networkId: number): string =>
-              `/curated-lists/${networkId}/edit`
-            }
-          />
-        </BreadcrumbItem>
-      </Breadcrumb>
+      {breadCrumbs}
       <Flex
         height="100%"
         w="100%"

@@ -16,15 +16,15 @@ import {
 } from '@chakra-ui/react';
 import { useState } from 'react';
 
-export interface Url {
-  name: string;
-  value: string;
+export interface IUrlDetails {
+  title: string;
+  url: string;
 }
 
 export interface LinksInputProps {
-  urls: Url[];
-  addUrl: (url: Url) => void;
-  removeUrl: (url: Url) => void;
+  urls: IUrlDetails[];
+  addUrl: (url: IUrlDetails) => void;
+  removeUrl: (url: IUrlDetails) => void;
 }
 
 function isValidUrl(url: string) {
@@ -42,15 +42,15 @@ export default function LinksInput({
   removeUrl,
 }: LinksInputProps) {
   const [error, setError] = useState<string>();
-  const [linkName, setLinkName] = useState<string>('');
-  const [linkValue, setLinkValue] = useState<string>('');
+  const [linkTitle, setLinkTitle] = useState<string>('');
+  const [linkUrl, setLinkUrl] = useState<string>('');
 
   const handleAddUrl = () => {
-    if (linkName && linkValue) {
-      if (isValidUrl(linkValue)) {
-        addUrl({ name: linkName, value: linkValue });
-        setLinkName('');
-        setLinkValue('');
+    if (linkTitle && linkUrl) {
+      if (isValidUrl(linkUrl)) {
+        addUrl({ title: linkTitle, url: linkUrl });
+        setLinkTitle('');
+        setLinkUrl('');
         setError(undefined);
       } else {
         setError('Please enter a valid URL');
@@ -77,15 +77,15 @@ export default function LinksInput({
           <Input
             variant="flushed"
             placeholder="Link Name"
-            value={linkName}
-            onChange={e => setLinkName(e.target.value)}
+            value={linkTitle}
+            onChange={e => setLinkTitle(e.target.value)}
           />
           <Input
             variant="flushed"
             type="url"
             placeholder="Link URL"
-            value={linkValue}
-            onChange={e => setLinkValue(e.target.value)}
+            value={linkUrl}
+            onChange={e => setLinkUrl(e.target.value)}
           />
           <InputRightElement>
             <IconButton
@@ -97,7 +97,7 @@ export default function LinksInput({
         </InputGroup>
       </Box>
       <HStack mt={2} spacing={2}>
-        {urls.map((url, index) => (
+        {urls.map((urlDetails, index) => (
           <Tag
             key={index}
             size="lg"
@@ -106,10 +106,10 @@ export default function LinksInput({
             bg="white"
           >
             <TagLabel as={Flex} gap={1} display={'flex'}>
-              <Box color="#E6A377">{`${url.name}:`}</Box>
-              <Box color="#DB7C3D" fontWeight={800}>{`${url.value}`}</Box>
+              <Box color="#E6A377">{`${urlDetails.title}:`}</Box>
+              <Box color="#DB7C3D" fontWeight={800}>{`${urlDetails.url}`}</Box>
             </TagLabel>
-            <TagCloseButton onClick={() => removeUrl(url)} />
+            <TagCloseButton onClick={() => removeUrl(urlDetails)} />
           </Tag>
         ))}
       </HStack>

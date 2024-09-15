@@ -13,7 +13,7 @@ import {
   Flex,
 } from '@chakra-ui/react';
 import { formatAddress } from '@/utils/utils';
-import LinksInput, { Url } from './LinksInput';
+import LinksInput, { IUrlDetails } from './LinksInput';
 import IconUpload from '@/components/IconUpload';
 import MainImageUpload from '@/components/MainImageUpload';
 
@@ -36,7 +36,7 @@ const CreateLSP8Collection: React.FC<CreateLSP8CollectionProps> = ({
   } = useForm<CreateFormData>({ defaultValues: initialData, mode: 'onBlur' });
   const { address, chainId: walletNetworkId } = useWeb3ModalAccount();
   const { switchNetwork } = useSwitchNetwork();
-  const [urls, setUrls] = useState<Url[]>([]);
+  const [urls, setUrls] = useState<IUrlDetails[]>(initialData.urls || []);
   //const [tags, setTags] = useState<string[]>(initialData.tags || []);
   //const [tagInput, setTagInput] = useState<string>('');
 
@@ -57,14 +57,14 @@ const CreateLSP8Collection: React.FC<CreateLSP8CollectionProps> = ({
   };
   */
 
-  const addUrl = (url: Url) => {
+  const addUrl = (url: IUrlDetails) => {
     setUrls([...urls, url]);
   };
 
-  const removeUrl = (urlToRemove: Url) => {
+  const removeUrl = (urlToRemove: IUrlDetails) => {
     setUrls(
       urls.filter(
-        url => url.name !== urlToRemove.name && url.value !== urlToRemove.value
+        url => url.title !== urlToRemove.title && url.url !== urlToRemove.url
       )
     );
   };
@@ -72,7 +72,7 @@ const CreateLSP8Collection: React.FC<CreateLSP8CollectionProps> = ({
   useEffect(() => {
     setValue(
       'urls',
-      urls.map(entry => ({ title: entry.name, url: entry.value }))
+      urls.map(entry => ({ title: entry.title, url: entry.url }))
     );
   }, [urls, setValue]);
 
@@ -182,7 +182,7 @@ const CreateLSP8Collection: React.FC<CreateLSP8CollectionProps> = ({
                       variant='flushed'
                       type="text"
                       value={tagInput}
-                      onChange={(e) => setTagInput(e.target.value)}
+                      onChange={(e) => setTagInput(e.target.url)}
                     />
                     <InputRightElement>
                       <IconButton
