@@ -252,11 +252,16 @@ export type CuratedListData = {
 
 // todo do we need to check if interface is supported?
 export const getAssetBasicInfo = async (
-  chainId: number,
+  networkId: number,
   assetAddress: string
 ): Promise<ILSP8Asset | null> => {
+  console.log(
+    'getAssetBasicInfo for network and address:',
+    networkId,
+    assetAddress
+  );
   try {
-    const network = getNetwork(chainId);
+    const network = getNetwork(networkId);
     const rpcUrl = network.rpcUrl;
     const ipfsUrl = network.ipfsGateway;
     let name: string, symbol: string, metadata: any, creators: any;
@@ -272,7 +277,6 @@ export const getAssetBasicInfo = async (
       'LSP4Metadata',
       'LSP4Creators[]',
     ]);
-    console.log('assetFetchedData', assetFetchedData);
     name = String(assetFetchedData[1].value);
     symbol = String(assetFetchedData[2].value);
     metadata = assetFetchedData[3].value;
@@ -288,7 +292,7 @@ export const getAssetBasicInfo = async (
       address: assetAddress,
       metadata: metadata ? metadata.LSP4Metadata : null,
       creators,
-      networkId: chainId,
+      networkId: networkId,
     } as ILSP8Asset;
   } catch (error) {
     console.error('error getting metadata', error);
@@ -296,12 +300,12 @@ export const getAssetBasicInfo = async (
   }
 };
 
-export const fetchAllMintedCuratedLists = async (chainId: number) => {
-  const currentNetwork = getNetwork(chainId);
+export const fetchAllMintedCuratedLists = async (networkId: number) => {
+  const currentNetwork = getNetwork(networkId);
   const hashlistsContractAddress = currentNetwork.hashlistsProtocolAddress;
-  const rpcURLbyChainId = getNetwork(chainId).rpcUrl;
-  const provider = new ethers.JsonRpcProvider(rpcURLbyChainId, chainId, {
-    staticNetwork: ethers.Network.from(chainId),
+  const rpcURLbyChainId = getNetwork(networkId).rpcUrl;
+  const provider = new ethers.JsonRpcProvider(rpcURLbyChainId, networkId, {
+    staticNetwork: ethers.Network.from(networkId),
   });
   const hashlistsContract = new ethers.Contract(
     hashlistsContractAddress,
@@ -324,7 +328,7 @@ export const fetchAllMintedCuratedLists = async (chainId: number) => {
     .reverse();
   for (const asset of addresses) {
     allAssets.push({
-      networkId: chainId,
+      networkId: networkId,
       mintedAssetAddress: asset,
     });
   }
@@ -359,17 +363,17 @@ export const getAllNetworksUserAssets = async (walletAddress: string) => {
 };
 
 export const getIssuedAssetsPerWallet = async (
-  chainId: number,
+  networkId: number,
   walletAddress: string
 ) => {
-  const currentNetwork = getNetwork(chainId);
+  const currentNetwork = getNetwork(networkId);
   const hashlistsContractAddress = currentNetwork.hashlistsProtocolAddress;
   if (hashlistsContractAddress === '0x') {
     return []; //don't fetch undeployed contracts
   }
-  const rpcURLbyChainId = getNetwork(chainId).rpcUrl;
-  const provider = new ethers.JsonRpcProvider(rpcURLbyChainId, chainId, {
-    staticNetwork: ethers.Network.from(chainId),
+  const rpcURLbyChainId = getNetwork(networkId).rpcUrl;
+  const provider = new ethers.JsonRpcProvider(rpcURLbyChainId, networkId, {
+    staticNetwork: ethers.Network.from(networkId),
   });
   const hashlistsContract = new ethers.Contract(
     hashlistsContractAddress,

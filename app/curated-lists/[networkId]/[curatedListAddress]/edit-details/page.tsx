@@ -18,17 +18,18 @@ import {
   useWeb3ModalAccount,
   useWeb3ModalProvider,
 } from '@web3modal/ethers/react';
-import FormStepper from '@/components/FormStepper';
 import SignInBox from '@/components/SignInBox';
 import { BrowserProvider, Eip1193Provider } from 'ethers';
 import { pinFileToIPFS } from '@/utils/ipfs';
-import { creationSteps, getNetwork } from '@/utils/utils';
+import { getNetwork } from '@/utils/utils';
 import WalletNetworkSelectorButton from '@/components/AppNetworSelectorDropdown';
 import { fetchImageAsFile } from '@/utils/interfaceDetection';
 import {
   getAssetBasicInfo,
   updateCuratedListDetails,
 } from '@/services/HashlistsProtocolService';
+import { getDetailsEmptyState } from '@/utils/fieldValidations';
+import LightbulbLoader from '@/components/LightbulbLoader';
 
 export default function EditCuratedListMetadata({
   params,
@@ -45,21 +46,9 @@ export default function EditCuratedListMetadata({
   const [isUserConnected, setIsUserConnected] = useState<boolean>(false);
   const [error, setError] = useState<string>();
   const [isLoading, setIsLoading] = useState<boolean>(true);
-  const [collectionData, setCollectionData] = useState<CreateFormData>({
-    title: '',
-    ticker: '',
-    urls: [],
-    description: '',
-    icon: null,
-    iconWidth: null,
-    iconHeight: null,
-    iconIpfsHash: null,
-    image: null,
-    imageHeight: null,
-    imageWidth: null,
-    imageIpfsHash: null,
-    by: !!address ? address : '',
-  });
+  const [collectionData, setCollectionData] = useState<CreateFormData>(
+    getDetailsEmptyState(address)
+  );
 
   const router = useRouter();
 
@@ -109,13 +98,14 @@ export default function EditCuratedListMetadata({
         });
       }
     };
-    if (isLoading) {
+    if (isLoading && isUserConnected) {
       fetchData();
     }
   }, [
     params.curatedListAddress,
     params.networkId,
     isLoading,
+    isUserConnected,
     setIsLoading,
     toast,
   ]);
@@ -145,10 +135,10 @@ export default function EditCuratedListMetadata({
 
   const updateList = async (
     provider: BrowserProvider,
-    chainId: number,
+    networkId: number,
     data: CreateFormData
   ) => {
-    const currentNetwork = getNetwork(chainId);
+    const currentNetwork = getNetwork(networkId);
     await updateCuratedListDetails(
       provider,
       params.curatedListAddress,
@@ -190,44 +180,49 @@ export default function EditCuratedListMetadata({
     }
   }, [address]);
 
+  const breadCrumbs = (
+    <Breadcrumb
+      separator="/"
+      color={'hashlists.orange'}
+      fontFamily={'Tomorrow'}
+      fontWeight={600}
+    >
+      <BreadcrumbItem>
+        <BreadcrumbLink href="/">#</BreadcrumbLink>
+      </BreadcrumbItem>
+      <BreadcrumbItem>
+        <BreadcrumbLink href={`/curated-lists/${params.networkId}`}>
+          {'Curations'}
+        </BreadcrumbLink>
+      </BreadcrumbItem>
+      <BreadcrumbItem isCurrentPage>
+        <BreadcrumbLink
+          href={`/curated-lists/${params.networkId}/${params.curatedListAddress}`}
+        >
+          {collectionData?.title}
+        </BreadcrumbLink>
+      </BreadcrumbItem>
+      <BreadcrumbItem isCurrentPage>
+        <BreadcrumbLink href="" mr={2}>
+          Edit Details
+        </BreadcrumbLink>
+        <WalletNetworkSelectorButton
+          currentNetwork={parseInt(params.networkId)}
+          urlTemplate={(networkId: number): string =>
+            `/curated-lists/${networkId}/edit`
+          }
+        />
+      </BreadcrumbItem>
+    </Breadcrumb>
+  );
+
   if (isLoading) {
-    return (
-      <>
-        <Center>
-          <Spinner size="xl" />
-        </Center>
-      </>
-    );
+    return <LightbulbLoader />;
   }
 
   return walletNetworkId && isUserConnected ? (
     <>
-      <Breadcrumb
-        separator="/"
-        color={'hashlists.orange'}
-        fontFamily={'Tomorrow'}
-        fontWeight={600}
-      >
-        <BreadcrumbItem>
-          <BreadcrumbLink href="/">#</BreadcrumbLink>
-        </BreadcrumbItem>
-        <BreadcrumbItem>
-          <BreadcrumbLink href={`/curated-lists/${params.networkId}`}>
-            {'Curations'}
-          </BreadcrumbLink>
-        </BreadcrumbItem>
-        <BreadcrumbItem isCurrentPage>
-          <BreadcrumbLink href="" mr={2}>
-            Edit
-          </BreadcrumbLink>
-          <WalletNetworkSelectorButton
-            currentNetwork={parseInt(params.networkId)}
-            urlTemplate={(networkId: number): string =>
-              `/curated-lists/${networkId}/edit`
-            }
-          />
-        </BreadcrumbItem>
-      </Breadcrumb>
+      {breadCrumbs}
       <Flex
         display="flex"
         w={'100%'}
@@ -235,9 +230,6 @@ export default function EditCuratedListMetadata({
         flexWrap={'wrap'}
         gap={16}
       >
-        <Flex flexDir={'column'} w={'100%'} maxWidth="230px" gap={3}>
-          <FormStepper steps={creationSteps} activeStep={0} />
-        </Flex>
         <Box flex="1" w={'100%'} maxWidth="800px">
           <CreateLSP8Collection
             onSubmit={handleUpdateCollection}
@@ -252,32 +244,7 @@ export default function EditCuratedListMetadata({
     </>
   ) : (
     <>
-      <Breadcrumb
-        separator="/"
-        color={'hashlists.orange'}
-        fontFamily={'Tomorrow'}
-        fontWeight={600}
-      >
-        <BreadcrumbItem>
-          <BreadcrumbLink href="/">#</BreadcrumbLink>
-        </BreadcrumbItem>
-        <BreadcrumbItem>
-          <BreadcrumbLink href={`/curated-lists/${params.networkId}`}>
-            {'Curations'}
-          </BreadcrumbLink>
-        </BreadcrumbItem>
-        <BreadcrumbItem isCurrentPage>
-          <BreadcrumbLink href="" mr={2}>
-            Edit
-          </BreadcrumbLink>
-          <WalletNetworkSelectorButton
-            currentNetwork={parseInt(params.networkId)}
-            urlTemplate={(networkId: number): string =>
-              `/curated-lists/${networkId}/edit`
-            }
-          />
-        </BreadcrumbItem>
-      </Breadcrumb>
+      {breadCrumbs}
       <Flex
         height="100%"
         w="100%"

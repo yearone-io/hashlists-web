@@ -13,7 +13,7 @@ import {
   Flex,
 } from '@chakra-ui/react';
 import { formatAddress } from '@/utils/utils';
-import LinksInput, { Url } from './LinksInput';
+import LinksInput, { IUrlDetails } from './LinksInput';
 import IconUpload from '@/components/IconUpload';
 import MainImageUpload from '@/components/MainImageUpload';
 
@@ -36,35 +36,16 @@ const CreateLSP8Collection: React.FC<CreateLSP8CollectionProps> = ({
   } = useForm<CreateFormData>({ defaultValues: initialData, mode: 'onBlur' });
   const { address, chainId: walletNetworkId } = useWeb3ModalAccount();
   const { switchNetwork } = useSwitchNetwork();
-  const [urls, setUrls] = useState<Url[]>([]);
-  //const [tags, setTags] = useState<string[]>(initialData.tags || []);
-  //const [tagInput, setTagInput] = useState<string>('');
+  const [urls, setUrls] = useState<IUrlDetails[]>(initialData.urls || []);
 
-  /*
-  const addTag = () => {
-    if (tagInput && !tags.includes(tagInput)) {
-      const newTags = [...tags, tagInput];
-      setTags(newTags);
-      setTagInput('');
-      setValue('tags', newTags);
-    }
-  };
-
-  const removeTag = (tag: string) => {
-    const newTags = tags.filter((t) => t !== tag);
-    setTags(newTags);
-    setValue('tags', newTags);
-  };
-  */
-
-  const addUrl = (url: Url) => {
+  const addUrl = (url: IUrlDetails) => {
     setUrls([...urls, url]);
   };
 
-  const removeUrl = (urlToRemove: Url) => {
+  const removeUrl = (urlToRemove: IUrlDetails) => {
     setUrls(
       urls.filter(
-        url => url.name !== urlToRemove.name && url.value !== urlToRemove.value
+        url => url.title !== urlToRemove.title && url.url !== urlToRemove.url
       )
     );
   };
@@ -72,7 +53,7 @@ const CreateLSP8Collection: React.FC<CreateLSP8CollectionProps> = ({
   useEffect(() => {
     setValue(
       'urls',
-      urls.map(entry => ({ title: entry.name, url: entry.value }))
+      urls.map(entry => ({ title: entry.title, url: entry.url }))
     );
   }, [urls, setValue]);
 
@@ -87,7 +68,6 @@ const CreateLSP8Collection: React.FC<CreateLSP8CollectionProps> = ({
             setValue('iconHeight', height);
           }}
         />
-
         <Flex width={'100%'} gap={3} flexDirection={'column'}>
           <FormControl isInvalid={!!errors.title} isRequired>
             <Box display="flex" alignItems="center">
@@ -114,7 +94,6 @@ const CreateLSP8Collection: React.FC<CreateLSP8CollectionProps> = ({
               {errors.title && errors.title.message}
             </FormErrorMessage>
           </FormControl>
-
           <FormControl isInvalid={!!errors.ticker} isRequired>
             <Box display="flex" alignItems="center">
               <FormLabel
@@ -143,7 +122,6 @@ const CreateLSP8Collection: React.FC<CreateLSP8CollectionProps> = ({
               {errors.ticker && 'Ticker must be up to 6 letters long'}
             </FormErrorMessage>
           </FormControl>
-
           <FormControl id="by">
             <Box display="flex" alignItems="center">
               <FormLabel
@@ -159,53 +137,7 @@ const CreateLSP8Collection: React.FC<CreateLSP8CollectionProps> = ({
               <Box>{formatAddress(address as string)}</Box>
             </Box>
           </FormControl>
-
-          {/*
-            <FormControl id="type" >
-              <Box display="flex" alignItems="center">
-                <FormLabel mb="0" mr="4">Type</FormLabel>
-                <Select placeholder="Select option" {...register('type')}>
-                  <option value="option1">Option 1</option>
-                  <option value="option2">Option 2</option>
-                  <option value="option3">Option 3</option>
-                </Select>
-              </Box>
-            </FormControl>
-            */}
-
-          {/*
-              <FormControl id="tags">
-                <Box display="flex" alignItems="center">
-                  <FormLabel mb="0" mr="4">Tags</FormLabel>
-                  <InputGroup>
-                    <Input
-                      variant='flushed'
-                      type="text"
-                      value={tagInput}
-                      onChange={(e) => setTagInput(e.target.value)}
-                    />
-                    <InputRightElement>
-                      <IconButton
-                        aria-label="Add tag"
-                        icon={<AddIcon />}
-                        onClick={addTag}
-                      />
-                    </InputRightElement>
-                  </InputGroup>
-                </Box>
-                <HStack mt={2} spacing={2}>
-                  {tags.map((tag, index) => (
-                    <Tag key={index} size="md" borderRadius="full" variant="solid" colorScheme="blue">
-                      <TagLabel>{tag}</TagLabel>
-                      <TagCloseButton onClick={() => removeTag(tag)} />
-                    </Tag>
-                  ))}
-                </HStack>
-              </FormControl>
-              */}
-
           <LinksInput urls={urls} addUrl={addUrl} removeUrl={removeUrl} />
-
           <MainImageUpload
             initialImage={initialData.image ? initialData.image : null}
             onFileChanged={({ file, width, height }) => {

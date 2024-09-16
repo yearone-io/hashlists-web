@@ -1,3 +1,5 @@
+import { CreateFormData } from '@/types/create';
+
 export function isValidEVMAddress(address: string) {
   if (address.startsWith('0x') && address.length === 42) {
     const hexPart = address.slice(2); // Remove '0x'
@@ -35,4 +37,22 @@ export function bytes32ToAddress(bytes32: string) {
     throw new Error('Invalid EVM address');
   }
   return address.toLowerCase();
+}
+
+export function getDetailsEmptyState(address?: string): CreateFormData {
+  return {
+    title: '',
+    ticker: '',
+    urls: [],
+    description: '',
+    icon: null,
+    iconWidth: null,
+    iconHeight: null,
+    iconIpfsHash: null,
+    image: null,
+    imageHeight: null,
+    imageWidth: null,
+    imageIpfsHash: null,
+    by: !!address ? address : '',
+  };
 }
