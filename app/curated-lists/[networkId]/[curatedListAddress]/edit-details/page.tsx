@@ -7,9 +7,7 @@ import {
   Breadcrumb,
   BreadcrumbItem,
   BreadcrumbLink,
-  Center,
   Flex,
-  Spinner,
   Text,
   useToast,
 } from '@chakra-ui/react';
@@ -22,7 +20,6 @@ import SignInBox from '@/components/SignInBox';
 import { BrowserProvider, Eip1193Provider } from 'ethers';
 import { pinFileToIPFS } from '@/utils/ipfs';
 import { getNetwork } from '@/utils/utils';
-import WalletNetworkSelectorButton from '@/components/AppNetworSelectorDropdown';
 import { fetchImageAsFile } from '@/utils/interfaceDetection';
 import {
   getAssetBasicInfo,
