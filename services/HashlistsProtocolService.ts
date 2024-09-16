@@ -186,11 +186,11 @@ export const updateCuratedListDetails = async (
       curatedListEncodedMetadata.values[0]
     );
     const receipt = await tx.wait();
-    console.log('Curated list update tx:', receipt);
+    console.log('Curated list metadata update tx:', receipt);
   } catch (error) {
     // @ts-ignore
     console.error('Error updating curated list metadata', error.message);
-    alert('Error updating curated list metadata');
+    throw 'Error updating curated list metadata';
   }
 };
 

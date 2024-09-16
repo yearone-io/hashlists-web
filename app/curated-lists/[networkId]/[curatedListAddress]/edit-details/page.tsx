@@ -7,9 +7,7 @@ import {
   Breadcrumb,
   BreadcrumbItem,
   BreadcrumbLink,
-  Center,
   Flex,
-  Spinner,
   Text,
   useToast,
 } from '@chakra-ui/react';
@@ -22,7 +20,6 @@ import SignInBox from '@/components/SignInBox';
 import { BrowserProvider, Eip1193Provider } from 'ethers';
 import { pinFileToIPFS } from '@/utils/ipfs';
 import { getNetwork } from '@/utils/utils';
-import WalletNetworkSelectorButton from '@/components/AppNetworSelectorDropdown';
 import { fetchImageAsFile } from '@/utils/interfaceDetection';
 import {
   getAssetBasicInfo,
@@ -30,6 +27,7 @@ import {
 } from '@/services/HashlistsProtocolService';
 import { getDetailsEmptyState } from '@/utils/fieldValidations';
 import LightbulbLoader from '@/components/LightbulbLoader';
+import { supportedNetworks } from '@/constants/supportedNetworks';
 
 export default function EditCuratedListMetadata({
   params,
@@ -113,12 +111,10 @@ export default function EditCuratedListMetadata({
   const setIpfsData = async (data: CreateFormData) => {
     try {
       if (data.icon) {
-        const iconIpfsHash = await pinFileToIPFS(data.title, data.icon);
-        data.iconIpfsHash = iconIpfsHash;
+        data.iconIpfsHash = await pinFileToIPFS(data.title, data.icon);
       }
       if (data.image) {
-        const imageIpfsHash = await pinFileToIPFS(data.title, data.image);
-        data.imageIpfsHash = imageIpfsHash;
+        data.imageIpfsHash = await pinFileToIPFS(data.title, data.image);
       }
       setCollectionData(data);
     } catch (error: any) {
@@ -133,27 +129,6 @@ export default function EditCuratedListMetadata({
     }
   };
 
-  const updateList = async (
-    provider: BrowserProvider,
-    networkId: number,
-    data: CreateFormData
-  ) => {
-    const currentNetwork = getNetwork(networkId);
-    await updateCuratedListDetails(
-      provider,
-      params.curatedListAddress,
-      currentNetwork.ipfsGateway,
-      data
-    );
-    toast({
-      title: 'Success',
-      description: `Curated List updated successfully.`,
-      status: 'success',
-      duration: 5000,
-      isClosable: true,
-    });
-  };
-
   const handleUpdateCollection = async (data: CreateFormData) => {
     if (!isConnected) {
       alert('User disconnected');
@@ -163,7 +138,19 @@ export default function EditCuratedListMetadata({
     await setIpfsData(data);
     if (provider && walletNetworkId) {
       try {
-        await updateList(provider, walletNetworkId, data);
+        await updateCuratedListDetails(
+          provider,
+          params.curatedListAddress,
+          supportedNetworks[params.networkId].ipfsGateway,
+          data
+        );
+        toast({
+          title: 'Success',
+          description: `Curated list details updated successfully.`,
+          status: 'success',
+          duration: 5000,
+          isClosable: true,
+        });
         router.push(
           `/curated-lists/${params.networkId}/${params.curatedListAddress}`
         );
@@ -195,7 +182,7 @@ export default function EditCuratedListMetadata({
           {'Curations'}
         </BreadcrumbLink>
       </BreadcrumbItem>
-      <BreadcrumbItem isCurrentPage>
+      <BreadcrumbItem>
         <BreadcrumbLink
           href={`/curated-lists/${params.networkId}/${params.curatedListAddress}`}
         >
@@ -206,12 +193,6 @@ export default function EditCuratedListMetadata({
         <BreadcrumbLink href="" mr={2}>
           Edit Details
         </BreadcrumbLink>
-        <WalletNetworkSelectorButton
-          currentNetwork={parseInt(params.networkId)}
-          urlTemplate={(networkId: number): string =>
-            `/curated-lists/${networkId}/edit`
-          }
-        />
       </BreadcrumbItem>
     </Breadcrumb>
   );
