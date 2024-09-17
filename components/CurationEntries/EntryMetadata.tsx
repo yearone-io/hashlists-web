@@ -31,7 +31,6 @@ const EntryMetadata = React.memo(
       const fetchInterfaces = async () => {
         setIsLoading(true);
         const interfaces = await readInterfaces(addressOfEntry, networkId);
-        console.log('interfaces', interfaces);
         setInterfaces(interfaces);
         setIsLoading(false);
       };

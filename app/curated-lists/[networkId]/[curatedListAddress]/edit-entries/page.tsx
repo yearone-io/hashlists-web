@@ -106,7 +106,6 @@ export default function Page({
             params.curatedListAddress as string
           ),
         ]);
-        console.log('collectionData', collectionData);
         setCuratedListData(collectionData);
         updateInitialPublishedEntries(entriesData);
         setInitialCurrentTableEntries(entriesData);
@@ -192,6 +191,7 @@ export default function Page({
         entriesDelta,
         params.curatedListAddress as string
       );
+      // @ts-ignore
       const tx = result.transaction;
       await tx.wait();
 
@@ -205,6 +205,7 @@ export default function Page({
 
       toast({
         title: 'List successfully published',
+        // @ts-ignore
         description: `${result.payloadLength} entries updated`,
         status: 'success',
         duration: 9000,

@@ -105,7 +105,6 @@ export const createNewCuratedList = async (
   );
   const metadata = await createMetadata(data, ipfsGateway);
   const lsp8CollectionMetadataIpfsHash = await pintJsonToIpfs(metadata);
-  console.log('✨ Minting new NFT...', lsp8CollectionMetadataIpfsHash);
   const curatedListEncodeMetadata = ERC725.encodeData(
     [
       {
@@ -137,9 +136,6 @@ export const createNewCuratedList = async (
   });
 
   if (curatedListCreatedEvent) {
-    console.log(
-      '🎉 CuratedListCreated event found in the transaction receipt.'
-    );
     const curatedListAddress = curatedListCreatedEvent.args[0];
     console.log('🪙 Curated List Collection deployed to:', curatedListAddress);
     return curatedListAddress;
@@ -264,11 +260,6 @@ export const getAssetBasicInfo = async (
   networkId: number,
   assetAddress: string
 ): Promise<ILSP8Asset | null> => {
-  console.log(
-    'getAssetBasicInfo for network and address:',
-    networkId,
-    assetAddress
-  );
   try {
     const network = getNetwork(networkId);
     const rpcUrl = network.rpcUrl;
@@ -291,7 +282,9 @@ export const getAssetBasicInfo = async (
     ]);
     name = String(assetFetchedData[1].value);
     symbol = String(assetFetchedData[2].value);
-    metadata = assetFetchedData[3].value as { LSP4Metadata: LSP4DigitalAssetMetadata };
+    metadata = assetFetchedData[3].value as {
+      LSP4Metadata: LSP4DigitalAssetMetadata;
+    };
     creators = assetFetchedData[4].value;
 
     return {

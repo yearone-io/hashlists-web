@@ -16,7 +16,6 @@ import {
   useWeb3ModalProvider,
 } from '@web3modal/ethers/react';
 import SignInBox from '@/components/SignInBox';
-import { updateProtocolMetadata } from '@/services/HashlistsProtocolService';
 import { BrowserProvider, Eip1193Provider } from 'ethers';
 import { pinFileToIPFS } from '@/utils/ipfs';
 import { getNetwork } from '@/utils/utils';
@@ -116,14 +115,7 @@ export default function Page({ params }: { params: { networkId: string } }) {
     const protocolAddress =
       supportedNetworks[parseInt(params.networkId)].hashlistsProtocolAddress;
     if (provider && walletNetworkId) {
-      const curatedListAddress = await updateProtocolMetadata(
-        provider,
-        protocolAddress,
-        supportedNetworks[parseInt(params.networkId)].ipfsGateway,
-        data
-      );
       const creatorAddress = address;
-      console.log('Registering assets...', curatedListAddress);
       await registerIssuedAsset(
         provider,
         walletNetworkId,

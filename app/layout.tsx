@@ -56,6 +56,7 @@ export default function RootLayout({
               minH="calc(100vh - 230px)"
               alignItems={'flex-start'}
               justifyContent={'flex-start'}
+              className="hashlists-layout"
             >
               {children}
             </Flex>
