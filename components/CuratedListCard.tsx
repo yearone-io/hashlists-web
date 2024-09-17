@@ -10,9 +10,10 @@ import {
   Stack,
   Text,
 } from '@chakra-ui/react';
-import { ILSP8Asset, ILSP8Metadata } from '@/types/lsp8Data';
+import { ILSP8Asset } from '@/types/lsp8Data';
 import { formatAddress, getNetwork } from '@/utils/utils';
 import { getProfileBasicInfo } from '@/utils/universalProfile';
+import { LSP4DigitalAssetMetadata } from '@lukso/lsp-smart-contracts';
 
 interface AssetCardProps {
   asset: ILSP8Asset;
@@ -41,7 +42,7 @@ const CuratedListCard = React.memo(({ asset, chainId }: AssetCardProps) => {
   }
 
   const { name, description, images, links, attributes } =
-    asset.metadata as ILSP8Metadata;
+    asset.metadata as LSP4DigitalAssetMetadata;
 
   return (
     <Box

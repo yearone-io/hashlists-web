@@ -18,6 +18,7 @@ import { FaPlus, FaTrash } from 'react-icons/fa';
 import { isValidEVMAddress } from '@/utils/fieldValidations';
 import { ICuratedListEntry } from '@/types/lsp8Data';
 import EntryMetadata from './EntryMetadata';
+import { useSwitchNetwork, useWeb3ModalAccount } from '@web3modal/ethers/react';
 
 export type PublishStatus = 'new' | 'modified' | 'published' | 'deleted';
 
@@ -46,6 +47,8 @@ const EntriesEdit = ({
   isPublishing,
   networkId,
 }: ICuratedListEdit) => {
+  const { chainId: walletNetworkId } = useWeb3ModalAccount();
+  const { switchNetwork } = useSwitchNetwork();
   const [firstLoad, setFirstLoad] = useState<boolean>(false);
   const handleInputChange = (
     e:
@@ -252,16 +255,31 @@ const EntriesEdit = ({
         </Button>
       </Flex>
       <Flex justifyContent="center" w="100%" mt={4}>
-        <Button
-          bg="#2C5765"
-          color="white"
-          onClick={handlePublishEntries}
-          isDisabled={!readyToPublish}
-          isLoading={isPublishing}
-          borderRadius="10px"
-        >
-          Publish Changes
-        </Button>
+        {walletNetworkId === networkId ? (
+          <Button
+            bg="#2C5765"
+            color="white"
+            onClick={handlePublishEntries}
+            isDisabled={!readyToPublish}
+            isLoading={isPublishing}
+            borderRadius="10px"
+          >
+            Publish Changes
+          </Button>
+        ) : (
+          <Flex flexDirection={'column'} maxWidth={'180px'} gap={2}>
+            <Button
+              bg="#2C5765"
+              color="white"
+              onClick={() => switchNetwork(networkId)}
+            >
+              Switch Network!
+            </Button>
+            <Box fontWeight={500} fontSize={'xs'} ml={2} color="red.500">
+              Wrong network! Please switch.
+            </Box>
+          </Flex>
+        )}
       </Flex>
     </Box>
   );

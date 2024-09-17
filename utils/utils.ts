@@ -1,9 +1,9 @@
 import { supportedNetworks } from '@/constants/supportedNetworks';
 
 export const creationSteps = [
-  { title: 'Set list details', complete: false },
+  { title: 'Publish list details', complete: false },
   {
-    title: 'Edit entries',
+    title: 'Publish list entries',
     complete: false,
   },
 ];

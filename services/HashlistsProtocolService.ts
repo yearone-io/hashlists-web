@@ -12,6 +12,7 @@ import { hashData } from '@erc725/erc725.js/build/main/src/lib/utils';
 import { bytes32ToAddress } from '@/utils/fieldValidations';
 import { supportedNetworks } from '@/constants/supportedNetworks';
 import { fetchImageBytes } from '@/utils/interfaceDetection';
+import { LSP4DigitalAssetMetadata } from '@lukso/lsp-smart-contracts';
 
 async function processImageData(
   ipfsGateway: string,
@@ -178,12 +179,20 @@ export const updateCuratedListDetails = async (
             url: `ipfs://${lsp8CollectionMetadataIpfsHash}`,
           },
         },
+        {
+          keyName: 'LSP4TokenName',
+          value: data.title,
+        },
+        {
+          keyName: 'LSP4TokenSymbol',
+          value: data.ticker,
+        },
       ],
       LSP4DigitalAssetSchema
     );
-    const tx = await curatedListContract.setData(
-      curatedListEncodedMetadata.keys[0],
-      curatedListEncodedMetadata.values[0]
+    const tx = await curatedListContract.setDataBatch(
+      curatedListEncodedMetadata.keys,
+      curatedListEncodedMetadata.values
     );
     const receipt = await tx.wait();
     console.log('Curated list metadata update tx:', receipt);
@@ -264,7 +273,10 @@ export const getAssetBasicInfo = async (
     const network = getNetwork(networkId);
     const rpcUrl = network.rpcUrl;
     const ipfsUrl = network.ipfsGateway;
-    let name: string, symbol: string, metadata: any, creators: any;
+    let name: string,
+      symbol: string,
+      metadata: { LSP4Metadata: LSP4DigitalAssetMetadata },
+      creators: any;
 
     const lspAsset = new ERC725(LSP4DigitalAssetSchema, assetAddress, rpcUrl, {
       ipfsGateway: ipfsUrl,
@@ -281,10 +293,6 @@ export const getAssetBasicInfo = async (
     symbol = String(assetFetchedData[2].value);
     metadata = assetFetchedData[3].value;
     creators = assetFetchedData[4].value;
-    // todo investigate: icons comes back as icon
-    if (metadata) {
-      metadata.LSP4Metadata.icons = metadata.LSP4Metadata.icon;
-    }
 
     return {
       name: name,
