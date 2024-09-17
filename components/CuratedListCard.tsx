@@ -41,7 +41,7 @@ const CuratedListCard = React.memo(({ asset, chainId }: AssetCardProps) => {
     return null;
   }
 
-  const { name, description, images, links, attributes } =
+  const { name, description, images, links } =
     asset.metadata as LSP4DigitalAssetMetadata;
 
   return (
@@ -98,13 +98,6 @@ const CuratedListCard = React.memo(({ asset, chainId }: AssetCardProps) => {
                 </Link>
                 {index < links.length - 1 && <Text as="span">|</Text>}
               </React.Fragment>
-            ))}
-          </HStack>
-          <HStack spacing={2} mt={2} wrap="wrap">
-            {attributes.map((attr, index) => (
-              <Badge key={index} colorScheme="orange">
-                {attr}
-              </Badge>
             ))}
           </HStack>
         </Stack>

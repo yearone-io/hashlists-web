@@ -291,7 +291,7 @@ export const getAssetBasicInfo = async (
     ]);
     name = String(assetFetchedData[1].value);
     symbol = String(assetFetchedData[2].value);
-    metadata = assetFetchedData[3].value;
+    metadata = assetFetchedData[3].value as { LSP4Metadata: LSP4DigitalAssetMetadata };
     creators = assetFetchedData[4].value;
 
     return {

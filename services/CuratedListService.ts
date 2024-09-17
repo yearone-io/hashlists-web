@@ -59,6 +59,7 @@ export const getEntries = async (
   );
   const entries: ICuratedListEntry[] = dataValues.map((data, i) => {
     const result = myErc725.decodeData({
+      // @ts-ignore
       keyName: 'LSP4Metadata',
       value: data,
     });
