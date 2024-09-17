@@ -87,8 +87,6 @@ export async function verifyDataIntegrity(
   verificationMethod: string
 ): Promise<boolean> {
   const hashedData = hashData(data, verificationMethod);
-  console.log('hashedData', hashedData);
-  console.log('verificationHash', verificationHash);
   return verificationHash === hashedData;
 }
 
@@ -195,7 +193,6 @@ export async function readInterfaces(
       const verificationData = (profileUrl.value as URLDataWithHash)
         .verification;
       const LSP3ProfileMetadata = await fetch(ipfsUrl);
-      console.log('LSP3ProfileMetadata from ipfs', LSP3ProfileMetadata);
       const rawData = await LSP3ProfileMetadata.text();
       const data = JSON.parse(rawData);
       contractMetadata.isLSP3Profile.data = [data.LSP3Profile];
@@ -206,14 +203,6 @@ export async function readInterfaces(
           verificationData.method
         );
       // verify profile image and background image arrays
-      console.log(
-        'data.LSP3Profile.profileImage',
-        data.LSP3Profile.profileImage
-      );
-      console.log(
-        'data.LSP3Profile.backgroundImage',
-        data.LSP3Profile.backgroundImage
-      );
       const isProfileImageDataValid = await verifyImageDataArray(
         data.LSP3Profile.profileImage,
         ipfsGateway
@@ -222,8 +211,6 @@ export async function readInterfaces(
         data.LSP3Profile.backgroundImage,
         ipfsGateway
       );
-      console.log('isProfileImageDataValid', isProfileImageDataValid);
-      console.log('isBackgroundImageDataValid', isBackgroundImageDataValid);
       contractMetadata.isLSP3Profile.isImageDataVerified =
         isProfileImageDataValid && isBackgroundImageDataValid;
     }
@@ -257,8 +244,6 @@ export async function readInterfaces(
           verificationData.method
         );
       // verify profile image and background image arrays
-      console.log('data.LSP4Metadata.icon', data.LSP4Metadata.icon);
-      console.log('data.LSP4Metadata.images', data.LSP4Metadata.images);
       const isIconImageDataValid = await verifyImageDataArray(
         data.LSP4Metadata.icon,
         ipfsGateway
@@ -267,8 +252,6 @@ export async function readInterfaces(
         data.LSP4Metadata.images[0],
         ipfsGateway
       );
-      console.log('isIconImageDataValid', isIconImageDataValid);
-      console.log('isMainImageDataValid', isMainImageDataValid);
       contractMetadata.isLSP4DigitalAsset.isImageDataVerified =
         isIconImageDataValid && isMainImageDataValid;
     }
@@ -276,37 +259,6 @@ export async function readInterfaces(
     contractMetadata.isUknownContract.status =
       !contractMetadata.isLSP3Profile.status &&
       !contractMetadata.isLSP4DigitalAsset.status;
-    /*
-    return {
-      isLSP3Profile: {
-        status: isLSP3Profile,
-        data: result.filter(
-          r => r.name.includes('LSP3') && !r.name.includes('SupportedStandards')
-        ),
-        isMetadataVerified: LSP3ProfileData.length === 1 ? await verifyIPFSDataIntegrity(
-          networkId,
-          LSP3ProfileData[0].value.url.replace('ipfs://', ''),
-          LSP3ProfileData[0].value.verification.data,
-          LSP3ProfileData[0].value.verification.method
-        ) : false,
-        isImageDataVerified: false,
-      },
-      isLP4DigitalAsset: {
-        status: isLSP4DigitalAsset,
-        data: result.filter(
-          r => r.name.includes('LSP4') && !r.name.includes('SupportedStandards')
-        ),
-        isMetadataVerified: false,
-        isImageDataVerified: false,
-      },
-      isUknownContract: {
-        status: isUknownContract,
-        data: [],
-        isMetadataVerified: false,
-        isImageDataVerified: false,
-      },
-    };
-    */
     return contractMetadata;
   } catch (error) {
     console.log('Error reading interfaces for: ', address, error);

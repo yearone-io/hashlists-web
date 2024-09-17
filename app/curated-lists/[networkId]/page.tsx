@@ -48,7 +48,6 @@ export default function Page({
         const listAddresses = (await fetchAllMintedCuratedLists(
           networkId
         )) as IInitialCuratedList[];
-        console.log('All addresses', listAddresses);
         if (listAddresses.length === 0) {
           setLoading(false);
         }

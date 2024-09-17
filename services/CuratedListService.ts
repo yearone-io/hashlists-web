@@ -164,6 +164,10 @@ export const updateEntries = async (
       );
     }
   }
+  if (payloads.length === 0) {
+    console.log('No entries to update, possible all were modifies');
+    return;
+  }
   const transaction = await curatedListContract.batchCalls([...payloads]);
   return {
     transaction,

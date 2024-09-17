@@ -8,6 +8,7 @@ export default function Footer() {
       as="footer"
       borderTop="2px solid var(--chakra-colors-hashlists-grey)"
       height={'90px'}
+      className="hashlists-footer"
     >
       <Flex
         alignItems="center"

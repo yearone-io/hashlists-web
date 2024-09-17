@@ -9,7 +9,7 @@ import WalletConnectButton from '@/components/WalletConnectButton';
  */
 const NavBar = () => {
   return (
-    <nav>
+    <nav className="hashlists-topbar">
       <Flex
         justify="space-between"
         alignItems="center"

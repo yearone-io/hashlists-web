@@ -131,7 +131,6 @@ export default function Page({ params }: { params: { networkId: string } }) {
         );
 
         const creatorAddress = address;
-        console.log('Registering assets...', curatedListAddress);
         await registerIssuedAsset(
           provider,
           walletNetworkId,
