@@ -1,5 +1,6 @@
 'use client';
 import CuratedListSmallCard from '@/components/CuratedListSmallCard';
+import LightbulbLoader from '@/components/LightbulbLoader';
 import {
   getAllNetworksUserAssets,
   getAssetBasicInfo,
@@ -14,7 +15,6 @@ import {
   Button,
   Center,
   Grid,
-  Spinner,
 } from '@chakra-ui/react';
 import React, { useEffect, useState } from 'react';
 
@@ -118,13 +118,7 @@ export default function CuratorProfile({
   };
 
   if (loading) {
-    return (
-      <Box p="8">
-        <Center>
-          <Spinner size="xl" />
-        </Center>
-      </Box>
-    );
+    return <LightbulbLoader />;
   }
 
   if (!loading && curatedListAddresses.length === 0) {
