@@ -22,6 +22,7 @@ import { IInitialCuratedList } from '@/types/lsp8Data';
 import { ILSP8Asset } from '@/types/lsp8Data';
 import WalletNetworkSelectorButton from '@/components/AppNetworSelectorDropdown';
 import { supportedNetworks } from '@/constants/supportedNetworks';
+import LightbulbLoader from '@/components/LightbulbLoader';
 
 export default function Page({
   params,
@@ -156,9 +157,7 @@ export default function Page({
   if (loading) {
     return (
       <>
-        <Center>
-          <Spinner size="xl" />
-        </Center>
+        <LightbulbLoader />
       </>
     );
   }
