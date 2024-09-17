@@ -2,9 +2,7 @@
 import React, { useEffect, useState } from 'react';
 import {
   Center,
-  Heading,
   Flex,
-  Spinner,
   Button,
   Grid,
   Box,
