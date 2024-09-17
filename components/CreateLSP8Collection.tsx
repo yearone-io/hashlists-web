@@ -88,7 +88,6 @@ const CreateLSP8Collection: React.FC<CreateLSP8CollectionProps> = ({
                 variant="flushed"
                 type="text"
                 {...register('title', { required: 'A title is required' })}
-                isDisabled={initialData.title ? true : false}
               />
             </Box>
             <FormErrorMessage>
@@ -117,7 +116,6 @@ const CreateLSP8Collection: React.FC<CreateLSP8CollectionProps> = ({
                   required: true,
                   pattern: /^[A-Z]+$/i,
                 })}
-                isDisabled={initialData.ticker ? true : false}
               />
             </Box>
             <FormErrorMessage>

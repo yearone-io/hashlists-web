@@ -1,23 +1,10 @@
-export interface ILSP8Metadata {
-  name: string;
-  description: string;
-  links: { title: string; url: string }[];
-  icons: { width: number; height: number; url: string }[];
-  images: {
-    width: number;
-    height: number;
-    url: string;
-    verification: { method: string; data: string };
-  }[][];
-  assets: any[];
-  attributes: any[];
-}
+import { LSP4DigitalAssetMetadata } from '@lukso/lsp-smart-contracts';
 
 export interface ILSP8Asset {
   name: string;
   symbol: string;
   address: string;
-  metadata?: ILSP8Metadata;
+  metadata?: LSP4DigitalAssetMetadata;
   creators: string[];
   networkId?: number;
 }

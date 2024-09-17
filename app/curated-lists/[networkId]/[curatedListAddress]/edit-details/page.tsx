@@ -59,7 +59,7 @@ export default function EditCuratedListMetadata({
           params.curatedListAddress
         );
         if (fetchedData) {
-          const iconData = fetchedData.metadata?.icons?.[0] || null;
+          const iconData = fetchedData.metadata?.icon?.[0] || null;
           const imageData = fetchedData.metadata?.images?.[0]?.[0] || null;
           const ipfsGateway = getNetwork(
             parseInt(params.networkId)

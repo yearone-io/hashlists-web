@@ -9,10 +9,11 @@ import {
   Link,
 } from '@chakra-ui/react';
 import React, { useEffect, useState } from 'react';
-import { ILSP8Asset, ILSP8Metadata } from '@/types/lsp8Data';
+import { ILSP8Asset } from '@/types/lsp8Data';
 import { formatAddress, getNetwork, truncateText } from '@/utils/utils';
 import { getProfileBasicInfo } from '@/utils/universalProfile';
 import NextLink from 'next/link';
+import { LSP4DigitalAssetMetadata } from '@lukso/lsp-smart-contracts';
 
 interface CuratedListSmallCardProps {
   asset: ILSP8Asset;
@@ -43,7 +44,8 @@ const CuratedListSmallCard = React.memo(
       return null;
     }
 
-    const { name, description, links } = asset.metadata as ILSP8Metadata;
+    const { name, description, links } =
+      asset.metadata as LSP4DigitalAssetMetadata;
 
     const extractImageUrl = (asset: ILSP8Asset) => {
       const currentNetwork = getNetwork(chainId);

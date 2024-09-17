@@ -10,9 +10,10 @@ import {
   Stack,
   Text,
 } from '@chakra-ui/react';
-import { ILSP8Asset, ILSP8Metadata } from '@/types/lsp8Data';
+import { ILSP8Asset } from '@/types/lsp8Data';
 import { formatAddress, getNetwork } from '@/utils/utils';
 import { getProfileBasicInfo } from '@/utils/universalProfile';
+import { LSP4DigitalAssetMetadata } from '@lukso/lsp-smart-contracts';
 
 interface AssetCardProps {
   asset: ILSP8Asset;
@@ -40,8 +41,8 @@ const CuratedListCard = React.memo(({ asset, chainId }: AssetCardProps) => {
     return null;
   }
 
-  const { name, description, images, links, attributes } =
-    asset.metadata as ILSP8Metadata;
+  const { name, description, images, links } =
+    asset.metadata as LSP4DigitalAssetMetadata;
 
   return (
     <Box
@@ -97,13 +98,6 @@ const CuratedListCard = React.memo(({ asset, chainId }: AssetCardProps) => {
                 </Link>
                 {index < links.length - 1 && <Text as="span">|</Text>}
               </React.Fragment>
-            ))}
-          </HStack>
-          <HStack spacing={2} mt={2} wrap="wrap">
-            {attributes.map((attr, index) => (
-              <Badge key={index} colorScheme="orange">
-                {attr}
-              </Badge>
             ))}
           </HStack>
         </Stack>

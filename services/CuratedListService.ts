@@ -4,6 +4,21 @@ import { ICuratedListEntry } from '@/types/lsp8Data';
 import { ethers, Contract } from 'ethers';
 import { addressToBytes32 } from '@/utils/fieldValidations';
 import { IEntryEdit } from '@/components/CurationEntries';
+import ERC725 from '@erc725/erc725.js';
+import {
+  ERC725YDataKeys,
+  LSP4DigitalAssetMetadata,
+} from '@lukso/lsp-smart-contracts';
+
+const lsp4MetadataSchema = [
+  {
+    name: 'LSP4Metadata',
+    key: ERC725YDataKeys.LSP4['LSP4Metadata'],
+    keyType: 'Singleton',
+    valueType: 'bytes',
+    valueContent: 'VerifiableURI',
+  },
+];
 
 export const getEntries = async (
   chainId: number,
@@ -22,7 +37,6 @@ export const getEntries = async (
   );
 
   const totalSupply = await curatedListContract.totalSupply();
-  const entries: ICuratedListEntry[] = [];
   const getIdsPayload = [];
   for (let i = 0; i < totalSupply; i++) {
     getIdsPayload.push(
@@ -32,26 +46,29 @@ export const getEntries = async (
   const tokenIds =
     await curatedListContract.batchCalls.staticCall(getIdsPayload);
 
-  // get metadata
-  const metadataKey = ethers.keccak256(ethers.toUtf8Bytes('LSP4Metadata'));
-  const keys = new Array(tokenIds.length).fill(metadataKey);
-  const curatorNotes = await await curatedListContract.getDataBatchForTokenIds(
-    tokenIds.map((tokenId: string) => tokenId),
-    keys
+  // fetch and decode metadata
+  const myErc725 = new ERC725(lsp4MetadataSchema, curatedListAddress, provider);
+  const dataValues = await Promise.all(
+    tokenIds.map(async (tokenId: string) => {
+      const tokenMetadata = await curatedListContract.getDataForTokenId(
+        tokenId,
+        ERC725YDataKeys.LSP4['LSP4Metadata']
+      );
+      return tokenMetadata;
+    })
   );
-
-  const notes = curatorNotes.map((note: string) => {
-    try {
-      return JSON.parse(ethers.toUtf8String(note));
-    } catch (error) {
-      return null;
-    }
+  const entries: ICuratedListEntry[] = dataValues.map((data, i) => {
+    const result = myErc725.decodeData({
+      // @ts-ignore
+      keyName: 'LSP4Metadata',
+      value: data,
+    });
+    const entryMetadata = JSON.parse(
+      result.value.url.replace('data:application/json;charset=UTF-8,', '')
+    );
+    const note = entryMetadata.LSP4Metadata.attributes[0].value;
+    return { addressOfEntry: tokenIds[i], curatorNote: note };
   });
-
-  for (let i = 0; i < getIdsPayload.length; i++) {
-    const note = notes[i] ? notes[i].LSP4Metadata.attributes[0].value : '';
-    entries.push({ addressOfEntry: tokenIds[i], curatorNote: note });
-  }
 
   return entries;
 };
@@ -59,7 +76,8 @@ export const getEntries = async (
 export const setEntriesData = async (
   provider: ethers.BrowserProvider,
   entriesDelta: IEntryEdit[],
-  curatedListAddress: string
+  curatedListAddress: string,
+  curatedListMetadata: LSP4DigitalAssetMetadata
 ) => {
   const signer = await provider.getSigner();
   const curatedListContract = new Contract(
@@ -67,41 +85,51 @@ export const setEntriesData = async (
     CuratedListABI,
     signer
   );
-  const ids = [];
-  const payloadValues = [];
-  const metadataKey = ethers.keccak256(ethers.toUtf8Bytes('LSP4Metadata'));
-
+  const myErc725 = new ERC725(lsp4MetadataSchema);
+  const tokenIds: string[] = [];
+  const dataKeys = [];
+  const dataValues = [];
   for (const entry of entriesDelta) {
     // todo for modified, only if the curator note is different
     if (entry.publishStatus === 'new' || entry.publishStatus === 'modified') {
-      ids.push(addressToBytes32(entry.data.addressOfEntry));
-      payloadValues.push(
-        ethers.toUtf8Bytes(
-          JSON.stringify({
-            LSP4Metadata: {
-              attributes: [
-                {
-                  key: 'curatorNote',
-                  value: entry.data.curatorNote,
-                },
-              ],
+      tokenIds.push(addressToBytes32(entry.data.addressOfEntry));
+      dataKeys.push(ERC725YDataKeys.LSP4['LSP4Metadata']);
+      const metadata = {
+        LSP4Metadata: {
+          attributes: [
+            {
+              key: 'Curator Note',
+              value: entry.data.curatorNote,
             },
-          })
-        )
-      );
+            {
+              key: 'Curated Address:',
+              value: entry.data.addressOfEntry,
+            },
+          ],
+          images: curatedListMetadata.images,
+        },
+      };
+      const encodedData = myErc725.encodeData([
+        {
+          keyName: 'LSP4Metadata',
+          value: {
+            json: metadata,
+            url: `data:application/json;charset=UTF-8,${Buffer.from(JSON.stringify(metadata)).toString('utf8')}`,
+          },
+        },
+      ]);
+      dataValues.push(encodedData.values[0]);
     }
   }
 
-  const payloadKeys = new Array(ids.length).fill(metadataKey);
-
-  if (payloadKeys.length === 0) {
+  if (dataValues.length === 0) {
     console.log('No entries to update, possible all were deletes');
     return;
   }
   return await curatedListContract.setDataBatchForTokenIds(
-    ids,
-    payloadKeys,
-    payloadValues
+    tokenIds,
+    dataKeys,
+    dataValues
   );
 };
 
