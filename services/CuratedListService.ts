@@ -62,7 +62,6 @@ export const getEntries = async (
       keyName: 'LSP4Metadata',
       value: data,
     });
-    console.log('result', result.value.url);
     const entryMetadata = JSON.parse(
       result.value.url.replace('data:application/json;charset=UTF-8,', '')
     );
