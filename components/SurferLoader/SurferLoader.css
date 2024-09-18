@@ -1,3 +1,10 @@
+.surf-loader-container {
+  width: 200px;
+  height: 200px;
+  border-radius: 50%;
+  background-color: #ffffffe8;
+}
+
 .surfer-loader {
   display: inline-block;
   animation: surf 1.5s ease-in-out infinite;

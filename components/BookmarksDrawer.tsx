@@ -10,10 +10,11 @@ import {
   Link,
   VStack,
   Text,
-  Button,
   Flex,
   Box,
   IconButton,
+  RadioGroup,
+  Radio,
 } from '@chakra-ui/react';
 import { IProfileLink } from '@/utils/profileUtils';
 import { FaTrash } from 'react-icons/fa';
@@ -21,8 +22,8 @@ import { FaTrash } from 'react-icons/fa';
 interface BookmarksDrawerProps {
   isOpen: boolean;
   onClose: () => void;
-  filterOption: 'profiles' | 'assets' | 'both';
-  handleFilterChange: (filter: 'profiles' | 'assets' | 'both') => void;
+  filterOption: 'profiles' | 'assets' | 'all';
+  handleFilterChange: (filter: 'profiles' | 'assets' | 'all') => void;
   bookmarks: IProfileLink[];
   removeBookmark: (link: IProfileLink) => void;
 }
@@ -49,24 +50,18 @@ const BookmarksDrawer = ({
             <Text fontSize="lg" fontWeight="bold">
               Surf Options
             </Text>
-            <Button
-              variant={filterOption === 'profiles' ? 'solid' : 'outline'}
-              onClick={() => handleFilterChange('profiles')}
+            <RadioGroup
+              onChange={value =>
+                handleFilterChange(value as 'profiles' | 'assets' | 'all')
+              }
+              value={filterOption}
             >
-              Profiles Only
-            </Button>
-            <Button
-              variant={filterOption === 'assets' ? 'solid' : 'outline'}
-              onClick={() => handleFilterChange('assets')}
-            >
-              Assets Only
-            </Button>
-            <Button
-              variant={filterOption === 'both' ? 'solid' : 'outline'}
-              onClick={() => handleFilterChange('both')}
-            >
-              Both Profiles and Assets
-            </Button>
+              <VStack alignItems="flex-start">
+                <Radio value="profiles">Profiles</Radio>
+                <Radio value="assets">Digital Assets</Radio>
+                <Radio value="all">All</Radio>
+              </VStack>
+            </RadioGroup>
           </VStack>
           <VStack alignItems="flex-start" mt={4}>
             <Text fontSize="lg" fontWeight="bold">

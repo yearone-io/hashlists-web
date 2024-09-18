@@ -11,26 +11,38 @@ const SurferLoader: React.FC = () => {
       justifyContent={'center'}
       alignItems={'center'}
     >
-      <Box className="surfer-loader">🏄‍♂️</Box>
-      <Box
-        className="wave-loader"
-        fontSize="2xl"
-        fontFamily={'Tomorrow'}
-        fontWeight="bold"
-        mt={'-30px'}
-        ml={'20px'}
+      <Flex
+        className="surf-loader-container"
+        flexDirection={'column'}
+        justifyContent={'center'}
+        alignItems={'center'}
       >
-        🌊 🌊 🌊 🌊
-      </Box>
-      <Box
-        ml={4}
-        fontSize="lg"
-        fontFamily={'Tomorrow'}
-        fontWeight="bold"
-        color="#ff69b4" // Pinkish text color
-      >
-        Loading...
-      </Box>
+        <Box className="surfer-loader" zIndex={3}>
+          🏄
+        </Box>
+        <Box
+          className="wave-loader"
+          fontSize="3xl"
+          fontFamily={'Tomorrow'}
+          letterSpacing={'2px'}
+          fontWeight={700}
+          ml={'20px'}
+          mt={'-45px'}
+          color="#ff69b4"
+          zIndex={2}
+        >
+          ####
+        </Box>
+        <Box
+          ml={4}
+          fontSize="lg"
+          fontFamily={'Tomorrow'}
+          fontWeight="bold"
+          color="#ff69b4" // Pinkish text color
+        >
+          Loading...
+        </Box>
+      </Flex>
     </Flex>
   );
 };
