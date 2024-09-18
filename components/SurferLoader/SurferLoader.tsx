@@ -21,26 +21,13 @@ const SurferLoader: React.FC = () => {
           🏄
         </Box>
         <Box
-          className="wave-loader"
-          fontSize="3xl"
-          fontFamily={'Tomorrow'}
-          letterSpacing={'2px'}
-          fontWeight={700}
-          ml={'20px'}
-          mt={'-45px'}
-          color="#ff69b4"
-          zIndex={2}
-        >
-          ####
-        </Box>
-        <Box
           ml={4}
           fontSize="lg"
           fontFamily={'Tomorrow'}
           fontWeight="bold"
-          color="#ff69b4" // Pinkish text color
+          color="blue.300"
         >
-          Loading...
+          Surfing...
         </Box>
       </Flex>
     </Flex>
