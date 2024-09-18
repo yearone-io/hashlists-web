@@ -2,7 +2,6 @@
 
 import {
   Box,
-  Button,
   Flex,
   Text,
   Link,
@@ -10,9 +9,21 @@ import {
   VStack,
   Image,
   keyframes,
+  useBreakpointValue,
+  Tooltip,
+  Drawer,
+  DrawerBody,
+  DrawerHeader,
+  DrawerOverlay,
+  DrawerContent,
+  DrawerCloseButton,
+  useDisclosure,
+  IconButton,
+  useToast,
+  Button,
 } from '@chakra-ui/react';
 import { useEffect, useState } from 'react';
-import './hash-surf.css'; // Include the CSS for the Hash Surf page
+import './hash-surf.css';
 import {
   fetchProfiles,
   getRandomLink,
@@ -21,6 +32,22 @@ import {
   IProfileLink,
 } from '@/utils/profileUtils';
 import LightbulbLoader from '@/components/LightbulbLoader';
+import { formatAddress } from '@/utils/utils';
+import {
+  FaExternalLinkAlt,
+  FaCog,
+  FaBookmark,
+  FaRegBookmark,
+  FaTrash,
+} from 'react-icons/fa';
+import {
+  fetchAssets,
+  getRandomAsset,
+  getRandomLinkFromAsset,
+  IAsset,
+} from '@/utils/assetUtils';
+import { useSearchParams } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 
 const flowingGradient = keyframes`
   0% { background-position: 0% 50%; }
@@ -30,33 +57,165 @@ const flowingGradient = keyframes`
 
 const HashSurfPage = () => {
   const [isLoading, setIsLoading] = useState(true);
-  const [profiles, setProfiles] = useState<IProfile[]>([]); // Profiles are of type IProfile[]
-  const [randomProfile, setRandomProfile] = useState<IProfile | null>(null); // Random profile is either IProfile or null initially
-  const [iframeUrl, setIframeUrl] = useState<string | null>(null); // URL for iframe or null initially
-  const [randomLink, setRandomLink] = useState<IProfileLink | null>(null); // Random link is either IProfileLink or null initially
+  const [profiles, setProfiles] = useState<IProfile[]>([]);
+  const [assets, setAssets] = useState<IAsset[]>([]);
+  const [randomProfile, setRandomProfile] = useState<IProfile | null>(null);
+  const [randomAsset, setRandomAsset] = useState<IAsset | null>(null);
+  const [iframeUrl, setIframeUrl] = useState<string | null>(null);
+  const [randomLink, setRandomLink] = useState<IProfileLink | null>(null);
+  const [bookmarks, setBookmarks] = useState<IProfileLink[]>([]);
+  const [filterOption, setFilterOption] = useState<
+    'profiles' | 'assets' | 'both'
+  >('both');
+  const { isOpen, onOpen, onClose } = useDisclosure();
+  const toast = useToast();
+  const router = useRouter();
+  const searchParams = useSearchParams();
+
+  const hashSurferLogo = useBreakpointValue({
+    base: '# 🏄',
+    md: 'hashsurfer 🏄',
+  });
+
+  const formattedName = useBreakpointValue({
+    base: <FaExternalLinkAlt />,
+    md: randomProfile ? randomProfile.name : randomAsset?.lsp4TokenName || '',
+  });
 
   useEffect(() => {
     const createdTimestamp = Math.floor(Date.now() / 1000);
-    fetchProfiles(createdTimestamp).then(profiles => {
-      setProfiles(profiles);
-      const randomUP = getRandomProfile(profiles);
+    const filter = searchParams.get('filter');
+
+    // Set filter option from query param
+    if (filter && ['profiles', 'assets', 'both'].includes(filter as string)) {
+      setFilterOption(filter as 'profiles' | 'assets' | 'both');
+    }
+
+    // Fetch assets and profiles only once on initial load
+    Promise.all([fetchAssets(), fetchProfiles(createdTimestamp)]).then(
+      ([fetchedAssets, fetchedProfiles]) => {
+        setAssets(fetchedAssets);
+        setProfiles(fetchedProfiles);
+
+        // Select initial random profile or asset based on filter
+        selectRandomProfileOrAsset(
+          fetchedProfiles,
+          fetchedAssets,
+          filter as 'profiles' | 'assets' | 'both'
+        );
+
+        setIsLoading(false);
+      }
+    );
+  }, [searchParams]);
+
+  const selectRandomProfileOrAsset = (
+    profileList: IProfile[],
+    assetList: IAsset[],
+    filter: 'profiles' | 'assets' | 'both' = 'both'
+  ) => {
+    console.log('assets list', assetList);
+    let isProfileLink;
+    if (filter === 'profiles') {
+      isProfileLink = true;
+    } else if (filter === 'assets') {
+      isProfileLink = false;
+    } else {
+      isProfileLink = Math.random() < 0.5;
+    }
+
+    if (isProfileLink) {
+      const randomUP = getRandomProfile(profileList);
       const randomLink = getRandomLink(randomUP);
       setRandomProfile(randomUP);
       setRandomLink(randomLink);
       setIframeUrl(randomLink.url);
-      setIsLoading(false);
+      setRandomAsset(null);
+    } else {
+      const randomAS = getRandomAsset(assetList);
+      const randomAssetLink = getRandomLinkFromAsset(randomAS);
+      setRandomAsset(randomAS);
+      setRandomLink(randomAssetLink);
+      setIframeUrl(randomAssetLink.url);
+      setRandomProfile(null);
+    }
+  };
+
+  const handleNextClick = () => {
+    selectRandomProfileOrAsset(profiles, assets, filterOption);
+  };
+
+  const handleFilterChange = (filter: 'profiles' | 'assets' | 'both') => {
+    setFilterOption(filter);
+    router.push(`/hash-surfer/?filter=${filter}`);
+    selectRandomProfileOrAsset(profiles, assets, filter);
+  };
+
+  const removeBookmark = (link: IProfileLink) => {
+    const updatedBookmarks = bookmarks.filter(
+      bookmark => bookmark.url !== link.url
+    );
+    setBookmarks(updatedBookmarks);
+    localStorage.setItem('bookmarks', JSON.stringify(updatedBookmarks));
+    toast({
+      title: 'Bookmark removed.',
+      description: `Removed ${link.title}`,
+      status: 'info',
+      duration: 2000,
+      isClosable: true,
     });
+  };
+
+  const isBookmarked = (link: IProfileLink) => {
+    return bookmarks.some(bookmark => bookmark.url === link.url);
+  };
+
+  const toggleBookmark = (link: IProfileLink) => {
+    if (isBookmarked(link)) {
+      // Remove bookmark
+      const updatedBookmarks = bookmarks.filter(
+        bookmark => bookmark.url !== link.url
+      );
+      setBookmarks(updatedBookmarks);
+      localStorage.setItem('bookmarks', JSON.stringify(updatedBookmarks));
+      toast({
+        title: 'Bookmark removed.',
+        description: `Removed ${link.title}`,
+        status: 'info',
+        duration: 2000,
+        isClosable: true,
+      });
+    } else {
+      // Add bookmark
+      const newBookmark = { title: link.title, url: link.url };
+      setBookmarks(prev => [...prev, newBookmark]);
+      localStorage.setItem(
+        'bookmarks',
+        JSON.stringify([...bookmarks, newBookmark])
+      );
+      toast({
+        title: 'Bookmark saved.',
+        description: `Saved ${link.title}`,
+        status: 'success',
+        duration: 2000,
+        isClosable: true,
+      });
+    }
+  };
+
+  useEffect(() => {
+    const savedBookmarks = localStorage.getItem('bookmarks');
+    if (savedBookmarks) {
+      setBookmarks(JSON.parse(savedBookmarks));
+    }
   }, []);
 
-  if (isLoading || !randomProfile || !randomLink) {
+  const profileUrl = `https://universalprofile.cloud/${randomProfile?.id}?assetGroup=collectibles`;
+  const assetUrl = `https://universalprofile.cloud/asset/${randomAsset?.id}`;
+
+  if (isLoading || !randomLink) {
     return <LightbulbLoader />;
   }
-
-  // Format the name as @name#abcd
-  const formattedName = `@${randomProfile.name}#${randomProfile.id.slice(2, 6)}`;
-
-  // Construct the link to the profile on universalprofile.cloud
-  const profileUrl = `https://universalprofile.cloud/${randomProfile.id}?assetGroup=collectibles`;
 
   return (
     <Box position="relative" w="100%" h="100vh">
@@ -71,66 +230,104 @@ const HashSurfPage = () => {
         justifyContent="space-between"
         alignItems="center"
       >
-        <Flex alignItems="center" justifyContent={'center'} gap={3}>
-          {/* Hashlists Logo */}
+        <Flex alignItems="center" justifyContent={'center'} gap={6}>
           <Text
             fontSize={{ base: 'large', md: 'larger' }}
             fontFamily={'Tomorrow'}
             fontWeight="500"
+            whiteSpace={'nowrap'}
           >
-            hashsurfer 🏄
+            {hashSurferLogo}
           </Text>
-
-          {/* Dynamic Curated Profile Info with Link */}
-          <HStack ml={4} alignItems="center">
-            {/* Profile Image */}
-            <Image
-              boxSize="40px"
-              borderRadius="full"
-              src={
-                randomProfile.profileImages[0]?.url ||
-                'https://via.placeholder.com/40'
-              }
-              alt={randomProfile.name}
-            />
-            {/* Name with link to the entity */}
+          <HStack alignItems="center">
             <VStack alignItems="flex-start">
-              <Link
-                href={profileUrl}
-                isExternal
-                color="blue.300"
-                fontWeight="bold"
+              <Flex justifyContent={'center'} alignItems="center" gap={2}>
+                <Text fontSize="xs" color="gray.300">
+                  Curator:
+                </Text>
+                <Image
+                  borderRadius="full"
+                  boxSize="25px"
+                  src={
+                    randomProfile?.profileImages[0]?.url ||
+                    randomAsset?.images[0]?.url
+                  }
+                  alt={randomProfile?.name || randomAsset?.lsp4TokenName}
+                  border="1px solid white"
+                  objectFit={'cover'}
+                />
+                <Link
+                  href={randomProfile ? profileUrl : assetUrl}
+                  isExternal
+                  color="blue.300"
+                  fontWeight="bold"
+                  fontSize={{ base: 'sm', md: 'md' }}
+                >
+                  {formattedName}
+                </Link>
+              </Flex>
+              <Text
+                fontSize="xs"
+                color="gray.300"
+                whiteSpace="nowrap"
+                overflow="hidden"
+                textOverflow="ellipsis"
               >
-                Curator: {formattedName}
-              </Link>
-              <Text fontSize="xs" color="gray.300">
-                Hash: {randomProfile.id}
+                Hash:{' '}
+                {formatAddress(randomProfile?.id || randomAsset?.id || '')}
               </Text>
             </VStack>
           </HStack>
-
           {/* Dynamic Curator Info */}
-          <VStack alignItems="flex-start" ml={8}>
-            <HStack>
-              <Text fontSize="sm">Link Title: </Text>
-              <Text color="blue.300">
-                {randomLink.title || 'No title provided'}
-              </Text>
-            </HStack>
-
-            <Link
-              href={randomLink.url}
-              isExternal
-              color="blue.300"
-              fontWeight="bold"
-            >
-              Go to link
-            </Link>
-          </VStack>
+          <Flex flexDirection={'column'} alignItems="flex-start">
+            <VStack alignItems="flex-start">
+              <HStack>
+                <Link
+                  href={randomLink.url}
+                  isExternal
+                  color="blue.300"
+                  fontWeight="bold"
+                  fontSize={{ base: 'xs', md: 'sm' }}
+                >
+                  {randomLink.title || 'No title provided'}
+                </Link>
+                <IconButton
+                  aria-label="Bookmark"
+                  icon={
+                    isBookmarked(randomLink) ? (
+                      <FaBookmark />
+                    ) : (
+                      <FaRegBookmark />
+                    )
+                  }
+                  onClick={() => toggleBookmark(randomLink)}
+                  variant="ghost"
+                  colorScheme="blue"
+                  size="sm"
+                />
+              </HStack>
+              <Tooltip label={randomLink.url} aria-label="Link URL Tooltip">
+                <Text
+                  fontSize="xs"
+                  color="gray.300"
+                  maxWidth={{ base: '100px', md: '200px' }}
+                  whiteSpace="nowrap"
+                  overflow="hidden"
+                  textOverflow="ellipsis"
+                  cursor="pointer"
+                >
+                  🔗:{' '}
+                  {randomLink.url
+                    .replace('https://', '')
+                    .replace('http://', '')}
+                </Text>
+              </Tooltip>
+            </VStack>
+          </Flex>
         </Flex>
 
         {/* Buttons */}
-        <Flex gap={4} mt="30px">
+        <Flex gap={2}>
           <Button
             bgGradient="linear(to-r, red.400, orange.400, yellow.400, green.400, blue.400, purple.400)"
             backgroundSize="300% 300%"
@@ -146,27 +343,19 @@ const HashSurfPage = () => {
             fontFamily={'Montserrat'}
             borderRadius="10px"
             border="1px solid var(--chakra-colors-hashlists-grey)"
-            onClick={() => {
-              const newRandomProfile = getRandomProfile(profiles);
-              const newRandomLink = getRandomLink(newRandomProfile);
-              setRandomProfile(newRandomProfile);
-              setRandomLink(newRandomLink);
-              setIframeUrl(newRandomLink.url);
-            }}
+            onClick={handleNextClick}
+            size={{ base: 'sm', md: 'md' }}
           >
-            Hash Surf
+            Next
           </Button>
-          <Link href={`/`}>
-            <Button
-              color={'hashlists.grey'}
-              borderRadius="10px"
-              border="1px solid var(--chakra-colors-hashlists-grey)"
-              fontFamily={'Montserrat'}
-              backgroundColor={'hashlists.yellow'}
-            >
-              Exit
-            </Button>
-          </Link>
+          <IconButton
+            icon={<FaCog />}
+            aria-label="Settings"
+            colorScheme="blue"
+            borderRadius="10px"
+            size={{ base: 'sm', md: 'md' }}
+            onClick={onOpen}
+          />
         </Flex>
       </Flex>
 
@@ -180,13 +369,82 @@ const HashSurfPage = () => {
         border="none"
         allowFullScreen
         onError={() => {
-          const fallbackProfile = getRandomProfile(profiles);
-          const fallbackLink = getRandomLink(fallbackProfile);
-          setRandomProfile(fallbackProfile);
-          setRandomLink(fallbackLink);
-          setIframeUrl(fallbackLink.url);
+          selectRandomProfileOrAsset(profiles, assets);
         }}
       />
+
+      {/* Drawer for Settings and Bookmarks */}
+      <Drawer isOpen={isOpen} placement="right" onClose={onClose}>
+        <DrawerOverlay />
+        <DrawerContent>
+          <DrawerCloseButton />
+          <DrawerHeader>Surf Activity</DrawerHeader>
+          <DrawerBody>
+            <Link href="/" color="blue.500" fontWeight="bold">
+              Back to Hashlists
+            </Link>
+            <VStack alignItems="flex-start" mt={4}>
+              <Text fontSize="lg" fontWeight="bold">
+                Surf Options
+              </Text>
+              <Button
+                variant={filterOption === 'profiles' ? 'solid' : 'outline'}
+                onClick={() => handleFilterChange('profiles')}
+              >
+                Profiles Only
+              </Button>
+              <Button
+                variant={filterOption === 'assets' ? 'solid' : 'outline'}
+                onClick={() => handleFilterChange('assets')}
+              >
+                Assets Only
+              </Button>
+              <Button
+                variant={filterOption === 'both' ? 'solid' : 'outline'}
+                onClick={() => handleFilterChange('both')}
+              >
+                Both Profiles and Assets
+              </Button>
+            </VStack>
+            <VStack alignItems="flex-start" mt={4}>
+              <Text fontSize="lg" fontWeight="bold">
+                Bookmarks
+              </Text>
+              {bookmarks.length > 0 ? (
+                bookmarks.map((bookmark, index) => (
+                  <Flex
+                    key={index}
+                    alignItems="center"
+                    justifyContent="space-between"
+                    w="100%"
+                  >
+                    <Box>
+                      <Link href={bookmark.url} isExternal color="blue.400">
+                        {bookmark.title}
+                      </Link>
+                      <Text fontSize="xs" color="gray.500">
+                        {bookmark.url}
+                      </Text>
+                    </Box>
+                    <IconButton
+                      icon={<FaTrash />}
+                      aria-label="Remove Bookmark"
+                      onClick={() => removeBookmark(bookmark)}
+                      colorScheme="blue"
+                      size="sm"
+                      variant="ghost"
+                    />
+                  </Flex>
+                ))
+              ) : (
+                <Text fontSize="sm" color="gray.500">
+                  No bookmarks saved.
+                </Text>
+              )}
+            </VStack>
+          </DrawerBody>
+        </DrawerContent>
+      </Drawer>
     </Box>
   );
 };

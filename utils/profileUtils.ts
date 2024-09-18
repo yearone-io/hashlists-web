@@ -45,8 +45,10 @@ export const fetchProfiles = async (createdTimestamp: number): Promise<any> => {
                     { backgroundImages: { url: { _is_null: false } } },
                     { name: { _is_null: false } },
                     { name: { _neq: "" } },
-                    { followed_aggregate: { count: { predicate: { _gte: 10 } } } },
-                    { createdTimestamp: { _lte: $createdTimestamp } }
+                    { followed_aggregate: { count: { predicate: { _gte: 5 } } } },
+                    { createdTimestamp: { _lte: $createdTimestamp } },
+                    { links: { url: { _is_null: false } } },
+                    { links: { url: { _neq: "" } } }
                   ]
                 }
                 order_by: { blockNumber: desc }
