@@ -13,11 +13,6 @@ import {
   MenuList,
   Text,
   Tooltip,
-  VStack,
-  useBreakpointValue,
-  Alert,
-  AlertIcon,
-  AlertTitle,
 } from '@chakra-ui/react';
 import { ChevronDownIcon, ExternalLinkIcon, InfoIcon } from '@chakra-ui/icons';
 

@@ -1,0 +1,37 @@
+.surf-loader-container {
+  width: 200px;
+  height: 200px;
+  border-radius: 50%;
+  background-color: #ffffffe8;
+}
+
+.surfer-loader {
+  display: inline-block;
+  animation: surf 1.5s ease-in-out infinite;
+  font-size: 3rem;
+}
+
+.wave-loader {
+  animation: waveMove 1.5s ease-in-out infinite;
+}
+
+@keyframes surf {
+  0% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-10px); /* Surfer "riding" the wave */
+  }
+  100% {
+    transform: translateY(0px);
+  }
+}
+
+@keyframes waveMove {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-20px); /* Waves moving to the left */
+  }
+}
