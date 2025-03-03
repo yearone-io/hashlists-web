@@ -19,7 +19,6 @@ import {
 import { IInitialCuratedList } from '@/types/lsp8Data';
 import { ILSP8Asset } from '@/types/lsp8Data';
 import WalletNetworkSelectorButton from '@/components/AppNetworSelectorDropdown';
-import { supportedNetworks } from '@/constants/supportedNetworks';
 import LightbulbLoader from '@/components/LightbulbLoader';
 
 export default function Page({
@@ -27,61 +26,36 @@ export default function Page({
 }: {
   params: { networkId: string; curatedListAddress: string };
 }) {
-  const [curatedListAddresses, setCuratedListAddresses] = useState<
-    IInitialCuratedList[]
-  >([]);
+  const [curatedListAddresses, setCuratedListAddresses] = useState<IInitialCuratedList[]>([]);
   const [curatedItems, setCuratedItems] = useState<ILSP8Asset[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string>();
   const networkId = parseInt(params.networkId);
-  const itemsPerLoad = 8;
+  const itemsPerLoad = 4;
   const [currentLoadIndex, setCurrentLoadIndex] = useState<number>(0);
 
-  // Utility function to introduce a delay
   const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
-  // Initial Load - runs only once
   useEffect(() => {
     const fetchInitialData = async () => {
       try {
-        const listAddresses = (await fetchAllMintedCuratedLists(
-          networkId
-        )) as IInitialCuratedList[];
+        const listAddresses = await fetchAllMintedCuratedLists(networkId);
         if (listAddresses.length === 0) {
           setLoading(false);
+          return;
         }
-        setCuratedListAddresses(
-          listAddresses.map((list: IInitialCuratedList) => {
-            return {
-              mintedAssetAddress: list.mintedAssetAddress,
-              networkId: list.networkId,
-            };
-          })
-        );
+        setCuratedListAddresses(listAddresses);
 
-        // Load the first items directly here
         const initialAddresses = listAddresses.slice(0, itemsPerLoad);
         const initialItems = await Promise.all(
-          initialAddresses.map(
-            async (list: IInitialCuratedList, index: number) => {
-              await delay(index * 200); // Delay each call by 200ms multiplied by its index
-              const listBasicInfo = await getAssetBasicInfo(
-                list.networkId,
-                list.mintedAssetAddress
-              );
-              return listBasicInfo ? listBasicInfo : ({} as ILSP8Asset);
-            }
-          )
+          initialAddresses.map(async (list: IInitialCuratedList, index: number) => {
+            await delay(index * 200);
+            const listBasicInfo = await getAssetBasicInfo(list.networkId, list.mintedAssetAddress);
+            return listBasicInfo || ({} as ILSP8Asset);
+          })
         );
-        setCuratedItems((prevItems: ILSP8Asset[]) => {
-          const newItems = [...prevItems, ...initialItems];
-          // remove duplicate objects if address matches
-          return newItems.filter(
-            (item, index, self) =>
-              index === self.findIndex(t => t.address === item.address)
-          );
-        });
-        setCurrentLoadIndex(itemsPerLoad); // Update index after initial load
+        setCuratedItems(initialItems.filter(item => Object.keys(item).length > 0));
+        setCurrentLoadIndex(itemsPerLoad);
       } catch (error: any) {
         console.error('Error fetching curated lists', error);
         setError(error.message);
@@ -89,35 +63,33 @@ export default function Page({
         setLoading(false);
       }
     };
-
     fetchInitialData();
   }, [networkId]);
 
   const loadMoreItems = async () => {
-    const start = currentLoadIndex;
-    const end = start + itemsPerLoad;
-    const currentAddresses = curatedListAddresses.slice(start, end);
-    const newItems = await Promise.all(
-      currentAddresses.map(async (asset, index) => {
-        await delay(index * 200); // Delay each call by 200ms multiplied by its index
-        const listBasicInfo = await getAssetBasicInfo(
-          asset.networkId,
-          asset.mintedAssetAddress
-        );
-        return listBasicInfo ? listBasicInfo : ({} as ILSP8Asset);
-      })
-    );
-
-    // Add items to the Set to avoid duplicates
-    setCuratedItems((prevItems: ILSP8Asset[]) => {
-      const items = [...prevItems, ...newItems];
-      // remove duplicate objects if address matches
-      return items.filter(
-        (item, index, self) =>
-          index === self.findIndex(t => t.address === item.address)
+    setLoading(true);
+    try {
+      const start = currentLoadIndex;
+      const end = start + itemsPerLoad;
+      const currentAddresses = curatedListAddresses.slice(start, end);
+      const newItems = await Promise.all(
+        currentAddresses.map(async (asset, index) => {
+          await delay(index * 200);
+          const listBasicInfo = await getAssetBasicInfo(asset.networkId, asset.mintedAssetAddress);
+          return listBasicInfo || ({} as ILSP8Asset);
+        })
       );
-    });
-    setCurrentLoadIndex(end);
+      setCuratedItems(prevItems => [
+        ...prevItems,
+        ...newItems.filter(item => Object.keys(item).length > 0),
+      ]);
+      setCurrentLoadIndex(end);
+    } catch (error: any) {
+      console.error('Error loading more curated lists', error);
+      setError(error.message);
+    } finally {
+      setLoading(false);
+    }
   };
 
   const displayGrid = () => {
@@ -129,35 +101,30 @@ export default function Page({
           </Center>
         </Box>
       );
-    } else {
-      return (
-        <Grid
-          templateColumns={{
-            base: '1fr',
-            sm: 'repeat(2, 1fr)',
-            md: 'repeat(3, 1fr)',
-            lg: 'repeat(4, 1fr)',
-          }}
-          gap={6}
-        >
-          {Array.from(curatedItems).map(item => (
-            <CuratedListSmallCard
-              chainId={item.networkId as number}
-              key={item.address}
-              asset={item}
-            />
-          ))}
-        </Grid>
-      );
     }
+    return (
+      <Grid
+        templateColumns={{
+          base: '1fr',
+          sm: 'repeat(2, 1fr)',
+          md: 'repeat(3, 1fr)',
+          lg: 'repeat(4, 1fr)',
+        }}
+        gap={6}
+      >
+        {curatedItems.map(item => (
+          <CuratedListSmallCard
+            chainId={item.networkId as number}
+            key={item.address}
+            asset={item}
+          />
+        ))}
+      </Grid>
+    );
   };
 
-  if (loading) {
-    return (
-      <>
-        <LightbulbLoader />
-      </>
-    );
+  if (loading && curatedItems.length === 0) {
+    return <LightbulbLoader />;
   }
 
   if (error) {
@@ -183,17 +150,14 @@ export default function Page({
         </BreadcrumbItem>
         <BreadcrumbItem isCurrentPage>
           <Flex
-            as={Flex}
             flexDir={'row'}
             w={'100%'}
             gap={2}
             alignItems={'center'}
           >
             <WalletNetworkSelectorButton
-              currentNetwork={parseInt(params.networkId)}
-              urlTemplate={(networkId: number): string =>
-                `/curated-lists/${networkId}`
-              }
+              currentNetwork={networkId}
+              urlTemplate={(networkId: number): string => `/curated-lists/${networkId}`}
             />
             <Box>Curations</Box>
           </Flex>
@@ -202,8 +166,8 @@ export default function Page({
 
       {displayGrid()}
       {currentLoadIndex < curatedListAddresses.length && (
-        <Center>
-          <Button onClick={loadMoreItems} mt="4">
+        <Center mt="4">
+          <Button onClick={loadMoreItems} isLoading={loading}>
             Load More
           </Button>
         </Center>

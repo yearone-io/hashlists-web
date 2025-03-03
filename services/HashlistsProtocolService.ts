@@ -88,9 +88,6 @@ async function createMetadata(
   );
 }
 
-/**
- * Create a new curated list
- */
 export const createNewCuratedList = async (
   provider: ethers.BrowserProvider,
   hashlistsContractAddress: string,
@@ -193,8 +190,7 @@ export const updateCuratedListDetails = async (
     const receipt = await tx.wait();
     console.log('Curated list metadata update tx:', receipt);
   } catch (error) {
-    // @ts-ignore
-    console.error('Error updating curated list metadata', error.message);
+    console.error('Error updating curated list metadata', error);
     throw 'Error updating curated list metadata';
   }
 };
@@ -240,63 +236,39 @@ export const updateProtocolMetadata = async (
     const receipt = await tx.wait();
     console.log('Protocol metadata update tx:', receipt);
   } catch (error) {
-    // @ts-ignore
-    console.error('Error updating protocol metadata', error.message);
+    console.error('Error updating protocol metadata', error);
     alert('Error updating protocol metadata');
   }
 };
 
-export type CuratedListData = {
-  readonly address: string;
-  readonly name?: string;
-  readonly symbol?: string;
-  readonly tokenId?: string;
-  metadata?: Record<string, any>;
-  image?: string;
-};
-
-// todo do we need to check if interface is supported?
 export const getAssetBasicInfo = async (
   networkId: number,
   assetAddress: string
 ): Promise<ILSP8Asset | null> => {
   try {
     const network = getNetwork(networkId);
-    const rpcUrl = network.rpcUrl;
-    const ipfsUrl = network.ipfsGateway;
-    let name: string,
-      symbol: string,
-      metadata: { LSP4Metadata: LSP4DigitalAssetMetadata },
-      creators: any;
-
-    const lspAsset = new ERC725(LSP4DigitalAssetSchema, assetAddress, rpcUrl, {
-      ipfsGateway: ipfsUrl,
+    const lspAsset = new ERC725(LSP4DigitalAssetSchema, assetAddress, network.rpcUrl, {
+      ipfsGateway: network.ipfsGateway,
       gas: 20_000_000,
     });
     const assetFetchedData = await lspAsset.fetchData([
-      'LSP4TokenType',
       'LSP4TokenName',
       'LSP4TokenSymbol',
       'LSP4Metadata',
       'LSP4Creators[]',
     ]);
-    name = String(assetFetchedData[1].value);
-    symbol = String(assetFetchedData[2].value);
-    metadata = assetFetchedData[3].value as {
-      LSP4Metadata: LSP4DigitalAssetMetadata;
-    };
-    creators = assetFetchedData[4].value;
-
+    // Ensure metadata includes the full LSP4Metadata structure
+    const metadata = assetFetchedData[2].value as { LSP4Metadata: LSP4DigitalAssetMetadata };
     return {
-      name: name,
-      symbol: symbol,
+      name: String(assetFetchedData[0].value),
+      symbol: String(assetFetchedData[1].value),
       address: assetAddress,
       metadata: metadata ? metadata.LSP4Metadata : null,
-      creators,
-      networkId: networkId,
-    } as ILSP8Asset;
+      creators: assetFetchedData[3].value,
+      networkId,
+    };
   } catch (error) {
-    console.error('error getting metadata', error);
+    console.error('Error getting metadata', error);
     return null;
   }
 };
@@ -316,13 +288,12 @@ export const fetchAllMintedCuratedLists = async (networkId: number) => {
 
   const totalSupply = await hashlistsContract.totalSupply();
   const batchStaticCalls = [];
-  for (let i = 0; i < totalSupply; i++) {
+  for (let i = 0; i < Number(totalSupply); i++) {
     batchStaticCalls.push(
       hashlistsContract.interface.encodeFunctionData('tokenAt', [i])
     );
   }
-  const mintedAddresses =
-    await hashlistsContract.batchCalls.staticCall(batchStaticCalls);
+  const mintedAddresses = await hashlistsContract.batchCalls.staticCall(batchStaticCalls);
   const allAssets = [];
   const addresses = mintedAddresses
     .map((address: string) => bytes32ToAddress(address))
@@ -336,13 +307,8 @@ export const fetchAllMintedCuratedLists = async (networkId: number) => {
   return allAssets;
 };
 
-/**
- * For each network, fetch all the assets minted by the user, and store the address of the asset and the network id
- */
 export const getAllNetworksUserAssets = async (walletAddress: string) => {
-  // extract the keys from the supportedNetworks object
   const networksIds = Object.keys(supportedNetworks);
-
   const allAssets = [];
   for (const networkId of networksIds) {
     try {
@@ -370,7 +336,7 @@ export const getIssuedAssetsPerWallet = async (
   const currentNetwork = getNetwork(networkId);
   const hashlistsContractAddress = currentNetwork.hashlistsProtocolAddress;
   if (hashlistsContractAddress === '0x') {
-    return []; //don't fetch undeployed contracts
+    return [];
   }
   const rpcURLbyChainId = getNetwork(networkId).rpcUrl;
   const provider = new ethers.JsonRpcProvider(rpcURLbyChainId, networkId, {
