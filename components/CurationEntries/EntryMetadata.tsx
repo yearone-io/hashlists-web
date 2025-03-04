@@ -66,7 +66,7 @@ const EntryMetadata = React.memo(
             data={interfaces.isLSP4DigitalAsset?.data[0]}
             ipfsGateway={supportedNetworks[networkId].ipfsGateway + '/'}
             address={addressOfEntry}
-            tokenName={interfaces.isLSP4DigitalAsset?.data[1].value}
+            tokenName={interfaces.isLSP4DigitalAsset?.data[1]?.value}
             isMetadataTampered={
               showVerificationWarnings &&
               !interfaces.isLSP4DigitalAsset.isMetadataVerified

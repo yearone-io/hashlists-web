@@ -59,7 +59,13 @@ const LSP4DigitalAssetViewer: React.FC<LSP4DigitalAssetViewerProps> = ({
   isMetadataTampered = false,
   isImageTampered = false,
 }) => {
-  const { name, description, links, images, icon } = data;
+  let name, description, links, images, icon;
+  try {
+    ({ name, description, links, images, icon } = data);
+  } catch (error) {
+    console.error('Error parsing metadata', error);
+    return <Box>Error parsing metadata</Box>;
+  }
 
   const ipfsToGatewayUrl = (ipfsUrl: string): string => {
     return ipfsUrl.replace('ipfs://', ipfsGateway);

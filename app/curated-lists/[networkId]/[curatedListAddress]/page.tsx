@@ -1,12 +1,9 @@
 'use client';
 import React, { useCallback, useEffect, useState } from 'react';
-import Error from 'next/error';
 import {
   Box,
   Flex,
-  Heading,
   useToast,
-  Image,
   Breadcrumb,
   BreadcrumbItem,
   BreadcrumbLink,
@@ -28,128 +25,74 @@ export default function CuratedList({
 }: {
   params: { networkId: string; curatedListAddress: string };
 }) {
-  const {
-    address: walletAddress,
-    chainId: walletNetworkId,
-    isConnected,
-  } = useWeb3ModalAccount();
-
+  const { address: walletAddress, isConnected } = useWeb3ModalAccount();
   const toast = useToast();
-  const [isLoadingCuratedList, setIsLoadingCuratedList] =
-    useState<boolean>(true);
-  const [isOwnerConnected, setIsOwnerConnected] = useState<boolean>(true);
-  const [isLoadingEntries, setIsLoadingEntries] = useState<boolean>(true);
-  const [curatedListInfo, setCuratedListInfo] = useState<ILSP8Asset | null>(
-    null
-  );
-  const [currentTableEntries, setCurrentTableEntries] = useState<
-    ICuratedListEntry[]
-  >([]);
-  const urlNetworkId = parseInt(params.networkId as string);
+  const [isLoading, setIsLoading] = useState<boolean>(true); // Consolidated loading state
+  const [isOwnerConnected, setIsOwnerConnected] = useState<boolean>(false);
+  const [curatedListInfo, setCuratedListInfo] = useState<ILSP8Asset | null>(null);
+  const [currentTableEntries, setCurrentTableEntries] = useState<ICuratedListEntry[]>([]);
+  const urlNetworkId = parseInt(params.networkId);
 
-  const fetchListEntries = useCallback(async () => {
-    setIsLoadingEntries(true);
-    if (params.curatedListAddress && !isLoadingCuratedList) {
-      try {
-        const entries = await getEntries(
-          urlNetworkId,
-          params.curatedListAddress as string
-        );
-        const initialTableEntries: ICuratedListEntry[] = entries.map(
-          (entry: ICuratedListEntry): ICuratedListEntry => ({
-            ...entry,
-            addressOfEntry: bytes32ToAddress(
-              entry.addressOfEntry
-            ).toLowerCase(),
-          })
-        );
-        setCurrentTableEntries(initialTableEntries);
-      } catch (error: any) {
-        console.error('Error fetching token IDs', error);
-        toast({
-          title: 'Error fetching token IDs',
-          description: error.message,
-          status: 'error',
-          duration: 9000,
-          isClosable: true,
-        });
-      } finally {
-        setIsLoadingEntries(false);
-      }
+  // Memoized fetch function for curated list and entries
+  const fetchData = useCallback(async () => {
+    setIsLoading(true);
+    try {
+      // Fetch curated list info
+      const curatedListData = await getAssetBasicInfo(urlNetworkId, params.curatedListAddress);
+      if (!curatedListData) throw new Error('Curated list not found');
+      setCuratedListInfo(curatedListData);
+
+      // Fetch entries
+      const entries = await getEntries(urlNetworkId, params.curatedListAddress);
+      const formattedEntries = entries.map((entry: ICuratedListEntry) => ({
+        ...entry,
+        addressOfEntry: bytes32ToAddress(entry.addressOfEntry).toLowerCase(),
+      }));
+      setCurrentTableEntries(formattedEntries);
+    } catch (error: any) {
+      console.error('Error fetching data', error);
+      toast({
+        title: 'Error fetching data',
+        description: error.message || 'An unexpected error occurred',
+        status: 'error',
+        duration: 9000,
+        isClosable: true,
+      });
+    } finally {
+      setIsLoading(false);
     }
-  }, [toast, params.curatedListAddress, isLoadingCuratedList, urlNetworkId]);
-
-  // Fetch list entry ids
-  useEffect(() => {
-    fetchListEntries();
-  }, [
-    fetchListEntries,
-    urlNetworkId,
-    params.curatedListAddress,
-    isLoadingCuratedList,
-    toast,
-  ]);
-
-  useEffect(() => {
-    const fetchCuratedList = async () => {
-      setIsLoadingCuratedList(true);
-      if (urlNetworkId && params.curatedListAddress) {
-        try {
-          const curatedListData = await getAssetBasicInfo(
-            urlNetworkId,
-            params.curatedListAddress as string
-          );
-          setCuratedListInfo(curatedListData);
-          setIsLoadingCuratedList(false);
-        } catch (error: any) {
-          console.error('Error fetching curated list', error);
-          setIsLoadingCuratedList(false);
-          toast({
-            title: 'Error fetching curated list',
-            description: error.message,
-            status: 'error',
-            duration: 9000,
-            isClosable: true,
-          });
-        }
-      }
-    };
-
-    fetchCuratedList();
   }, [urlNetworkId, params.curatedListAddress, toast]);
 
+  // Fetch data on mount or when params change
   useEffect(() => {
-    if (
-      isConnected &&
-      walletAddress &&
-      curatedListInfo?.creators
+    if (!validNetworkIds.includes(urlNetworkId)) return;
+    fetchData();
+  }, [fetchData, urlNetworkId]);
+
+  // Check ownership status
+  useEffect(() => {
+    if (isConnected && walletAddress && curatedListInfo?.creators) {
+      const isOwner = curatedListInfo.creators
         .map(creator => creator.toLowerCase())
-        .includes(walletAddress.toLowerCase())
-    ) {
-      setIsOwnerConnected(true);
+        .includes(walletAddress.toLowerCase());
+      setIsOwnerConnected(isOwner);
     } else {
       setIsOwnerConnected(false);
     }
-  }, [
-    isConnected,
-    walletAddress,
-    urlNetworkId,
-    walletNetworkId,
-    curatedListInfo?.creators,
-  ]);
+  }, [isConnected, walletAddress, curatedListInfo]);
 
   const renderCuratedList = () => {
-    if (isLoadingCuratedList) {
+    if (isLoading) {
       return <Box>Loading...</Box>;
-    } else if (curatedListInfo) {
-      return <CuratedListCard asset={curatedListInfo} chainId={urlNetworkId} />;
-    } else {
+    }
+    if (!curatedListInfo) {
       return <Box>Curated list not found</Box>;
     }
+    return <CuratedListCard asset={curatedListInfo} chainId={urlNetworkId} />;
   };
 
-  if (urlNetworkId && !validNetworkIds.includes(urlNetworkId)) {
-    return <Error statusCode={404} />;
+  if (!validNetworkIds.includes(urlNetworkId)) {
+    return <Box>Network not supported</Box>; // Simplified error handling
   }
 
   return (
@@ -172,19 +115,12 @@ export default function CuratedList({
           <BreadcrumbLink
             href={`/curated-lists/${params.networkId}/${params.curatedListAddress}`}
           >
-            {curatedListInfo?.name}
+            {curatedListInfo?.name || 'Loading...'}
           </BreadcrumbLink>
         </BreadcrumbItem>
-        {isOwnerConnected && !isLoadingCuratedList && (
-          <Flex
-            flexDirection={'row'}
-            gap={2}
-            justifyContent={'center'}
-            alignItems={'center'}
-          >
-            <Link
-              href={`/curated-lists/${params.networkId}/${params.curatedListAddress}/edit-details`}
-            >
+        {isOwnerConnected && !isLoading && (
+          <Flex gap={2} alignItems={'center'}>
+            <Link href={`/curated-lists/${params.networkId}/${params.curatedListAddress}/edit-details`}>
               <Button
                 color={'hashlists.grey'}
                 borderRadius="10px"
@@ -196,9 +132,7 @@ export default function CuratedList({
                 Edit Details
               </Button>
             </Link>
-            <Link
-              href={`/curated-lists/${params.networkId}/${params.curatedListAddress}/edit-entries`}
-            >
+            <Link href={`/curated-lists/${params.networkId}/${params.curatedListAddress}/edit-entries`}>
               <Button
                 color={'hashlists.grey'}
                 borderRadius="10px"
@@ -217,9 +151,9 @@ export default function CuratedList({
         {renderCuratedList()}
       </Flex>
       <Entries
-        networkId={parseInt(params.networkId)}
+        networkId={urlNetworkId}
         entries={currentTableEntries}
-        isLoading={isLoadingEntries}
+        isLoading={isLoading}
       />
     </>
   );

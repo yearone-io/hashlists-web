@@ -26,12 +26,12 @@ export default function Page({
 }: {
   params: { networkId: string; curatedListAddress: string };
 }) {
-  const [curatedListAddresses, setCuratedListAddresses] = useState<IInitialCuratedList[]>([]);
-  const [curatedItems, setCuratedItems] = useState<ILSP8Asset[]>([]);
+  const [curationsData, setCurationsData] = useState<IInitialCuratedList[]>([]);
+  const [loadedCuratedLists, setLoadedCuratedLists] = useState<ILSP8Asset[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string>();
   const networkId = parseInt(params.networkId);
-  const itemsPerLoad = 4;
+  const listsPerLoad = 4;
   const [currentLoadIndex, setCurrentLoadIndex] = useState<number>(0);
 
   const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
@@ -39,23 +39,23 @@ export default function Page({
   useEffect(() => {
     const fetchInitialData = async () => {
       try {
-        const listAddresses = await fetchAllMintedCuratedLists(networkId);
-        if (listAddresses.length === 0) {
+        const curationsDataResponse = await fetchAllMintedCuratedLists(networkId);
+        if (curationsDataResponse.length === 0) {
           setLoading(false);
           return;
         }
-        setCuratedListAddresses(listAddresses);
+        setCurationsData(curationsDataResponse);
 
-        const initialAddresses = listAddresses.slice(0, itemsPerLoad);
-        const initialItems = await Promise.all(
-          initialAddresses.map(async (list: IInitialCuratedList, index: number) => {
+        const initialListsInfo = curationsDataResponse.slice(0, listsPerLoad);
+        const initialCuratedLists = await Promise.all(
+          initialListsInfo.map(async (list: IInitialCuratedList, index: number) => {
             await delay(index * 200);
             const listBasicInfo = await getAssetBasicInfo(list.networkId, list.mintedAssetAddress);
             return listBasicInfo || ({} as ILSP8Asset);
           })
         );
-        setCuratedItems(initialItems.filter(item => Object.keys(item).length > 0));
-        setCurrentLoadIndex(itemsPerLoad);
+        setLoadedCuratedLists(initialCuratedLists.filter(item => Object.keys(item).length > 0));
+        setCurrentLoadIndex(listsPerLoad);
       } catch (error: any) {
         console.error('Error fetching curated lists', error);
         setError(error.message);
@@ -70,18 +70,18 @@ export default function Page({
     setLoading(true);
     try {
       const start = currentLoadIndex;
-      const end = start + itemsPerLoad;
-      const currentAddresses = curatedListAddresses.slice(start, end);
-      const newItems = await Promise.all(
+      const end = start + listsPerLoad;
+      const currentAddresses = curationsData.slice(start, end);
+      const newCuratedLists = await Promise.all(
         currentAddresses.map(async (asset, index) => {
           await delay(index * 200);
           const listBasicInfo = await getAssetBasicInfo(asset.networkId, asset.mintedAssetAddress);
           return listBasicInfo || ({} as ILSP8Asset);
         })
       );
-      setCuratedItems(prevItems => [
+      setLoadedCuratedLists(prevItems => [
         ...prevItems,
-        ...newItems.filter(item => Object.keys(item).length > 0),
+        ...newCuratedLists.filter(item => Object.keys(item).length > 0),
       ]);
       setCurrentLoadIndex(end);
     } catch (error: any) {
@@ -93,7 +93,7 @@ export default function Page({
   };
 
   const displayGrid = () => {
-    if (!loading && curatedListAddresses.length === 0) {
+    if (!loading && curationsData.length === 0) {
       return (
         <Box p="8">
           <Center>
@@ -112,7 +112,7 @@ export default function Page({
         }}
         gap={6}
       >
-        {curatedItems.map(item => (
+        {loadedCuratedLists.map(item => (
           <CuratedListSmallCard
             chainId={item.networkId as number}
             key={item.address}
@@ -123,7 +123,7 @@ export default function Page({
     );
   };
 
-  if (loading && curatedItems.length === 0) {
+  if (loading && loadedCuratedLists.length === 0) {
     return <LightbulbLoader />;
   }
 
@@ -165,12 +165,12 @@ export default function Page({
       </Breadcrumb>
 
       {displayGrid()}
-      {currentLoadIndex < curatedListAddresses.length && (
-        <Center mt="4">
+      {currentLoadIndex < curationsData.length && (
+        <Flex mt="4" flexDirection={"column"} w="100%" alignItems="center"> 
           <Button onClick={loadMoreItems} isLoading={loading}>
             Load More
           </Button>
-        </Center>
+        </Flex>
       )}
     </>
   );
