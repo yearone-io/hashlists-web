@@ -19,6 +19,7 @@ import CuratedListCard from '@/components/CuratedListCard';
 import { validNetworkIds } from '@/utils/utils';
 import Entries from '@/components/CurationEntries/Entries';
 import { useWeb3ModalAccount } from '@web3modal/ethers/react';
+import Error from 'next/error';
 
 export default function CuratedList({
   params,
@@ -98,8 +99,8 @@ export default function CuratedList({
     return <CuratedListCard asset={curatedListInfo} chainId={urlNetworkId} />;
   };
 
-  if (!validNetworkIds.includes(urlNetworkId)) {
-    return <Box>Network not supported</Box>; // Simplified error handling
+  if (urlNetworkId && !validNetworkIds.includes(urlNetworkId)) {
+    return <Error statusCode={404} />;
   }
 
   return (
