@@ -64,9 +64,14 @@ export const getEntries = async (
       value: data,
     });
     const entryMetadata = JSON.parse(
-      result.value.url.replace('data:application/json;charset=UTF-8,', '')
+      result?.value?.url
+        ? result?.value?.url?.replace(
+            'data:application/json;charset=UTF-8,',
+            ''
+          )
+        : '{}'
     );
-    const note = entryMetadata.LSP4Metadata.attributes[0].value;
+    const note = entryMetadata?.LSP4Metadata?.attributes[0]?.value;
     return { addressOfEntry: tokenIds[i], curatorNote: note };
   });
 

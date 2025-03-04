@@ -30,7 +30,9 @@ const EntryMetadata = React.memo(
     useEffect(() => {
       const fetchInterfaces = async () => {
         setIsLoading(true);
-        const interfaces = await readInterfaces(addressOfEntry, networkId);
+        const interfaces = supportedNetworks[networkId].hasUPSupport
+          ? await readInterfaces(addressOfEntry, networkId)
+          : getEmptyInterfaceDetails();
         setInterfaces(interfaces);
         setIsLoading(false);
       };
