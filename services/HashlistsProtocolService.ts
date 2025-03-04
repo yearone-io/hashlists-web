@@ -247,10 +247,15 @@ export const getAssetBasicInfo = async (
 ): Promise<ILSP8Asset | null> => {
   try {
     const network = getNetwork(networkId);
-    const lspAsset = new ERC725(LSP4DigitalAssetSchema, assetAddress, network.rpcUrl, {
-      ipfsGateway: network.ipfsGateway,
-      gas: 20_000_000,
-    });
+    const lspAsset = new ERC725(
+      LSP4DigitalAssetSchema,
+      assetAddress,
+      network.rpcUrl,
+      {
+        ipfsGateway: network.ipfsGateway,
+        gas: 20_000_000,
+      }
+    );
     const assetFetchedData = await lspAsset.fetchData([
       'LSP4TokenName',
       'LSP4TokenSymbol',
@@ -258,7 +263,9 @@ export const getAssetBasicInfo = async (
       'LSP4Creators[]',
     ]);
     // Ensure metadata includes the full LSP4Metadata structure
-    const metadata = assetFetchedData[2].value as { LSP4Metadata: LSP4DigitalAssetMetadata };
+    const metadata = assetFetchedData[2].value as {
+      LSP4Metadata: LSP4DigitalAssetMetadata;
+    };
     return {
       name: String(assetFetchedData[0].value),
       symbol: String(assetFetchedData[1].value),
@@ -293,7 +300,8 @@ export const fetchAllMintedCuratedLists = async (networkId: number) => {
       hashlistsContract.interface.encodeFunctionData('tokenAt', [i])
     );
   }
-  const mintedAddresses = await hashlistsContract.batchCalls.staticCall(batchStaticCalls);
+  const mintedAddresses =
+    await hashlistsContract.batchCalls.staticCall(batchStaticCalls);
   const allAssets = [];
   const addresses = mintedAddresses
     .map((address: string) => bytes32ToAddress(address))

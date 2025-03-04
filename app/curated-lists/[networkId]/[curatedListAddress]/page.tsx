@@ -29,8 +29,12 @@ export default function CuratedList({
   const toast = useToast();
   const [isLoading, setIsLoading] = useState<boolean>(true); // Consolidated loading state
   const [isOwnerConnected, setIsOwnerConnected] = useState<boolean>(false);
-  const [curatedListInfo, setCuratedListInfo] = useState<ILSP8Asset | null>(null);
-  const [currentTableEntries, setCurrentTableEntries] = useState<ICuratedListEntry[]>([]);
+  const [curatedListInfo, setCuratedListInfo] = useState<ILSP8Asset | null>(
+    null
+  );
+  const [currentTableEntries, setCurrentTableEntries] = useState<
+    ICuratedListEntry[]
+  >([]);
   const urlNetworkId = parseInt(params.networkId);
 
   // Memoized fetch function for curated list and entries
@@ -38,7 +42,10 @@ export default function CuratedList({
     setIsLoading(true);
     try {
       // Fetch curated list info
-      const curatedListData = await getAssetBasicInfo(urlNetworkId, params.curatedListAddress);
+      const curatedListData = await getAssetBasicInfo(
+        urlNetworkId,
+        params.curatedListAddress
+      );
       if (!curatedListData) throw new Error('Curated list not found');
       setCuratedListInfo(curatedListData);
 
@@ -120,7 +127,9 @@ export default function CuratedList({
         </BreadcrumbItem>
         {isOwnerConnected && !isLoading && (
           <Flex gap={2} alignItems={'center'}>
-            <Link href={`/curated-lists/${params.networkId}/${params.curatedListAddress}/edit-details`}>
+            <Link
+              href={`/curated-lists/${params.networkId}/${params.curatedListAddress}/edit-details`}
+            >
               <Button
                 color={'hashlists.grey'}
                 borderRadius="10px"
@@ -132,7 +141,9 @@ export default function CuratedList({
                 Edit Details
               </Button>
             </Link>
-            <Link href={`/curated-lists/${params.networkId}/${params.curatedListAddress}/edit-entries`}>
+            <Link
+              href={`/curated-lists/${params.networkId}/${params.curatedListAddress}/edit-entries`}
+            >
               <Button
                 color={'hashlists.grey'}
                 borderRadius="10px"
