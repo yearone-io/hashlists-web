@@ -19,7 +19,7 @@ import CuratedListCard from '@/components/CuratedListCard';
 import { validNetworkIds } from '@/utils/utils';
 import Entries from '@/components/CurationEntries/Entries';
 import { useWeb3ModalAccount } from '@web3modal/ethers/react';
-import Error from 'next/error';
+import NextError from 'next/error';
 
 export default function CuratedList({
   params,
@@ -100,7 +100,7 @@ export default function CuratedList({
   };
 
   if (urlNetworkId && !validNetworkIds.includes(urlNetworkId)) {
-    return <Error statusCode={404} />;
+    return <NextError statusCode={404} />;
   }
 
   return (

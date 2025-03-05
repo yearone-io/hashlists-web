@@ -270,8 +270,8 @@ export const getAssetBasicInfo = async (
       name: String(assetFetchedData[0].value),
       symbol: String(assetFetchedData[1].value),
       address: assetAddress,
-      metadata: metadata ? metadata.LSP4Metadata : null,
-      creators: assetFetchedData[3].value,
+      metadata: metadata ? metadata.LSP4Metadata : undefined,
+      creators: (assetFetchedData[3].value as string[]) || [],
       networkId,
     };
   } catch (error) {
