@@ -56,10 +56,11 @@ const EntriesEdit = ({
       | React.ChangeEvent<HTMLTextAreaElement>,
     index: number
   ) => {
-    const { name, value } = e.target;
+    let { name, value } = e.target;
     const error = { ...entries[index].error };
     // check for errors
     if (name === 'addressOfEntry') {
+      value = value.toLowerCase();
       if (!isValidEVMAddress(value)) {
         error.status = true;
         error.message = 'Invalid address';

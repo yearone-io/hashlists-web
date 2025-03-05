@@ -14,7 +14,7 @@ import {
 import { ICuratedListEntry } from '@/types/lsp8Data';
 import EntryMetadata from './EntryMetadata';
 import { formatAddress } from '@/utils/utils';
-import { InfoIcon, CopyIcon } from '@chakra-ui/icons';
+import { CopyIcon } from '@chakra-ui/icons';
 import { useState } from 'react';
 
 export interface ICuratedListView {
