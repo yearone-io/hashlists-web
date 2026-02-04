@@ -2,6 +2,7 @@ import { ERC725, ERC725JSONSchema } from '@erc725/erc725.js';
 import lsp3ProfileSchema from '@erc725/erc725.js/schemas/LSP3ProfileMetadata.json';
 import { LSP3ProfileMetadata } from '@lukso/lsp3-contracts';
 import { supportedNetworks } from '@/constants/supportedNetworks';
+import { withRpcLimiter } from '@/utils/rpcClient';
 
 export interface IProfileBasicInfo {
   upName: string | null;
@@ -49,7 +50,13 @@ const getProfileData = async (
     }
   );
 
-  const profileData = await erc725js.fetchData('LSP3Profile');
+  const networkIdEntry = Object.entries(supportedNetworks).find(
+    ([, net]) => net.rpcUrl === rpcUrl
+  );
+  const networkId = networkIdEntry ? parseInt(networkIdEntry[0], 10) : 0;
+  const profileData = await withRpcLimiter(networkId, () =>
+    erc725js.fetchData('LSP3Profile')
+  );
   return (profileData!.value as { LSP3Profile: Record<string, any> })
     .LSP3Profile as LSP3ProfileMetadata;
 };

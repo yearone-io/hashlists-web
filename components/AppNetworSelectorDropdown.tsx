@@ -1,6 +1,7 @@
 'use client';
 import React from 'react';
 import { supportedNetworks } from '@/constants/supportedNetworks';
+import { getSelectableNetworks } from '@/utils/utils';
 import { Flex, Select, Image } from '@chakra-ui/react';
 
 const WalletNetworkSelectorButton = ({
@@ -26,8 +27,7 @@ const WalletNetworkSelectorButton = ({
           (window.location.href = urlTemplate(parseInt(event.target.value)))
         }
       >
-        {Object.keys(supportedNetworks).map((networkId: string) => {
-          const network = supportedNetworks[networkId];
+        {getSelectableNetworks().map(([networkId, network]) => {
           return (
             <option key={networkId} value={parseInt(networkId)}>
               {network.name}

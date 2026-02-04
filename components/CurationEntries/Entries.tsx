@@ -2,11 +2,13 @@ import {
   Box,
   Flex,
   IconButton,
+  Switch,
   Table,
   Tbody,
   Td,
   Th,
   Thead,
+  Text,
   Tooltip,
   Tr,
   useBreakpointValue,
@@ -26,6 +28,8 @@ export interface ICuratedListView {
 const Entries = ({ entries, isLoading, networkId }: ICuratedListView) => {
   const tableWidth = useBreakpointValue({ base: '100%', md: 'auto' });
   const [copiedAddress, setCopiedAddress] = useState<string | null>(null);
+  const [verifyMediaIntegrity, setVerifyMediaIntegrity] =
+    useState<boolean>(false);
 
   const handleCopy = (address: string) => {
     navigator.clipboard.writeText(address).then(() => {
@@ -40,6 +44,28 @@ const Entries = ({ entries, isLoading, networkId }: ICuratedListView) => {
 
   return (
     <Box overflowX="auto" mr={3}>
+      <Flex
+        alignItems="center"
+        justifyContent="space-between"
+        mb={3}
+        flexWrap="wrap"
+        gap={2}
+      >
+        <Text color="hashlists.grey" fontSize="sm">
+          Verify media integrity will re-fetch entry media from IPFS and may be
+          slower.
+        </Text>
+        <Flex alignItems="center" gap={2}>
+          <Text color="hashlists.grey" fontSize="sm">
+            Verify media integrity
+          </Text>
+          <Switch
+            isChecked={verifyMediaIntegrity}
+            onChange={event => setVerifyMediaIntegrity(event.target.checked)}
+            colorScheme="orange"
+          />
+        </Flex>
+      </Flex>
       <Table
         variant="simple"
         border="1px solid var(--chakra-colors-hashlists-grey)"
@@ -116,6 +142,7 @@ const Entries = ({ entries, isLoading, networkId }: ICuratedListView) => {
                 <EntryMetadata
                   addressOfEntry={entry.addressOfEntry}
                   networkId={networkId}
+                  showVerificationWarnings={verifyMediaIntegrity}
                 />
               </Td>
             </Tr>

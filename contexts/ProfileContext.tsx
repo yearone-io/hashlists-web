@@ -15,6 +15,7 @@ import { ERC725, ERC725JSONSchema } from '@erc725/erc725.js';
 
 import { getImageFromIPFS } from '@/utils/ipfs';
 import { supportedNetworks } from '@/constants/supportedNetworks';
+import { withRpcLimiter } from '@/utils/rpcClient';
 
 interface Profile {
   name: string;
@@ -155,9 +156,11 @@ export function ProfileProvider({
 
       try {
         // Download and verify the full profile metadata
-        const profileMetaData = await erc725js.fetchData('LSP3Profile');
-        const lsp12IssuedAssets = await erc725js.fetchData(
-          'LSP12IssuedAssets[]'
+        const profileMetaData = await withRpcLimiter(chainId, () =>
+          erc725js.fetchData('LSP3Profile')
+        );
+        const lsp12IssuedAssets = await withRpcLimiter(chainId, () =>
+          erc725js.fetchData('LSP12IssuedAssets[]')
         );
 
         if (

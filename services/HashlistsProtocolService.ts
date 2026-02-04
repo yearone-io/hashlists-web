@@ -8,11 +8,44 @@ import { pintJsonToIpfs } from '@/utils/ipfs';
 import { ILSP8Asset } from '@/types/lsp8Data';
 import { getNetwork } from '@/utils/utils';
 import { generateLSP4JSON, Image } from '@lukso/lsp-utils';
-import { hashData } from '@erc725/erc725.js/build/main/src/lib/utils';
+import { hashData } from '@/utils/crypto';
 import { bytes32ToAddress } from '@/utils/fieldValidations';
 import { supportedNetworks } from '@/constants/supportedNetworks';
 import { fetchImageBytes } from '@/utils/interfaceDetection';
 import { LSP4DigitalAssetMetadata } from '@lukso/lsp-smart-contracts';
+import { getRpcProvider, withRpcLimiter } from '@/utils/rpcClient';
+
+const assertWritableNetwork = (networkId: number) => {
+  if (supportedNetworks[networkId]?.readOnly) {
+    throw new Error('This network is configured as read-only');
+  }
+};
+
+type CachedAsset = { asset: ILSP8Asset | null; timestamp: number };
+const ASSET_CACHE_TTL_MS = 5 * 60 * 1000;
+const assetCache: Map<string, CachedAsset> = new Map();
+const assetInFlight: Map<string, Promise<ILSP8Asset | null>> = new Map();
+const ASSET_BATCH_CONCURRENCY = 3;
+
+const mapWithConcurrency = async <T, R>(
+  items: T[],
+  limit: number,
+  worker: (item: T) => Promise<R>
+): Promise<R[]> => {
+  const results: R[] = new Array(items.length);
+  let index = 0;
+
+  const run = async () => {
+    while (index < items.length) {
+      const current = index++;
+      results[current] = await worker(items[current]);
+    }
+  };
+
+  const runners = Array.from({ length: Math.min(limit, items.length) }, run);
+  await Promise.all(runners);
+  return results;
+};
 
 async function processImageData(
   ipfsGateway: string,
@@ -94,6 +127,8 @@ export const createNewCuratedList = async (
   ipfsGateway: string,
   data: CreateFormData
 ): Promise<string | null> => {
+  const network = await provider.getNetwork();
+  assertWritableNetwork(Number(network.chainId));
   const signer = await provider?.getSigner();
   const hashlistsContract = new ethers.Contract(
     hashlistsContractAddress,
@@ -147,6 +182,8 @@ export const updateCuratedListDetails = async (
   data: CreateFormData
 ): Promise<void> => {
   try {
+    const network = await provider.getNetwork();
+    assertWritableNetwork(Number(network.chainId));
     const signer = await provider?.getSigner();
     const curatedListContract = new ethers.Contract(
       curatedListAddress,
@@ -202,6 +239,8 @@ export const updateProtocolMetadata = async (
   data: CreateFormData
 ): Promise<void> => {
   try {
+    const network = await provider.getNetwork();
+    assertWritableNetwork(Number(network.chainId));
     const signer = await provider?.getSigner();
     const hashlistsContract = new ethers.Contract(
       hashlistsContractAddress,
@@ -245,48 +284,79 @@ export const getAssetBasicInfo = async (
   networkId: number,
   assetAddress: string
 ): Promise<ILSP8Asset | null> => {
+  const cacheKey = `${networkId}:${assetAddress.toLowerCase()}`;
+  const cached = assetCache.get(cacheKey);
+  if (cached && Date.now() - cached.timestamp < ASSET_CACHE_TTL_MS) {
+    return cached.asset;
+  }
+  const inFlight = assetInFlight.get(cacheKey);
+  if (inFlight) {
+    return inFlight;
+  }
+
   try {
-    const network = getNetwork(networkId);
-    const lspAsset = new ERC725(
-      LSP4DigitalAssetSchema,
-      assetAddress,
-      network.rpcUrl,
-      {
-        ipfsGateway: network.ipfsGateway,
-        gas: 20_000_000,
-      }
-    );
-    const assetFetchedData = await lspAsset.fetchData([
-      'LSP4TokenName',
-      'LSP4TokenSymbol',
-      'LSP4Metadata',
-      'LSP4Creators[]',
-    ]);
-    // Ensure metadata includes the full LSP4Metadata structure
-    const metadata = assetFetchedData[2].value as {
-      LSP4Metadata: LSP4DigitalAssetMetadata;
-    };
-    return {
-      name: String(assetFetchedData[0].value),
-      symbol: String(assetFetchedData[1].value),
-      address: assetAddress,
-      metadata: metadata ? metadata.LSP4Metadata : undefined,
-      creators: (assetFetchedData[3].value as string[]) || [],
-      networkId,
-    };
+    const promise = (async () => {
+      const network = getNetwork(networkId);
+      const lspAsset = new ERC725(
+        LSP4DigitalAssetSchema,
+        assetAddress,
+        network.rpcUrl,
+        {
+          ipfsGateway: network.ipfsGateway,
+          gas: 20_000_000,
+        }
+      );
+      const assetFetchedData = await withRpcLimiter(networkId, () =>
+        lspAsset.fetchData([
+          'LSP4TokenName',
+          'LSP4TokenSymbol',
+          'LSP4Metadata',
+          'LSP4Creators[]',
+        ])
+      );
+      // Ensure metadata includes the full LSP4Metadata structure
+      const metadata = assetFetchedData[2].value as {
+        LSP4Metadata: LSP4DigitalAssetMetadata;
+      };
+      const asset = {
+        name: String(assetFetchedData[0].value),
+        symbol: String(assetFetchedData[1].value),
+        address: assetAddress,
+        metadata: metadata ? metadata.LSP4Metadata : undefined,
+        creators: (assetFetchedData[3].value as string[]) || [],
+        networkId,
+      };
+      assetCache.set(cacheKey, { asset, timestamp: Date.now() });
+      return asset;
+    })();
+
+    assetInFlight.set(cacheKey, promise);
+    const resolved = await promise;
+    return resolved;
   } catch (error) {
     console.error('Error getting metadata', error);
     return null;
+  } finally {
+    assetInFlight.delete(cacheKey);
   }
+};
+
+export const getAssetBasicInfoBatch = async (
+  networkId: number,
+  assetAddresses: string[]
+): Promise<ILSP8Asset[]> => {
+  const results = await mapWithConcurrency(
+    assetAddresses,
+    ASSET_BATCH_CONCURRENCY,
+    address => getAssetBasicInfo(networkId, address)
+  );
+  return results.filter(item => item && Object.keys(item).length > 0) as ILSP8Asset[];
 };
 
 export const fetchAllMintedCuratedLists = async (networkId: number) => {
   const currentNetwork = getNetwork(networkId);
   const hashlistsContractAddress = currentNetwork.hashlistsProtocolAddress;
-  const rpcURLbyChainId = getNetwork(networkId).rpcUrl;
-  const provider = new ethers.JsonRpcProvider(rpcURLbyChainId, networkId, {
-    staticNetwork: ethers.Network.from(networkId),
-  });
+  const provider = getRpcProvider(networkId);
   const hashlistsContract = new ethers.Contract(
     hashlistsContractAddress,
     HashlistsProtocolABI,
@@ -300,8 +370,9 @@ export const fetchAllMintedCuratedLists = async (networkId: number) => {
       hashlistsContract.interface.encodeFunctionData('tokenAt', [i])
     );
   }
-  const mintedAddresses =
-    await hashlistsContract.batchCalls.staticCall(batchStaticCalls);
+  const mintedAddresses = await withRpcLimiter(networkId, () =>
+    hashlistsContract.batchCalls.staticCall(batchStaticCalls)
+  );
   const allAssets = [];
   const addresses = mintedAddresses
     .map((address: string) => bytes32ToAddress(address))
@@ -346,16 +417,15 @@ export const getIssuedAssetsPerWallet = async (
   if (hashlistsContractAddress === '0x') {
     return [];
   }
-  const rpcURLbyChainId = getNetwork(networkId).rpcUrl;
-  const provider = new ethers.JsonRpcProvider(rpcURLbyChainId, networkId, {
-    staticNetwork: ethers.Network.from(networkId),
-  });
+  const provider = getRpcProvider(networkId);
   const hashlistsContract = new ethers.Contract(
     hashlistsContractAddress,
     HashlistsProtocolABI,
     provider
   );
 
-  const tokensIssued = await hashlistsContract.tokenIdsOf(walletAddress);
+  const tokensIssued = await withRpcLimiter(networkId, () =>
+    hashlistsContract.tokenIdsOf(walletAddress)
+  );
   return tokensIssued.map((id: string) => bytes32ToAddress(id));
 };

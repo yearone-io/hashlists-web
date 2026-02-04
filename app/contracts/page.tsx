@@ -12,6 +12,7 @@ import {
 } from '@chakra-ui/react';
 import { supportedNetworks } from '@/constants/supportedNetworks';
 import { FaExternalLinkAlt } from 'react-icons/fa';
+import { getSelectableNetworks } from '@/utils/utils';
 
 export default function Contracts() {
   return (
@@ -58,8 +59,7 @@ export default function Contracts() {
           >
             View hashlists protocol contract deployments
           </Heading>
-          {Object.keys(supportedNetworks).map((networkId: string) => {
-            const network = supportedNetworks[networkId];
+          {getSelectableNetworks().map(([networkId, network]) => {
             return (
               <ChakraLink
                 isExternal

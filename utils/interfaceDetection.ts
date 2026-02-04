@@ -6,9 +6,18 @@ import { SupportedStandards } from '@lukso/lsp-smart-contracts';
 import { ERC725, ERC725JSONSchema } from '@erc725/erc725.js';
 import erc165ABI from '@/constants/ERC165ABI.json';
 import { supportedNetworks } from '@/constants/supportedNetworks';
-import { DecodeDataOutput } from '@erc725/erc725.js/build/main/src/types/decodeData';
-import { hashData } from '@erc725/erc725.js/build/main/src/lib/utils';
-import { URLDataWithHash } from '@erc725/erc725.js/build/main/src/types';
+import { withRpcLimiter } from '@/utils/rpcClient';
+import { hashData } from '@/utils/crypto';
+
+type DecodeDataOutput = {
+  name: string;
+  value: any;
+};
+
+type URLDataWithHash = {
+  url: string;
+  verification: { method: string; data: string };
+};
 
 /*
  * Initialize base provider to get current blockchain network
@@ -58,6 +67,20 @@ export interface IEntryInterfaces {
   isUknownContract: IContractInterfaceDetails;
 }
 
+interface ReadInterfacesOptions {
+  verifyImages?: boolean;
+  useCache?: boolean;
+}
+
+const interfaceCache: Map<string, IEntryInterfaces> = new Map();
+const interfaceInFlight: Map<string, Promise<IEntryInterfaces>> = new Map();
+
+const getInterfaceCacheKey = (
+  address: string,
+  networkId: number,
+  verifyImages: boolean
+) => `${networkId}:${address.toLowerCase()}:${verifyImages ? '1' : '0'}`;
+
 export const getEmptyInterfaceDetails = (): IEntryInterfaces => {
   return {
     isLSP3Profile: {
@@ -86,16 +109,35 @@ export async function verifyDataIntegrity(
   verificationHash: string,
   verificationMethod: string
 ): Promise<boolean> {
-  const hashedData = hashData(data, verificationMethod);
-  return verificationHash === hashedData;
+  try {
+    const hashedData = hashData(data, verificationMethod);
+    return verificationHash === hashedData;
+  } catch (error) {
+    console.error('Unsupported verification method', verificationMethod, error);
+    return false;
+  }
 }
 
 // Helper function to fetch and convert image to Uint8Array
+const resolveIpfsUrl = (ipfsGateway: string, url: string): string => {
+  if (!url) return '';
+  if (url.startsWith('http://') || url.startsWith('https://')) {
+    return url;
+  }
+  if (url.startsWith('ipfs://')) {
+    return `${ipfsGateway}/${url.replace('ipfs://', '')}`;
+  }
+  if (url.startsWith('/ipfs/')) {
+    return `${ipfsGateway}${url}`;
+  }
+  return `${ipfsGateway}/${url}`;
+};
+
 export async function fetchImageBytes(
   ipfsGateway: string,
   ipfsUrl: string
 ): Promise<Uint8Array> {
-  const imageUrl = `${ipfsGateway}/${ipfsUrl.replace('ipfs://', '')}`;
+  const imageUrl = resolveIpfsUrl(ipfsGateway, ipfsUrl);
   const response = await fetch(imageUrl);
   if (!response.ok) {
     throw new Error(`Failed to fetch image from ${imageUrl}`);
@@ -109,13 +151,12 @@ export const fetchImageAsFile = async (
   ipfsUrl: string
 ): Promise<File | null> => {
   try {
-    const ipfsHash = ipfsUrl.replace('ipfs://', '');
-    const imageUrl = `${ipfsGateway}/${ipfsHash}`;
+    const imageUrl = resolveIpfsUrl(ipfsGateway, ipfsUrl);
     const response = await fetch(imageUrl);
     const blob = await response.blob();
 
     // Convert Blob to File by creating a new File object
-    const file = new File([blob], ipfsHash, { type: blob.type });
+    const file = new File([blob], imageUrl, { type: blob.type });
     return file;
   } catch (error) {
     console.error('Error fetching image from URL:', error);
@@ -134,6 +175,13 @@ async function verifyImageDataArray(
   return await Promise.all(
     imageDataArray.map(async imageData => {
       try {
+        if (
+          !imageData?.verification?.data ||
+          !imageData?.verification?.method ||
+          !imageData?.url
+        ) {
+          return false;
+        }
         const imageBytes = await fetchImageBytes(ipfsGateway, imageData.url);
 
         // Verify image integrity
@@ -152,10 +200,23 @@ async function verifyImageDataArray(
 
 export async function readInterfaces(
   address: string,
-  networkId: number
+  networkId: number,
+  options: ReadInterfacesOptions = {}
 ): Promise<IEntryInterfaces> {
+  const verifyImages = options.verifyImages ?? false;
+  const useCache = options.useCache ?? true;
+  const cacheKey = getInterfaceCacheKey(address, networkId, verifyImages);
+  if (useCache && interfaceCache.has(cacheKey)) {
+    return interfaceCache.get(cacheKey)!;
+  }
+  const inFlight = interfaceInFlight.get(cacheKey);
+  if (inFlight) {
+    return inFlight;
+  }
+
   let contractMetadata: IEntryInterfaces = getEmptyInterfaceDetails();
-  try {
+  const fetchPromise = (async () => {
+    try {
     let result: DecodeDataOutput[] = [];
     const currentNetwork = supportedNetworks[networkId];
     const ipfsGateway = currentNetwork.ipfsGateway;
@@ -168,14 +229,16 @@ export async function readInterfaces(
       currentNetwork.rpcUrl,
       { ipfsGateway: currentNetwork.ipfsGateway }
     );
-    result = await erc725js.getData([
-      'SupportedStandards:LSP3Profile',
-      'SupportedStandards:LSP4DigitalAsset',
-      'LSP3Profile',
-      'LSP4TokenName',
-      'LSP4TokenSymbol',
-      'LSP4Metadata',
-    ]);
+    result = await withRpcLimiter(networkId, () =>
+      erc725js.getData([
+        'SupportedStandards:LSP3Profile',
+        'SupportedStandards:LSP4DigitalAsset',
+        'LSP3Profile',
+        'LSP4TokenName',
+        'LSP4TokenSymbol',
+        'LSP4Metadata',
+      ])
+    );
     // LSP3 Metadata
     if (result[0].value == SupportedStandards.LSP3Profile.value) {
       contractMetadata.isLSP3Profile.status = true;
@@ -202,17 +265,21 @@ export async function readInterfaces(
           verificationData.data,
           verificationData.method
         );
-      // verify profile image and background image arrays
-      const isProfileImageDataValid = await verifyImageDataArray(
-        data.LSP3Profile.profileImage,
-        ipfsGateway
-      );
-      const isBackgroundImageDataValid = await verifyImageDataArray(
-        data.LSP3Profile.backgroundImage,
-        ipfsGateway
-      );
-      contractMetadata.isLSP3Profile.isImageDataVerified =
-        isProfileImageDataValid && isBackgroundImageDataValid;
+      if (verifyImages) {
+        // verify profile image and background image arrays
+        const isProfileImageDataValid = await verifyImageDataArray(
+          data.LSP3Profile.profileImage,
+          ipfsGateway
+        );
+        const isBackgroundImageDataValid = await verifyImageDataArray(
+          data.LSP3Profile.backgroundImage,
+          ipfsGateway
+        );
+        contractMetadata.isLSP3Profile.isImageDataVerified =
+          isProfileImageDataValid && isBackgroundImageDataValid;
+      } else {
+        contractMetadata.isLSP3Profile.isImageDataVerified = true;
+      }
     }
 
     // LSP4 Metadata
@@ -243,27 +310,43 @@ export async function readInterfaces(
           verificationData.data,
           verificationData.method
         );
-      // verify profile image and background image arrays
-      const isIconImageDataValid = await verifyImageDataArray(
-        data.LSP4Metadata.icon,
-        ipfsGateway
-      );
-      const isMainImageDataValid = await verifyImageDataArray(
-        data.LSP4Metadata.images[0],
-        ipfsGateway
-      );
-      contractMetadata.isLSP4DigitalAsset.isImageDataVerified =
-        isIconImageDataValid && isMainImageDataValid;
+      if (verifyImages) {
+        // verify profile image and background image arrays
+        const isIconImageDataValid = await verifyImageDataArray(
+          data.LSP4Metadata.icon,
+          ipfsGateway
+        );
+        const mainImages = Array.isArray(data.LSP4Metadata.images)
+          ? data.LSP4Metadata.images[0]
+          : [];
+        const isMainImageDataValid = await verifyImageDataArray(
+          mainImages,
+          ipfsGateway
+        );
+        contractMetadata.isLSP4DigitalAsset.isImageDataVerified =
+          isIconImageDataValid && isMainImageDataValid;
+      } else {
+        contractMetadata.isLSP4DigitalAsset.isImageDataVerified = true;
+      }
     }
     // Metadata unknown
     contractMetadata.isUknownContract.status =
       !contractMetadata.isLSP3Profile.status &&
       !contractMetadata.isLSP4DigitalAsset.status;
+    if (useCache) {
+      interfaceCache.set(cacheKey, contractMetadata);
+    }
     return contractMetadata;
-  } catch (error) {
-    console.log('Error reading interfaces for: ', address, error);
-    return contractMetadata;
-  }
+    } catch (error) {
+      console.log('Error reading interfaces for: ', address, error);
+      return contractMetadata;
+    } finally {
+      interfaceInFlight.delete(cacheKey);
+    }
+  })();
+
+  interfaceInFlight.set(cacheKey, fetchPromise);
+  return fetchPromise;
 }
 
 export const getContractLabels = (interfaces: any) => {

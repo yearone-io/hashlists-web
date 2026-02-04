@@ -17,13 +17,15 @@ const ethersConfig = defaultConfig({
 });
 
 // Wallet Connect: Chain Data
-const chains = Object.values(supportedNetworks).map(network => ({
-  chainId: parseInt(network.chainId, 10),
-  name: network.name,
-  currency: network.token,
-  explorerUrl: network.explorer,
-  rpcUrl: network.rpcUrl,
-}));
+const chains = Object.values(supportedNetworks)
+  .filter(network => !network.advanced && !network.readOnly)
+  .map(network => ({
+    chainId: parseInt(network.chainId, 10),
+    name: network.name,
+    currency: network.token,
+    explorerUrl: network.explorer,
+    rpcUrl: network.rpcUrl,
+  }));
 
 // Wallet Connect: Chain Images
 const walletConnectChainImages: Record<number, string> = {};
