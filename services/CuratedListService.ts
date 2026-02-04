@@ -9,6 +9,14 @@ import {
   ERC725YDataKeys,
   LSP4DigitalAssetMetadata,
 } from '@lukso/lsp-smart-contracts';
+import { getRpcProvider, withRpcLimiter } from '@/utils/rpcClient';
+import { supportedNetworks } from '@/constants/supportedNetworks';
+
+const assertWritableNetwork = (networkId: number) => {
+  if (supportedNetworks[networkId]?.readOnly) {
+    throw new Error('This network is configured as read-only');
+  }
+};
 
 const lsp4MetadataSchema = [
   {
@@ -25,10 +33,7 @@ export const getEntries = async (
   curatedListAddress: string
 ): Promise<ICuratedListEntry[]> => {
   const network = getNetwork(chainId);
-  const rpcUrl = network.rpcUrl;
-  const provider = new ethers.JsonRpcProvider(rpcUrl, chainId, {
-    staticNetwork: ethers.Network.from(chainId),
-  });
+  const provider = getRpcProvider(chainId);
 
   const curatedListContract = new ethers.Contract(
     curatedListAddress,
@@ -36,28 +41,29 @@ export const getEntries = async (
     provider
   );
 
-  const totalSupply = await curatedListContract.totalSupply();
-  const getIdsPayload = [];
+  const totalSupply = await withRpcLimiter(chainId, () =>
+    curatedListContract.totalSupply()
+  );
+  const getIdsPayload: string[] = [];
   for (let i = 0; i < totalSupply; i++) {
     getIdsPayload.push(
       curatedListContract.interface.encodeFunctionData('tokenAt', [i])
     );
   }
-  const tokenIds =
-    await curatedListContract.batchCalls.staticCall(getIdsPayload);
-
-  // fetch and decode metadata
-  const myErc725 = new ERC725(lsp4MetadataSchema, curatedListAddress, provider);
-  const dataValues = await Promise.all(
-    tokenIds.map(async (tokenId: string) => {
-      const tokenMetadata = await curatedListContract.getDataForTokenId(
-        tokenId,
-        ERC725YDataKeys.LSP4['LSP4Metadata']
-      );
-      return tokenMetadata;
-    })
+  const tokenIds = await withRpcLimiter(chainId, () =>
+    curatedListContract.batchCalls.staticCall(getIdsPayload)
   );
-  const entries: ICuratedListEntry[] = dataValues.map((data, i) => {
+  const tokenIdList = Array.from(tokenIds) as string[];
+
+  // fetch and decode metadata (batched to reduce RPC calls)
+  const myErc725 = new ERC725(lsp4MetadataSchema, curatedListAddress, provider);
+  const dataKeys = tokenIdList.map(
+    () => ERC725YDataKeys.LSP4['LSP4Metadata'] as `0x${string}`
+  );
+  const dataValues = await withRpcLimiter(chainId, () =>
+    curatedListContract.getDataBatchForTokenIds(tokenIdList, dataKeys)
+  );
+  const entries: ICuratedListEntry[] = dataValues.map((data: string, i: number) => {
     const result = myErc725.decodeData({
       // @ts-ignore
       keyName: 'LSP4Metadata',
@@ -72,7 +78,7 @@ export const getEntries = async (
         : '{}'
     );
     const note = entryMetadata?.LSP4Metadata?.attributes[0]?.value;
-    return { addressOfEntry: tokenIds[i], curatorNote: note };
+    return { addressOfEntry: tokenIdList[i], curatorNote: note };
   });
 
   return entries;
@@ -84,6 +90,8 @@ export const setEntriesData = async (
   curatedListAddress: string,
   curatedListMetadata: LSP4DigitalAssetMetadata
 ) => {
+  const network = await provider.getNetwork();
+  assertWritableNetwork(Number(network.chainId));
   const signer = await provider.getSigner();
   const curatedListContract = new Contract(
     curatedListAddress,
@@ -143,6 +151,8 @@ export const updateEntries = async (
   entriesDelta: IEntryEdit[],
   curatedListAddress: string
 ) => {
+  const network = await provider.getNetwork();
+  assertWritableNetwork(Number(network.chainId));
   const signer = await provider.getSigner();
   const payloads = [];
   const curatedListContract = new Contract(

@@ -4,6 +4,13 @@ import LSP12Schema from '@erc725/erc725.js/schemas/LSP12IssuedAssets.json';
 
 import UniversalProfileContract from '@lukso/lsp-smart-contracts/artifacts/UniversalProfile.json';
 import { INTERFACE_IDS } from '@lukso/lsp-smart-contracts/constants';
+import { supportedNetworks } from '@/constants/supportedNetworks';
+
+const assertWritableNetwork = (networkId: number) => {
+  if (supportedNetworks[networkId]?.readOnly) {
+    throw new Error('This network is configured as read-only');
+  }
+};
 
 export async function registerAssets(
   provider: ethers.BrowserProvider,
@@ -11,6 +18,7 @@ export async function registerAssets(
   issuedAssets: string[],
   newAssets: string[]
 ): Promise<void> {
+  assertWritableNetwork(parseInt(currentNetwork?.chainId || '0'));
   issuedAssets = issuedAssets.map(asset => asset.toLowerCase());
   newAssets = newAssets.filter(
     asset => !issuedAssets.includes(asset.toLowerCase())
@@ -39,7 +47,10 @@ export async function registerAssets(
         dynamicKeyParts: asset,
         value: [
           INTERFACE_IDS.LSP8IdentifiableDigitalAsset,
-          ERC725.encodeValueType('uint128', issuedAssets.length + index),
+          ERC725.encodeValueType(
+            'uint128',
+            BigInt(issuedAssets.length + index)
+          ),
         ],
       };
     }, [])

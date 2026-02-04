@@ -11,9 +11,27 @@ import {
   BreadcrumbLink,
 } from '@chakra-ui/react';
 import { supportedNetworks } from '@/constants/supportedNetworks';
+import { getSelectableNetworks } from '@/utils/utils';
 import Link from 'next/link';
+import { useMemo, useState, useEffect } from 'react';
 
 export default function CuratedList() {
+  const [showAdvanced, setShowAdvanced] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const stored =
+        window.localStorage.getItem('hashlists_show_advanced_networks') ===
+        'true';
+      setShowAdvanced(stored);
+    }
+  }, []);
+
+  const networks = useMemo(
+    () => getSelectableNetworks(showAdvanced),
+    [showAdvanced]
+  );
+
   return (
     <>
       <Breadcrumb
@@ -29,6 +47,24 @@ export default function CuratedList() {
           <BreadcrumbLink href="">Curations</BreadcrumbLink>
         </BreadcrumbItem>
       </Breadcrumb>
+      <Flex justifyContent="center" mb={4}>
+        <Button
+          size="sm"
+          variant="ghost"
+          onClick={() => {
+            const next = !showAdvanced;
+            setShowAdvanced(next);
+            if (typeof window !== 'undefined') {
+              window.localStorage.setItem(
+                'hashlists_show_advanced_networks',
+                next ? 'true' : 'false'
+              );
+            }
+          }}
+        >
+          {showAdvanced ? 'Hide advanced networks' : 'Show advanced networks'}
+        </Button>
+      </Flex>
       <Flex
         display="flex"
         w={'100%'}
@@ -54,8 +90,7 @@ export default function CuratedList() {
           >
             View curated lists on
           </Heading>
-          {Object.keys(supportedNetworks).map((networkId: string) => {
-            const network = supportedNetworks[networkId];
+          {networks.map(([networkId, network]) => {
             return (
               <Link key={networkId} href={`/curated-lists/${networkId}`}>
                 <Button>

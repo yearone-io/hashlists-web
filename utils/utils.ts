@@ -20,6 +20,20 @@ export const validNetworkIds = Object.keys(supportedNetworks).map(networkId =>
   parseInt(networkId)
 );
 
+const advancedEnabled =
+  typeof process !== 'undefined' &&
+  process.env.NEXT_PUBLIC_ENABLE_ADVANCED_NETWORKS === 'true';
+
+export const getSelectableNetworks = (includeAdvanced?: boolean) => {
+  const allowAdvanced = includeAdvanced ?? advancedEnabled;
+  return Object.entries(supportedNetworks).filter(
+    ([, net]) => allowAdvanced || !net.advanced
+  );
+};
+
+export const isReadOnlyNetwork = (networkId: number) =>
+  supportedNetworks[networkId]?.readOnly === true;
+
 export const getNetwork = (chainId: number) => {
   const network = supportedNetworks[chainId];
   if (!network) {

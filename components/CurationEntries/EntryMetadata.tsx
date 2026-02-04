@@ -1,5 +1,5 @@
 'use client';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Box } from '@chakra-ui/react';
 import {
   getEmptyInterfaceDetails,
@@ -26,27 +26,59 @@ const EntryMetadata = React.memo(
       getEmptyInterfaceDetails()
     );
     const [isLoading, setIsLoading] = useState<boolean>(false);
+    const [shouldLoad, setShouldLoad] = useState<boolean>(
+      showVerificationWarnings
+    );
+    const containerRef = useRef<HTMLDivElement | null>(null);
+
+    useEffect(() => {
+      if (showVerificationWarnings) {
+        setShouldLoad(true);
+      }
+    }, [showVerificationWarnings]);
+
+    useEffect(() => {
+      if (shouldLoad || !addressOfEntry) return;
+      if (typeof window === 'undefined' || !('IntersectionObserver' in window)) {
+        setShouldLoad(true);
+        return;
+      }
+      const observer = new IntersectionObserver(
+        entries => {
+          if (entries.some(entry => entry.isIntersecting)) {
+            setShouldLoad(true);
+          }
+        },
+        { rootMargin: '200px' }
+      );
+      if (containerRef.current) {
+        observer.observe(containerRef.current);
+      }
+      return () => observer.disconnect();
+    }, [shouldLoad, addressOfEntry]);
 
     useEffect(() => {
       const fetchInterfaces = async () => {
         setIsLoading(true);
         const interfaces = supportedNetworks[networkId].hasUPSupport
-          ? await readInterfaces(addressOfEntry, networkId)
+          ? await readInterfaces(addressOfEntry, networkId, {
+              verifyImages: showVerificationWarnings,
+            })
           : getEmptyInterfaceDetails();
         setInterfaces(interfaces);
         setIsLoading(false);
       };
-      if (addressOfEntry) {
+      if (addressOfEntry && shouldLoad) {
         fetchInterfaces();
       }
-    }, [addressOfEntry, networkId]);
+    }, [addressOfEntry, networkId, shouldLoad, showVerificationWarnings]);
 
     if (!addressOfEntry) {
       return null;
     }
 
     return (
-      <Box>
+      <Box ref={containerRef}>
         {isLoading && <Box>Loading...</Box>}
         {interfaces.isLSP3Profile?.status && (
           <LSP3ProfileViewer

@@ -14,7 +14,7 @@ import {
 import CuratedListSmallCard from '../../../components/CuratedListSmallCard';
 import {
   fetchAllMintedCuratedLists,
-  getAssetBasicInfo,
+  getAssetBasicInfoBatch,
 } from '@/services/HashlistsProtocolService';
 import { IInitialCuratedList } from '@/types/lsp8Data';
 import { ILSP8Asset } from '@/types/lsp8Data';
@@ -36,8 +36,6 @@ export default function Page({
   const listsPerLoad = 4;
   const [currentLoadIndex, setCurrentLoadIndex] = useState<number>(0);
 
-  const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
-
   useEffect(() => {
     const fetchInitialData = async () => {
       try {
@@ -50,17 +48,9 @@ export default function Page({
         setCurationsData(curationsDataResponse);
 
         const initialListsInfo = curationsDataResponse.slice(0, listsPerLoad);
-        const initialCuratedLists = await Promise.all(
-          initialListsInfo.map(
-            async (list: IInitialCuratedList, index: number) => {
-              await delay(index * 200);
-              const listBasicInfo = await getAssetBasicInfo(
-                list.networkId,
-                list.mintedAssetAddress
-              );
-              return listBasicInfo || ({} as ILSP8Asset);
-            }
-          )
+        const initialCuratedLists = await getAssetBasicInfoBatch(
+          networkId,
+          initialListsInfo.map(list => list.mintedAssetAddress)
         );
         setLoadedCuratedLists(
           initialCuratedLists.filter(item => Object.keys(item).length > 0)
@@ -82,15 +72,9 @@ export default function Page({
       const start = currentLoadIndex;
       const end = start + listsPerLoad;
       const currentAddresses = curationsData.slice(start, end);
-      const newCuratedLists = await Promise.all(
-        currentAddresses.map(async (asset, index) => {
-          await delay(index * 200);
-          const listBasicInfo = await getAssetBasicInfo(
-            asset.networkId,
-            asset.mintedAssetAddress
-          );
-          return listBasicInfo || ({} as ILSP8Asset);
-        })
+      const newCuratedLists = await getAssetBasicInfoBatch(
+        networkId,
+        currentAddresses.map(asset => asset.mintedAssetAddress)
       );
       setLoadedCuratedLists(prevItems => [
         ...prevItems,
