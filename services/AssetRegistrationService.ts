@@ -47,7 +47,10 @@ export async function registerAssets(
         dynamicKeyParts: asset,
         value: [
           INTERFACE_IDS.LSP8IdentifiableDigitalAsset,
-          ERC725.encodeValueType('uint128', issuedAssets.length + index),
+          ERC725.encodeValueType(
+            'uint128',
+            BigInt(issuedAssets.length + index)
+          ),
         ],
       };
     }, [])

@@ -44,7 +44,7 @@ export const getEntries = async (
   const totalSupply = await withRpcLimiter(chainId, () =>
     curatedListContract.totalSupply()
   );
-  const getIdsPayload = [];
+  const getIdsPayload: string[] = [];
   for (let i = 0; i < totalSupply; i++) {
     getIdsPayload.push(
       curatedListContract.interface.encodeFunctionData('tokenAt', [i])
@@ -63,7 +63,7 @@ export const getEntries = async (
   const dataValues = await withRpcLimiter(chainId, () =>
     curatedListContract.getDataBatchForTokenIds(tokenIdList, dataKeys)
   );
-  const entries: ICuratedListEntry[] = dataValues.map((data, i) => {
+  const entries: ICuratedListEntry[] = dataValues.map((data: string, i: number) => {
     const result = myErc725.decodeData({
       // @ts-ignore
       keyName: 'LSP4Metadata',

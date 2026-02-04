@@ -364,7 +364,7 @@ export const fetchAllMintedCuratedLists = async (networkId: number) => {
   );
 
   const totalSupply = await hashlistsContract.totalSupply();
-  const batchStaticCalls = [];
+  const batchStaticCalls: string[] = [];
   for (let i = 0; i < Number(totalSupply); i++) {
     batchStaticCalls.push(
       hashlistsContract.interface.encodeFunctionData('tokenAt', [i])
